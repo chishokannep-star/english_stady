@@ -70,7 +70,7 @@ button{cursor:pointer}
 .dirbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px}
 .seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--cd);border:2px solid var(--ln);border-radius:16px;padding:4px}
 .seg button{border:0;background:none;border-radius:11px;padding:8px 14px;min-height:40px;font-weight:800;color:var(--mut)}.seg button[aria-pressed=true]{background:var(--co);color:#fff}
-.chk{display:inline-flex;gap:8px;align-items:center;font-weight:700;min-height:44px}.vhelp{flex-basis:100%;font-size:14px;color:var(--mut)}.vhelp summary{cursor:pointer;font-weight:700;min-height:32px;display:inline-flex;align-items:center}.vhelp ul{margin:4px 0 0;padding-left:1.3em;display:grid;gap:2px}.chk input{width:22px;height:22px;accent-color:var(--co)}
+.chk{display:inline-flex;gap:8px;align-items:center;font-weight:700;min-height:44px}.warnbox{background:#fff1ee;border:2px solid #e0715a;border-radius:14px;padding:10px 14px;font-size:14px;margin:8px 0}.vhelp{flex-basis:100%;font-size:14px;color:var(--mut)}.vhelp summary{cursor:pointer;font-weight:700;min-height:32px;display:inline-flex;align-items:center}.vhelp ul{margin:4px 0 0;padding-left:1.3em;display:grid;gap:2px}.chk input{width:22px;height:22px;accent-color:var(--co)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
 .card{background:var(--cd);border-radius:22px;padding:clamp(18px,2.4vw,26px);display:grid;gap:12px;align-content:start}
 .card h2{font-size:24px;line-height:1.15}
@@ -285,11 +285,11 @@ function seedState(){
   for(const [pi,list] of [items,tgt,tgt.filter(()=>rnd()<.35)].entries()){
    for(let i=0;i<list.length;i+=15){const ch=list.slice(i,i+15);let ok=0,ms=0,nm=0;
     for(const it of ch){const p=P[it.key]||(P[it.key]={c:0,m:0,n:0,w:0,t:0});const g=pi===0?rnd()<.78:true,x=Math.round(1400+rnd()*3800);t+=x+800;p.n++;p.t=t;ms+=x;
-     if(g){p.c++;ok++;if(p.c>=2&&!p.m){p.m=1;if(!p.e){p.e=1;s.earned++;nm++}}}else{p.c=0;p.w++}
+     if(g){p.c++;ok++;if(p.c>=2&&!p.m){p.m=1;p.md=dayKey(t);if(!p.e){p.e=1;s.earned++;nm++}}}else{p.c=0;p.w++}
      s.log.push({t,i:it.i,d,ok:g?1:0,ms:x,m:mode,q:'train'})}
     s.sess.push({t,mode,kind:'train',label,d,n:ch.length,ok,avg:+(ms/ch.length/1000).toFixed(1),nm,sp:nm,pass:null});t+=60000*(2+rnd()*4)}
    t+=36e5*(.6+rnd()*.8)}
-  if(clearKey){for(const it of items){const p=P[it.key];if(!p.m){p.m=1;p.c=2;if(!p.e){p.e=1;s.earned++}}}(s.stages[d]||(s.stages[d]={}))[clearKey]={t,best:95};s.earned+=5;s.sess.push({t:t+6e4,mode,kind:'check',label,d,n:20,ok:19,avg:2.1,nm:0,sp:5,pass:true})}
+  if(clearKey){for(const it of items){const p=P[it.key];if(!p.m){p.m=1;p.c=2;p.md=dayKey(t);if(!p.e){p.e=1;s.earned++}}}(s.stages[d]||(s.stages[d]={}))[clearKey]={t,best:95};s.earned+=5;s.sess.push({t:t+6e4,mode,kind:'check',label,d,n:20,ok:19,avg:2.1,nm:0,sp:5,pass:true})}
  };
  const setAlloc=(s,total,w)=>{total=Math.min(total,s.earned);const ks=STATS.map(x=>x[0]);let left=total;ks.forEach((k,i)=>{const v=i===3?left:Math.round(total*w[i]);s.alloc[k]=v;left-=v});s.sp=s.earned-total;s.stg=stageOf(total)};
  const taro=mk('サンプル 太郎','中2','佐世保駅前校'),c2=courseStages('中2');
@@ -396,18 +396,18 @@ function nextQ(){
 function tick(){if(!Q||Q.done)return;const r=Math.max(0,1-(performance.now()-Q.ts)/Q.lim),e=$('#q-bar');e.style.width=r*100+'%';e.classList.toggle('low',r<.3);if(r<=0)return answer(-1);Q.raf=requestAnimationFrame(tick)}
 function answer(i){
  if(!Q||Q.done)return;Q.done=true;cancelAnimationFrame(Q.raf);
- const q=Q.cur,ms=Math.round(performance.now()-Q.ts),ok=i>=0&&q.ch[i]===q.ans;record(q,ok,ms);$('#q-spk').hidden=false;if(q.d!=='ej')say(sayQ(q,true));
+ const q=Q.cur,ms=Math.round(performance.now()-Q.ts),ok=i>=0&&q.ch[i]===q.ans;record(q,ok,ms,i<0);$('#q-spk').hidden=false;if(q.d!=='ej')say(sayQ(q,true));
  $$('#q-ch .ch').forEach((b,j)=>{if(q.ch[j]===q.ans)b.classList.add('ok');else if(j===i)b.classList.add('ng');b.disabled=true});
  if(ok){Q.to=setTimeout(()=>{Q.idx++;nextQ()},q.d==='ej'||!state.set.voice?450:900);return}
  const it=q.it,full=it.g==='変化'?`${it.vb} － ${it.form==='past'?it.ans+' － '+it.other:it.other+' － '+it.ans}（${it.ja}）`:`${it.en}　${it.ja}`;
  const fb=$('#q-fb');fb.innerHTML=`<div><div>${i<0?'時間切れ':'ざんねん'}・正解は <strong>${esc(q.ans)}</strong></div><div>${esc(full)}</div></div><button class="btn" data-a="next" id="q-next">次へ</button>`;fb.hidden=false;$('#q-next').focus({preventScroll:true});
  Q.to=setTimeout(()=>{Q.idx++;nextQ()},3600);
 }
-function record(q,ok,ms){
+function record(q,ok,ms,to){
  const s=cur(),d=q.d,it=q.it,P=s.prog[d]||(s.prog[d]={}),p=P[it.key]||(P[it.key]={c:0,m:0,n:0,w:0,t:0}),wasM=p.m;
  p.n++;p.t=Date.now();let nm=0,newM=0,firstM=0;
- if(ok){p.c++;if(!p.m&&p.c>=2){p.m=1;newM=1;p.md=dayKey(p.t);if(!p.e){p.e=1;firstM=1;s.sp++;s.earned++;Q.newM++;nm=1}}}else{p.c=0;p.w++;if(p.m){p.m=0;Q.lost++}}
- const gg=ganAnswer(s,d,p,ok,newM,firstM,wasM);for(const k in gg)Q.gan[k]=(Q.gan[k]||0)+gg[k];
+ if(ok){p.c++;if(!p.m&&p.c>=2){p.m=1;newM=1;p.md=dayKey(p.t);if(!p.e){p.e=1;firstM=1;s.sp++;s.earned++;Q.newM++;nm=1}}}else{p.c=0;p.w++;if(to)p.to=(p.to||0)+1;if(p.m){p.m=0;Q.lost++}}
+ const gg=ganAnswer(s,d,p,ok,newM,firstM,wasM,to);for(const k in gg)Q.gan[k]=(Q.gan[k]||0)+gg[k];
  s.log.push({t:p.t,i:it.i,d,ok:ok?1:0,ms,m:Q.mode,q:Q.kind});if(s.log.length>6000)s.log.splice(0,s.log.length-6000);queueAns(s,q,ok,ms,p.t);
  Q.res.push({q,ok,ms,nm});save();
 }
@@ -439,18 +439,18 @@ let LAST=null;
 /* ---------- がんばり（毎日こつこつで増える5つめのステータス） ---------- */
 const GAN_CAP={s:4,r:5,w:6,j:5},GAN_DAY=20,GAN_LV=[0,10,40,80,140];
 const GAN_N={s:'れんぞく',r:'日をあけて正解',w:'苦手こくふく',j:'日→英で修得'};
-const GAN_T={s:'その日10問以上で＋2。3日つづくと＋3、7日つづくと＋4',r:'修得した単語を次の日以降にもう一度正解。1語＋1',w:'2回以上まちがえた単語を修得。1語＋2',j:'日→英の向きで修得。1語＋1'};
+const GAN_T={s:'その日10問以上（時間切れは数えない）で＋2。3日つづくと＋3、7日つづくと＋4',r:'修得した単語を次の日以降にもう一度正解。1語＋1',w:'2回以上まちがえた単語を修得。1語＋2',j:'日→英の向きで修得。1語＋1'};
 const ganOf=s=>s.gan||(s.gan={t:0,base:0,st:0,sd:'',d:{}});
 const ganDay=(g,k)=>g.d[k]||(g.d[k]={n:0,s:0,r:0,w:0,j:0});
 const ganSum=x=>x?x.s+x.r+x.w+x.j:0;
 const prevKey=k=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()-1);return dayKey(d.getTime())};
 function ganAdd(s,kind,pts){const g=ganOf(s),D=ganDay(g,dayKey(Date.now()));const v=Math.min(pts,GAN_CAP[kind]-D[kind],GAN_DAY-ganSum(D));if(v<=0)return 0;D[kind]+=v;g.t+=v;return v}
-function ganAnswer(s,d,p,ok,newM,firstM,wasM){
+function ganAnswer(s,d,p,ok,newM,firstM,wasM,to){
  const g=ganOf(s),k=dayKey(Date.now()),D=ganDay(g,k),got={},put=(x,v)=>{if(v)got[x]=v};
- D.n++;
- if(D.n===10&&g.sd!==k){g.st=g.sd===prevKey(k)?g.st+1:1;g.sd=k;put('s',ganAdd(s,'s',g.st>=7?4:g.st>=3?3:2))}
+ if(!to)D.n++;
+ if(!to&&D.n===10&&g.sd!==k){g.st=g.sd===prevKey(k)?g.st+1:1;g.sd=k;put('s',ganAdd(s,'s',g.st>=7?4:g.st>=3?3:2))}
  if(ok&&wasM&&p.md&&p.md<k&&p.gd!==k){p.gd=k;put('r',ganAdd(s,'r',1))}
- if(newM&&p.w>=2&&!p.wk){const v=ganAdd(s,'w',2);if(v){p.wk=1;got.w=v}}
+ if(newM&&p.w-(p.to||0)>=2&&!p.wk){const v=ganAdd(s,'w',2);if(v){p.wk=1;got.w=v}}
  if(firstM&&d==='je')put('j',ganAdd(s,'j',1));
  return got;
 }
@@ -486,7 +486,7 @@ function renderGrow(){
  <div class="row"><button class="btn" data-a="gok" ${pt?'':'disabled'}>決定する</button><button class="btn g" data-a="greset" ${pt?'':'disabled'}>やり直す</button></div>
  ${nx?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf,{thumb:1})}</div><div><b>${ta>=nx?`決定すると${s.stg?'進化する':'生まれる'}！`:`あと ${nx-ta} ポイントで${s.stg?'進化':'生まれる'}`}</b><p class="mut">いまの割り振りだと ${known?`「${esc(FORM[nf].name)}」`:'？？？'} になりそう</p></div></div>`:`<p class="spl">${MAXSTG<3?'次の進化は準備中です。いま振ったポイントは、次の進化先を決めるときに使われます。':'最後の姿です。ポイントでステータスを伸ばせます。'}</p>`}
  </div></div>
- <div class="gcard"><h2>${ganIc}がんばり　Lv${gi.lv}</h2><p>毎日こつこつ学習するとたまる、5つめのステータスです。最近2週間のがんばり <b>${gi.g14}</b>${gi.nx?`（Lv${gi.lv+1}まで あと ${gi.nx-gi.g14}）`:'（最高レベル）'}。レベルが上がるとモンスターのまわりが光り、Lv${GLOW_LV}からはモンスターがかがやく姿になります。休むと少しずつ弱くなります。</p>
+ <div class="gcard"><h2>${ganIc}がんばり　Lv${gi.lv}</h2><p>毎日こつこつ学習するとたまる、5つめのステータスです。最近2週間のがんばり <b>${gi.g14}</b>${gi.nx?`（Lv${gi.lv+1}まで あと ${gi.nx-gi.g14}）`:'（最高レベル）'}。レベルが上がるとモンスターのまわりが光り、Lv${GLOW_LV}からは、1だんかいのモンスターがかがやく姿になります。休むと少しずつ弱くなります。</p>
  <div class="gtab">${Object.keys(GAN_N).map(k=>`<div><b>${GAN_N[k]}</b><span>${GAN_T[k]}</span><div>きょう <em>${gi.today[k]}</em> / ${GAN_CAP[k]}</div></div>`).join('')}</div>
  <p class="mut">1日にためられるのは${GAN_DAY}まで（きょう ${ganSum(gi.today)}）。一度にたくさんやるより、毎日少しずつのほうがたまります。れんぞく ${gi.streak}日。</p></div>
  <h2 style="margin-top:28px">モンスター図鑑 <small class="mut">${s.dex.filter(x=>DEX.includes(x)).length} / ${DEX.length}</small></h2>
@@ -497,8 +497,7 @@ function growConfirm(){
  STATS.forEach(([k])=>s.alloc[k]+=pend[k]);s.sp-=pt;pend={pow:0,def:0,spd:0,wis:0};
  const ns=stageOf(sum(s.alloc));let evo=null;
  const from=s.stg;
- while(s.stg<ns){s.stg++;s.form=formFor(s.stg,s.alloc);seen(s);evo=s.form}
- if(evo){const g=ganOf(s);(g.evo||(g.evo=[])).push({stg:s.stg,t:Date.now(),gan:g.t-(g.base||0)});g.base=g.t}
+ while(s.stg<ns){s.stg++;s.form=formFor(s.stg,s.alloc);seen(s);evo=s.form;const g=ganOf(s);(g.evo||(g.evo=[])).push({stg:s.stg,form:s.form,t:Date.now(),gan:g.t-(g.base||0)});g.base=g.t}
  save();touch(s);renderGrow();
  if(evo){$('#e-in').innerHTML=`<div class="stage" style="position:relative"><span class="ring"></span>${mon(look(s))}</div><p>${(()=>{const F=FORM[evo],nm=`${F.type?esc(F.type)+'の':''}「${esc(F.name)}」`;return from===0&&s.stg===1?`たまごから${nm}が生まれた！`:from===0?`たまごから生まれて、そのまま${nm}に進化した！`:`${nm}に進化した！`})()}</p><button class="btn y" data-a="evo-ok">やったね</button>`;$('#evo').hidden=false;$('#e-in .btn').focus()}
 }
@@ -561,14 +560,19 @@ function copyCsv(rows){const t=rows.map(r=>r.map(csvq).join(',')).join('\n'),box
 const TTS={ok:'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window,v:null};
 /* スマホ対策：①端末の中にある声を優先（通信が要る声は鳴らないことがある）②読み上げ中のときだけ止め、少し待ってから話す（止めてすぐ話すと鳴らない端末がある）③最初のタップで読み上げを使える状態にする（iPhone）④iPhoneの消音スイッチの影響を受けにくくする */
 const pickVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)),loc=vs.filter(v=>v.localService!==false),us=a=>a.filter(v=>/^en[-_]US/i.test(v.lang)),nice=a=>a.find(v=>/Samantha|Aria|Jenny|Zira|Ava|Allison|Google US/i.test(v.name));TTS.v=nice(us(loc))||us(loc)[0]||nice(us(vs))||us(vs)[0]||loc[0]||vs[0]||null}catch(e){}};
-const IN_APP=/Line\/|FBAN|FBAV|Instagram|Twitter|TikTok|MicroMessenger/i.test(navigator.userAgent);
+const IN_APP=/Line\/|FBAN|FBAV|Instagram|Twitter|TikTok|MicroMessenger|YJApp|GSA\/|; ?wv\)/i.test(navigator.userAgent);
 if(TTS.ok){pickVoice();speechSynthesis.addEventListener?.('voiceschanged',pickVoice);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- const unlock=()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';speechSynthesis.speak(u)}catch(e){}};document.addEventListener('pointerdown',unlock,{once:true,capture:true})}
-function voiceHelp(){const tips='<li>マナーモード（消音スイッチ）を切り、音量を上げる</li><li>LINE などのアプリの中ではなく、Safari か Chrome で開く</li><li>それでも出ないときは「音を試す」を押してから、もう一度</li>';
+ /* iPhone は、指を離したとき（タップ）に一度話させておかないと、あとから自動で読めない。うまくいくまで何回か試す */
+ const evs=['touchend','click'];let tries=0;
+ const unlock=()=>{if(TTS.ready||tries++>=5){evs.forEach(v=>document.removeEventListener(v,unlock,true));return}try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';u.onstart=u.onend=()=>{TTS.ready=true};speechSynthesis.speak(u)}catch(e){}};
+ evs.forEach(v=>document.addEventListener(v,unlock,true))}
+function voiceHelp(){const tips='<li>マナーモード（消音スイッチ）を切り、音量（メディアの音量）を上げる。まわりに音が出せないときはイヤホンで</li><li>LINE などのアプリの中ではなく、Safari か Chrome で開く</li><li>それでも出ないときは「音を試す」を押してから、もう一度</li>';
  if(!TTS.ok)return `<p class="vhelp">このブラウザでは英語の読み上げが使えません。Safari か Chrome で開いてください。</p>`;
- return `<details class="vhelp"${IN_APP?' open':''}><summary>音が出ないとき</summary><ul>${IN_APP?'<li><b>いまアプリの中で開いています。</b>右上（または右下）のメニューから「ブラウザで開く」を選んでください</li>':''}${tips}</ul></details>`}
-function speakNow(t){try{const sp=speechSynthesis;if(sp.paused)sp.resume();const u=new SpeechSynthesisUtterance(t);u.lang=TTS.v?.lang||'en-US';if(TTS.v)u.voice=TTS.v;u.rate=.9;u.volume=1;TTS.u=u;sp.speak(u)}catch(e){}}
-function say(t,force){if(!TTS.ok||!(state.set.voice||force)||!t)return;clearTimeout(TTS.to);try{const sp=speechSynthesis;if(sp.speaking||sp.pending){sp.cancel();TTS.to=setTimeout(()=>speakNow(t),120)}else speakNow(t)}catch(e){}}
+ return `<details class="vhelp"${IN_APP?' open':''}><summary>音が出ないとき</summary><ul>${IN_APP?'<li><b>いまアプリの中で開いています。</b>右上（または右下）のメニューから「ブラウザで開く」を選んでください。<b>記録はブラウザごとに別なので、ここでの記録はブラウザに引きつがれません。</b></li>':''}${tips}</ul></details>`}
+const inAppNote=()=>IN_APP?`<p class="warnbox"><b>いまアプリ（LINE など）の中で開いています。</b>ここで始めると、英語の音が出ないことがあり、記録もこのアプリの中だけに残ります。右上（または右下）のメニューから「ブラウザで開く」を選び、Safari か Chrome で始めてください。</p>`:'';
+function speakNow(t){try{const sp=speechSynthesis;if(sp.paused)sp.resume();const u=new SpeechSynthesisUtterance(t);u.lang=(TTS.v?.lang||'en-US').replace('_','-');if(TTS.v)u.voice=TTS.v;u.rate=.9;u.volume=1;u.onstart=()=>{TTS.ready=true;TTS.busy=true};u.onend=u.onerror=e=>{if(TTS.u===u)TTS.busy=false;if(e?.error&&e.error!=='interrupted'&&e.error!=='canceled')console.warn('読み上げ:',e.error)};TTS.u=u;TTS.busy=true;sp.speak(u)}catch(e){console.warn('読み上げ:',e)}}
+/* 読み上げ中のときだけ止め、少し待ってから話す。準備用の無音（話していない）ときはそのまま続けて話す */
+function say(t,force){if(!TTS.ok||!(state.set.voice||force)||!t)return;clearTimeout(TTS.to);try{const sp=speechSynthesis;if(TTS.busy&&(sp.speaking||sp.pending)){sp.cancel();TTS.busy=false;TTS.to=setTimeout(()=>speakNow(t),120)}else speakNow(t)}catch(e){console.warn('読み上げ:',e)}}
 const clean=t=>String(t).replace(/\[[^\]]*\]|［[^］]*］/g,' ').replace(/[～〜…]/g,' ').replace(/\s*\/\s*/g,', ').replace(/\s+/g,' ').trim();
 function sayQ(q,after){const it=q.it;if(it.g==='変化'){const p=it.form==='past'?it.ans:it.other,pp=it.form==='past'?it.other:it.ans;return after?clean(`${it.vb}, ${p}, ${pp}`):it.vb}return clean(it.k==='f'?it.en.replace(/-/g,', '):it.en)}
 
@@ -601,7 +605,7 @@ async function syncInit(){try{const r=await fetch('/api/log',{cache:'no-store'})
 function syncLine(){if(!SYNC.on)return 'この端末からスプレッドシートへは送っていません（Vercel の設定が済むと送るようになります）。';const n=unsent();return `スプレッドシートへの送信：${n?`未送信 ${n}件`:'すべて送信ずみ'}${OB.last?`・最後に送れた時刻 ${fmt(OB.last)}`:''}${SYNC.err?`・前回の送信は失敗（${SYNC.err}）`:''}`}
 
 /* ---------- はじめて開いたとき ---------- */
-function openStart(){$('#d-in').innerHTML=`<h2>英単語トレーニングをはじめる</h2><p>名前と学年を入れてください。記録はこの端末に残ります。</p><div class="f2"><input id="n-name" placeholder="名前" aria-label="名前" autocomplete="off"><select id="n-grade" aria-label="学年"><option>中1</option><option selected>中2</option><option>中3</option></select><input id="n-room" placeholder="教室（なくてもよい）" aria-label="教室"></div><div class="row"><button class="btn" data-a="add">はじめる</button></div><p class="mut">職員の方：<button class="lnk" data-a="staffgo">職員画面を開く</button><button class="lnk" data-a="samples">サンプルの生徒で試す</button></p>`;$('#dlg').hidden=false;setTimeout(()=>$('#n-name')?.focus(),0)}
+function openStart(){$('#d-in').innerHTML=`<h2>英単語トレーニングをはじめる</h2>${inAppNote()}<p>名前と学年を入れてください。記録はこの端末に残ります。</p><div class="f2"><input id="n-name" placeholder="名前" aria-label="名前" autocomplete="off"><select id="n-grade" aria-label="学年"><option>中1</option><option selected>中2</option><option>中3</option></select><input id="n-room" placeholder="教室（なくてもよい）" aria-label="教室"></div><div class="row"><button class="btn" data-a="add">はじめる</button></div><p class="mut">職員の方：<button class="lnk" data-a="staffgo">職員画面を開く</button><button class="lnk" data-a="samples">サンプルの生徒で試す</button></p>`;$('#dlg').hidden=false;setTimeout(()=>$('#n-name')?.focus(),0)}
 
 /* ---------- 生徒を選ぶ ---------- */
 function openDlg(){const s=cur();$('#d-in').innerHTML=`<h2>生徒を選ぶ</h2><div class="slist">${state.students.map(x=>`<button class="sp" data-a="pick" data-id="${x.id}" aria-current="${x.id===s.id}">${mon(look(x),{thumb:1})}<span><b>${esc(x.name)}</b><small>${esc(x.grade)}${x.room?'・'+esc(x.room):''}・${esc(monName(x))} Lv${sum(x.alloc)}${x.sample?'・サンプル':''}</small></span></button>`).join('')}</div>
@@ -650,7 +654,7 @@ document.addEventListener('click',e=>{
  else if(a==='voicetest')say('Hello! Let\'s study English.',true);
  else if(a==='staffgo'){$('#dlg').hidden=true;show('staff')}
 });
-document.addEventListener('change',e=>{const id=e.target.id,s=state&&cur();if(id==='pron'){s.pron=e.target.checked;save();render()}else if(id==='voice'){state.set.voice=e.target.checked;save();if(!state.set.voice&&TTS.ok)speechSynthesis.cancel()}else if(id==='rstar'){RS.star=e.target.checked;renderRange()}else if(id==='st-timer'){state.set.timer=+e.target.value;save()}else if(id==='st-lock'){state.set.lock=+e.target.value;save()}});
+document.addEventListener('change',e=>{const id=e.target.id,s=state&&cur();if(id==='pron'){s.pron=e.target.checked;save();render()}else if(id==='voice'){state.set.voice=e.target.checked;save();if(!state.set.voice&&TTS.ok){clearTimeout(TTS.to);speechSynthesis.cancel()}}else if(id==='rstar'){RS.star=e.target.checked;renderRange()}else if(id==='st-timer'){state.set.timer=+e.target.value;save()}else if(id==='st-lock'){state.set.lock=+e.target.value;save()}});
 document.addEventListener('keydown',e=>{if(view!=='quiz'||!Q)return;if(!Q.done&&/^[1-8]$/.test(e.key))answer(+e.key-1);else if(Q.done&&(e.key==='Enter'||e.key===' ')&&!$('#q-fb').hidden){e.preventDefault();clearTimeout(Q.to);Q.idx++;nextQ()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='spass')$('[data-a="sgo"]').click();if(e.key==='Escape'){if(cur())$('#dlg').hidden=true;$('#evo').hidden=true}});
 

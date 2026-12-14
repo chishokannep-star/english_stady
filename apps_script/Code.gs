@@ -52,11 +52,16 @@ function doPost(e) {
       appendRows_(sh, 1, sessions.map(function (r) {
         return [now, date_(r.t), t_(r.sid), t_(r.name), t_(r.grade), t_(r.room), t_(r.mode), t_(r.kind), t_(r.range), t_(r.dir), num_(r.n), num_(r.ok)];
       }), start);
+      ensureCols_(sh, 17);
       appendRows_(sh, 14, sessions.map(function (r) {
         return [num_(r.avg), num_(r.nm), r.pass === true ? '合格' : r.pass === false ? '不合格' : '', num_(r.gan)];
       }), start);
     }
-    if (students.length) upsertStudents_(ss.getSheetByName(TAB_STUDENTS), students, now);
+    if (students.length) {
+      const stu = ss.getSheetByName(TAB_STUDENTS);
+      ensureCols_(stu, 21);
+      upsertStudents_(stu, students, now);
+    }
 
     if (batch) cache.put('b:' + batch, '1', 21600);
     return json_({ ok: true, answers: answers.length, sessions: sessions.length, students: students.length });
@@ -78,7 +83,8 @@ function upsertStudents_(sh, students, now) {
     if (i < 0) ids.push(String(s.sid));
     ensureRows_(sh, r);
     sh.getRange(r, 1, 1, row.length).setValues([row]);
-    sh.getRange(r, 19, 1, 3).setValues([[num_(s.gan), num_(s.gan14), num_(s.streak)]]);
+    // がんばり（S〜U列）は、書けなくてもほかの記録を止めない
+    try { sh.getRange(r, 19, 1, 3).setValues([[num_(s.gan), num_(s.gan14), num_(s.streak)]]); } catch (err) { console.warn(err); }
   });
 }
 
@@ -93,6 +99,12 @@ function appendRows_(sh, col, rows, start) {
   const r = start || nextRow_(sh);
   ensureRows_(sh, r + rows.length - 1);
   sh.getRange(r, col, rows.length, rows[0].length).setValues(rows);
+}
+
+// 列が足りないときは足す（足りないまま書くと失敗して、同じ記録が何度も送り直されるため）
+function ensureCols_(sh, lastCol) {
+  const max = sh.getMaxColumns();
+  if (lastCol > max) sh.insertColumnsAfter(max, lastCol - max);
 }
 
 function ensureRows_(sh, lastRow) {
