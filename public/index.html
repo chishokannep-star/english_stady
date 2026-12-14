@@ -70,7 +70,7 @@ button{cursor:pointer}
 .dirbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px}
 .seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--cd);border:2px solid var(--ln);border-radius:16px;padding:4px}
 .seg button{border:0;background:none;border-radius:11px;padding:8px 14px;min-height:40px;font-weight:800;color:var(--mut)}.seg button[aria-pressed=true]{background:var(--co);color:#fff}
-.chk{display:inline-flex;gap:8px;align-items:center;font-weight:700;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--co)}
+.chk{display:inline-flex;gap:8px;align-items:center;font-weight:700;min-height:44px}.vhelp{flex-basis:100%;font-size:14px;color:var(--mut)}.vhelp summary{cursor:pointer;font-weight:700;min-height:32px;display:inline-flex;align-items:center}.vhelp ul{margin:4px 0 0;padding-left:1.3em;display:grid;gap:2px}.chk input{width:22px;height:22px;accent-color:var(--co)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
 .card{background:var(--cd);border-radius:22px;padding:clamp(18px,2.4vw,26px);display:grid;gap:12px;align-content:start}
 .card h2{font-size:24px;line-height:1.15}
@@ -315,7 +315,7 @@ function seedState(){
 function show(v){view=v;document.body.classList.remove('inq');$$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('.tab').forEach(x=>x.dataset.v===v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));window.scrollTo(0,0);render()}
 function render(){const s=cur();$('#who').hidden=!s;if(!s&&view!=='staff'){openStart();return}if(s)$('#who').textContent=s.name+' ▾';({home:renderHome,mode:renderMode,grow:renderGrow,rec:renderRec,staff:renderStaff,range:renderRange}[view]||(()=>{}))()}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
-const dirSeg=s=>`<div class="seg" role="group" aria-label="出題の向き">${['ej','je'].map(d=>`<button data-a="dir" data-d="${d}" aria-pressed="${s.dir===d}">${DIRN[d]}</button>`).join('')}</div><label class="chk"><input type="checkbox" id="pron" ${s.pron?'checked':''}>発音（カナ）を表示</label>${TTS.ok?`<label class="chk"><input type="checkbox" id="voice" ${state.set.voice?'checked':''}>英語を読み上げる</label>`:''}`;
+const dirSeg=s=>`<div class="seg" role="group" aria-label="出題の向き">${['ej','je'].map(d=>`<button data-a="dir" data-d="${d}" aria-pressed="${s.dir===d}">${DIRN[d]}</button>`).join('')}</div><label class="chk"><input type="checkbox" id="pron" ${s.pron?'checked':''}>発音（カナ）を表示</label>${TTS.ok?`<label class="chk"><input type="checkbox" id="voice" ${state.set.voice?'checked':''}>英語を読み上げる</label><button class="btn sm g" data-a="voicetest">音を試す</button>`:''}${voiceHelp()}`;
 const pbar=(c,cls='')=>`<div class="bar ${cls}"><i class="t" style="width:${pct(c.t,c.n)}%"></i><i class="m" style="width:${pct(c.m,c.n)}%"></i></div>`;
 function finalInfo(s,c,d){const F=s.finals[`${c}:${d}`];if(!F)return '修了判定：まだ受けていません';if(F.done)return '修了判定：完全修得！';const lk=F.lock>Date.now()?`（${fmt(F.lock)}から受けられます）`:'';return `修了判定：合格 ${F.passes}回${F.streak===1?'・あと1回続けて合格で完全修得':''}${lk}`}
 
@@ -559,9 +559,16 @@ function copyCsv(rows){const t=rows.map(r=>r.map(csvq).join(',')).join('\n'),box
 
 /* ---------- 読み上げ（ブラウザの音声） ---------- */
 const TTS={ok:'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window,v:null};
-const pickVoice=()=>{try{const vs=speechSynthesis.getVoices();TTS.v=vs.find(v=>/^en[-_]US/i.test(v.lang)&&/Samantha|Google US|Aria|Jenny|Zira|Ava/i.test(v.name))||vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}};
-if(TTS.ok){pickVoice();speechSynthesis.addEventListener?.('voiceschanged',pickVoice)}
-function say(t){if(!TTS.ok||!state.set.voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(TTS.v)u.voice=TTS.v;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+/* スマホ対策：①端末の中にある声を優先（通信が要る声は鳴らないことがある）②読み上げ中のときだけ止め、少し待ってから話す（止めてすぐ話すと鳴らない端末がある）③最初のタップで読み上げを使える状態にする（iPhone）④iPhoneの消音スイッチの影響を受けにくくする */
+const pickVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)),loc=vs.filter(v=>v.localService!==false),us=a=>a.filter(v=>/^en[-_]US/i.test(v.lang)),nice=a=>a.find(v=>/Samantha|Aria|Jenny|Zira|Ava|Allison|Google US/i.test(v.name));TTS.v=nice(us(loc))||us(loc)[0]||nice(us(vs))||us(vs)[0]||loc[0]||vs[0]||null}catch(e){}};
+const IN_APP=/Line\/|FBAN|FBAV|Instagram|Twitter|TikTok|MicroMessenger/i.test(navigator.userAgent);
+if(TTS.ok){pickVoice();speechSynthesis.addEventListener?.('voiceschanged',pickVoice);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ const unlock=()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';speechSynthesis.speak(u)}catch(e){}};document.addEventListener('pointerdown',unlock,{once:true,capture:true})}
+function voiceHelp(){const tips='<li>マナーモード（消音スイッチ）を切り、音量を上げる</li><li>LINE などのアプリの中ではなく、Safari か Chrome で開く</li><li>それでも出ないときは「音を試す」を押してから、もう一度</li>';
+ if(!TTS.ok)return `<p class="vhelp">このブラウザでは英語の読み上げが使えません。Safari か Chrome で開いてください。</p>`;
+ return `<details class="vhelp"${IN_APP?' open':''}><summary>音が出ないとき</summary><ul>${IN_APP?'<li><b>いまアプリの中で開いています。</b>右上（または右下）のメニューから「ブラウザで開く」を選んでください</li>':''}${tips}</ul></details>`}
+function speakNow(t){try{const sp=speechSynthesis;if(sp.paused)sp.resume();const u=new SpeechSynthesisUtterance(t);u.lang=TTS.v?.lang||'en-US';if(TTS.v)u.voice=TTS.v;u.rate=.9;u.volume=1;TTS.u=u;sp.speak(u)}catch(e){}}
+function say(t,force){if(!TTS.ok||!(state.set.voice||force)||!t)return;clearTimeout(TTS.to);try{const sp=speechSynthesis;if(sp.speaking||sp.pending){sp.cancel();TTS.to=setTimeout(()=>speakNow(t),120)}else speakNow(t)}catch(e){}}
 const clean=t=>String(t).replace(/\[[^\]]*\]|［[^］]*］/g,' ').replace(/[～〜…]/g,' ').replace(/\s*\/\s*/g,', ').replace(/\s+/g,' ').trim();
 function sayQ(q,after){const it=q.it;if(it.g==='変化'){const p=it.form==='past'?it.ans:it.other,pp=it.form==='past'?it.other:it.ans;return after?clean(`${it.vb}, ${p}, ${pp}`):it.vb}return clean(it.k==='f'?it.en.replace(/-/g,', '):it.en)}
 
@@ -640,6 +647,7 @@ document.addEventListener('click',e=>{
  else if(a==='unsample'){state.students=state.students.filter(x=>!x.sample);if(!state.students.some(x=>x.id===state.cur))state.cur=state.students[0]?.id||null;SDET=null;save();show('staff');toast('サンプルの生徒を消しました')}
  else if(a==='say'){if(Q?.cur&&(Q.done||Q.cur.d!=='je'))say(sayQ(Q.cur,Q.done))}
  else if(a==='sayt')say(t.dataset.t);
+ else if(a==='voicetest')say('Hello! Let\'s study English.',true);
  else if(a==='staffgo'){$('#dlg').hidden=true;show('staff')}
 });
 document.addEventListener('change',e=>{const id=e.target.id,s=state&&cur();if(id==='pron'){s.pron=e.target.checked;save();render()}else if(id==='voice'){state.set.voice=e.target.checked;save();if(!state.set.voice&&TTS.ok)speechSynthesis.cancel()}else if(id==='rstar'){RS.star=e.target.checked;renderRange()}else if(id==='st-timer'){state.set.timer=+e.target.value;save()}else if(id==='st-lock'){state.set.lock=+e.target.value;save()}});
