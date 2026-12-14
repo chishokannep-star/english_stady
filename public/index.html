@@ -143,7 +143,7 @@ button{cursor:pointer}
 .pm{display:flex;gap:4px}.pm button{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--ln);background:var(--bg);font-weight:800}
 .bar .pd{background:var(--yel)}
 .pv{display:flex;gap:14px;align-items:center;background:var(--cd);border-radius:18px;padding:12px}.pv .mon{width:96px;flex:none}
-.sil svg{filter:brightness(0) opacity(.2)}.sil .bob,.sil .wob,.dex .bob,.dex .wob,.slist .bob,.slist .wob{animation:none}
+.sil svg,.sil img{filter:brightness(0) opacity(.2)}.mon.pic{aspect-ratio:1;object-fit:contain;height:auto}.mon.pic.bob{animation:bob 2.6s ease-in-out infinite}.sil .pic,.dex .pic,.slist .pic{animation:none}.sil .bob,.sil .wob,.dex .bob,.dex .wob,.slist .bob,.slist .wob{animation:none}
 .dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}.dx{background:var(--cd);border-radius:16px;padding:8px;text-align:center;font-size:14px}.dx b{display:block;font-size:15px}.dx small{color:var(--mut)}
 @media(max-width:820px){.grow{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.stat{grid-template-columns:minmax(0,1fr) auto}.stat>b{grid-area:1/1}.stat .v{grid-area:1/2}.stat .bar{grid-area:2/1/3/3}.stat .pm{grid-area:3/1/4/3}.crow{grid-template-columns:minmax(0,1fr) auto}.crow .bar{grid-column:1/-1;grid-row:2}}
@@ -209,22 +209,14 @@ const STATS=[['pow','ちから'],['def','まもり'],['spd','すばやさ'],['wi
 const TH=[0,10,100,300];
 const STG=['たまご','1だんかい','2だんかい','3だんかい'];
 const PAL={pow:['#ff6b3d','#c9431c','#ffc3a8'],def:['#3d86e0','#245aa3','#b6d5f8'],spd:['#ffc21a','#cf9200','#ffe9a3'],wis:['#8a63e8','#5f3dbb','#d8c9fc'],bal:['#1fb0a4','#12817a','#a8e8e1'],poko:['#ff94aa','#d65f7a','#ffd5de']};
-const FORM={
- egg:{st:0,name:'たまご',hint:'学習してポイントをためる'},
- poko:{st:1,name:'ポコ',hint:'たまごに10ポイント'},
- s2_pow:{st:2,p:'pow',name:'ガブル',hint:'ちからを一番高くして100'},
- s2_def:{st:2,p:'def',name:'カタマル',hint:'まもりを一番高くして100'},
- s2_spd:{st:2,p:'spd',name:'ヒュイ',hint:'すばやさを一番高くして100'},
- s2_wis:{st:2,p:'wis',name:'フクロン',hint:'かしこさを一番高くして100'},
- s2_bal:{st:2,p:'bal',name:'マルコ',hint:'4つをそろえて100'},
- s3_pow_def:{st:3,p:'pow',s:'def',name:'ガンテツ',hint:'ちから＋まもりで300'},
- s3_pow_spd:{st:3,p:'pow',s:'spd',name:'ジンライ',hint:'ちから＋すばやさで300'},
- s3_pow_wis:{st:3,p:'pow',s:'wis',name:'ゴウケン',hint:'ちから＋かしこさで300'},
- s3_def_spd:{st:3,p:'def',s:'spd',name:'カゼガメ',hint:'まもり＋すばやさで300'},
- s3_def_wis:{st:3,p:'def',s:'wis',name:'ミスティル',hint:'まもり＋かしこさで300'},
- s3_spd_wis:{st:3,p:'spd',s:'wis',name:'ホシフクロ',hint:'すばやさ＋かしこさで300'},
- s3_bal:{st:3,p:'bal',name:'エイゴラ',hint:'4つをそろえたまま300'}
-};
+/* モンスター：たまご → 1段階目（5タイプ）。絵がある段階までしか進化しない */
+const MAXSTG=1,GLOW_LV=2;
+const STN=Object.fromEntries(STATS);
+const TYPE={fire:{st:'pow',name:'ホムラ',el:'ほのお'},earth:{st:'def',name:'ゴロタ',el:'だいち'},thunder:{st:'spd',name:'ライカ',el:'かみなり'},water:{st:'wis',name:'ミナモ',el:'みず'},wind:{st:'bal',name:'ソヨギ',el:'かぜ'}};
+const S1BY=Object.fromEntries(Object.entries(TYPE).map(([k,v])=>[v.st,k]));
+const FORM={egg:{st:0,name:'たまご',hint:'学習してポイントをためる'}};
+for(const [k,v] of Object.entries(TYPE))FORM['s1_'+k]={st:1,el:k,name:v.name,type:v.el+'タイプ',hint:(v.st==='bal'?'4つをそろえて':STN[v.st]+'を一番高くして')+'10ポイント'};
+const DEX=Object.keys(FORM).filter(x=>x!=='egg').flatMap(id=>[id+'_lo',id+'_hi']);
 const COURSES=[['中1','中1'],['中2','中2'],['中3','中3'],['基本','基本単語'],['変化','不規則動詞']];
 const CN=Object.fromEntries(COURSES);
 const BGROUPS=['曜日','月','数字','序数','不規則動詞（意味）','規則動詞','助動詞'];
@@ -232,46 +224,18 @@ const BGROUPS=['曜日','月','数字','序数','不規則動詞（意味）','�
 /* ---------- モンスターの絵 ---------- */
 const ICON={pow:'<path d="M10 1.5c1 4 6.5 5 6.5 10.5a6.5 6.5 0 0 1-13 0c0-3 2-4.5 2-6.5 1 1 2 2.2 2 3.5 0-3.2 1.3-5.5 2.5-7.5z"/>',def:'<path d="M10 1.5l7.5 3v5.5c0 4.3-3.2 7.6-7.5 8.5-4.3-.9-7.5-4.2-7.5-8.5V4.5z"/>',spd:'<path d="M11.5 1L4 11h5.2L8 19l8-11h-5.3z"/>',wis:'<path d="M10 1l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L10 14.8l-5.4 2.9 1.1-6.1L1.2 7.4l6.1-.8z"/>'};
 const icon=k=>`<svg viewBox="0 0 20 20" class="ic" fill="${PAL[k][0]}" aria-hidden="true">${ICON[k]}</svg>`;
-const blob=(cx,cy,rx,ry)=>`M${cx} ${cy-ry}C${cx+rx*.75} ${cy-ry} ${cx+rx} ${cy-ry*.45} ${cx+rx} ${cy+ry*.15}C${cx+rx} ${cy+ry*.75} ${cx+rx*.6} ${cy+ry} ${cx} ${cy+ry}C${cx-rx*.6} ${cy+ry} ${cx-rx} ${cy+ry*.75} ${cx-rx} ${cy+ry*.15}C${cx-rx} ${cy-ry*.45} ${cx-rx*.75} ${cy-ry} ${cx} ${cy-ry}Z`;
-const FEAT={
- sprout:({cx,cy,ry,k})=>{const y=cy-ry+2;return {f:`<path d="M${cx} ${y}q-2 ${-12*k} ${4*k} ${-20*k}" stroke="#2e9e57" stroke-width="${3.5*k}" fill="none" stroke-linecap="round"/><path d="M${cx+4*k} ${y-20*k}c${8*k} ${-11*k} ${21*k} ${-7*k} ${22*k} ${-2*k}c${-6*k} ${9*k} ${-15*k} ${9*k} ${-22*k} ${2*k}z" fill="#3cc06c"/><path d="M${cx+2*k} ${y-13*k}c${-8*k} ${-10*k} ${-20*k} ${-6*k} ${-21*k} ${-1*k}c${6*k} ${7*k} ${14*k} ${7*k} ${21*k} ${1*k}z" fill="#5ad688"/>`}},
- pow:({cx,cy,rx,ry,k},s,P)=>{const S=s*k,x1=cx+rx*.2,y1=cy-ry*.8,x2=cx+rx*.56,y2=cy-ry*.6,tx=cx+rx*.62+10*S,ty=cy-ry-30*S;
-  return {mb:`<path d="M${x1} ${y1}Q${x1+2} ${(y1+ty)/2} ${tx} ${ty}Q${x2+8*S} ${(y2+ty)/2+6} ${x2} ${y2}Z" fill="#fff1dc" stroke="${P[1]}" stroke-width="2.5" stroke-linejoin="round"/>`,
-   m:`<circle cx="${cx+rx*1.0}" cy="${cy+ry*.3}" r="${(9+6*s)*k}" fill="${P[0]}" stroke="${P[1]}" stroke-width="2.5"/><path d="M${cx+rx*1.0-6*S} ${cy+ry*.3-4*S}q${3*S} ${3*S} 0 ${7*S}M${cx+rx*1.0} ${cy+ry*.3-5*S}q${3*S} ${3*S} 0 ${8*S}" stroke="${P[1]}" stroke-width="2" fill="none" stroke-linecap="round"/>`}},
- def:({cx,cy,rx,ry,k},s,P)=>{const S=s*k,sp=(x,y,h)=>`<path d="M${x-7*S} ${y+4}L${x} ${y-h}L${x+7*S} ${y+4}Z" fill="${P[2]}" stroke="${P[1]}" stroke-width="2" stroke-linejoin="round"/>`;
-  return {b:`<path d="${blob(cx,cy-ry*.06,rx*(1+.14*s),ry*(1+.05*s))}" fill="${P[1]}"/>${sp(cx,cy-ry*(1+.05*s)-2,16*S)}${sp(cx-rx*.52,cy-ry*.9,12*S)}${sp(cx+rx*.52,cy-ry*.9,12*S)}`,
-   f:`<path d="M${cx-rx*.72} ${cy-ry*.5}Q${cx} ${cy-ry*1.02} ${cx+rx*.72} ${cy-ry*.5}L${cx+rx*.64} ${cy-ry*.34}Q${cx} ${cy-ry*.8} ${cx-rx*.64} ${cy-ry*.34}Z" fill="${P[2]}" stroke="${P[1]}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${cx-rx*.4}" cy="${cy-ry*.55}" r="${2.6*k}" fill="${P[1]}"/><circle cx="${cx+rx*.4}" cy="${cy-ry*.55}" r="${2.6*k}" fill="${P[1]}"/>`}},
- spd:({cx,cy,rx,ry,k},s,P)=>{const S=s*k,ax=cx+rx*.55,ay=cy-ry*.12,tx=cx+rx*.72,ty=cy+ry*.55;
-  return {mb:`<path d="M${ax} ${ay}C${ax+22*S} ${ay-48*S} ${ax+66*S} ${ay-60*S} ${ax+80*S} ${ay-42*S}C${ax+64*S} ${ay-36*S} ${ax+70*S} ${ay-21*S} ${ax+56*S} ${ay-17*S}C${ax+52*S} ${ay-4*S} ${ax+46*S} ${ay+7*S} ${ax+30*S} ${ay+9*S}Z" fill="${P[2]}" stroke="${P[1]}" stroke-width="2.5" stroke-linejoin="round"/><path d="M${ax+18*S} ${ay-14*S}q${20*S} ${-12*S} ${40*S} ${-20*S}M${ax+16*S} ${ay-2*S}q${18*S} ${-4*S} ${34*S} ${-12*S}" stroke="${P[1]}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>`,
-   b:s>.9?`<path d="M${tx} ${ty}l${24*S} ${-8*S}l${-6*S} ${-12*S}l${28*S} ${-8*S}l${-10*S} ${18*S}l${7*S} ${2*S}l${-34*S} ${20*S}Z" fill="${P[0]}" stroke="${P[1]}" stroke-width="2.5" stroke-linejoin="round"/>`:''}},
- wis:({cx,cy,rx,ry,k},s,P)=>{const S=s*k,x1=cx+rx*.28,y1=cy-ry*.86,x2=cx+rx*.74,y2=cy-ry*.5,tx=cx+rx*.8+4*S,ty=cy-ry-20*S,gy=cy-ry*.5,h=8*S;
-  return {mb:`<path d="M${x1} ${y1}Q${x1+10*S} ${ty+4*S} ${tx} ${ty}Q${x2+2*S} ${(y2+ty)/2} ${x2} ${y2}Z" fill="${P[0]}" stroke="${P[1]}" stroke-width="2.5" stroke-linejoin="round"/>`,
-   f:`<path d="M${cx} ${gy-h}L${cx+h*.8} ${gy}L${cx} ${gy+h}L${cx-h*.8} ${gy}Z" fill="#7fe3ff" stroke="#2a8fb3" stroke-width="2" stroke-linejoin="round"/><path d="M${cx-h*.25} ${gy-h*.35}l${h*.25} ${-h*.3}" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`}}
-};
 let uid=0;
 function egg(n,h){const p='M120 88C152 88 170 128 170 156C170 186 148 204 120 204C92 204 70 186 70 156C70 128 88 88 120 88Z';
  return `<svg viewBox="0 0 240 220" class="mon" role="img" aria-label="たまご"><defs><clipPath id="c${n}"><path d="${p}"/></clipPath></defs><ellipse cx="120" cy="206" rx="46" ry="7" fill="#000" opacity=".2"/><g class="wob"><path d="${p}" fill="#fff8ec" stroke="#d6c4a6" stroke-width="2.5"/><g clip-path="url(#c${n})"><circle cx="97" cy="128" r="12" fill="#9db2ff"/><circle cx="141" cy="152" r="16" fill="#ffcf3a"/><circle cx="103" cy="180" r="10" fill="#ff94aa"/><circle cx="150" cy="112" r="7" fill="#9db2ff"/><ellipse cx="152" cy="178" rx="60" ry="46" fill="#a88f66" opacity=".2"/><ellipse cx="100" cy="112" rx="15" ry="9" fill="#fff" opacity=".8"/></g>${h>=.5?'<path d="M92 142l9-8 6 7 9-9 7 8 10-7" fill="none" stroke="#a08661" stroke-width="2.5" stroke-linejoin="round"/>':''}${h>=.8?'<path d="M119 133l-4-11 7-7" fill="none" stroke="#a08661" stroke-width="2.5" stroke-linejoin="round"/>':''}</g></svg>`}
 function mon(id,o={}){
- const f=FORM[id]||FORM.egg,n=++uid;
- if(!f.st)return egg(n,o.hatch||0);
- const [B,D,L]=PAL[f.st===1?'poko':f.p],k=[0,.82,1,1.16][f.st];
- let rx=54*k,ry=50*k;
- if(f.p==='pow')rx*=1.08;if(f.p==='spd'){rx*=.92;ry*=1.05}if(f.p==='def'){rx*=1.06;ry*=.96}if(f.p==='wis')ry*=1.06;
- const cx=120,gy=206,cy=gy-ry-5,G={cx,cy,rx,ry,k};
- let b='',mb='',m='',fr='',fist=false;
- const add=(x,s,P)=>{if(x==='pow')fist=true;const r=FEAT[x](G,s,P);b+=r.b||'';mb+=r.mb||'';m+=r.m||'';fr+=r.f||''};
- if(f.st===1)add('sprout',1);
- if(f.st>=2){if(f.p==='bal')['pow','spd','wis'].forEach(x=>add(x,.5,PAL.bal));else add(f.p,1,PAL[f.p])}
- if(f.st===3&&f.s)add(f.s,.72,PAL[f.s]);
- if(!fist)m+=`<ellipse cx="${cx+rx*.93}" cy="${cy+ry*.3}" rx="${9*k}" ry="${13*k}" transform="rotate(-25 ${cx+rx*.93} ${cy+ry*.3})" fill="${B}" stroke="${D}" stroke-width="2.5"/>`;
- m+=`<ellipse cx="${cx+rx*.42}" cy="${cy+ry*.96}" rx="${13*k}" ry="${6*k}" fill="${D}"/>`;
- const er=rx*(f.st===1?.2:.16),ex=cx+rx*.36,ey=cy-ry*.1,eh=f.p==='spd'?er*.85:er*1.1;
- let eye=`<ellipse cx="${ex}" cy="${ey}" rx="${er}" ry="${eh}" fill="#fff" stroke="${D}" stroke-width="1.5"/><circle cx="${ex-er*.12}" cy="${ey+er*.12}" r="${er*.62}" fill="#1c1f2e"/><circle cx="${ex-er*.32}" cy="${ey-er*.18}" r="${er*.24}" fill="#fff"/><ellipse cx="${cx+rx*.6}" cy="${cy+ry*.16}" rx="${7*k}" ry="${4*k}" fill="#ff6f93" opacity=".45"/>`;
- if(f.p==='pow')eye+=`<path d="M${ex-er*1.1} ${ey-er*1.15}L${ex+er*1.05} ${ey-er*1.75}" stroke="#1c1f2e" stroke-width="${3.5*k}" stroke-linecap="round"/>`;
- const my=cy+ry*.2,mir=s=>s+`<g transform="matrix(-1 0 0 1 240 0)">${s}</g>`;
- const crown=f.st===3?`<path d="M${cx-17} ${cy-ry-2}L${cx-20} ${cy-ry-20}L${cx-9} ${cy-ry-10}L${cx} ${cy-ry-25}L${cx+9} ${cy-ry-10}L${cx+20} ${cy-ry-20}L${cx+17} ${cy-ry-2}Z" fill="#ffcf3a" stroke="#c99400" stroke-width="2" stroke-linejoin="round"/><circle cx="${cx}" cy="${cy-ry-12}" r="3" fill="#ff5a7a"/>`:'';
- return `<svg viewBox="0 0 240 220" class="mon" role="img" aria-label="${esc(f.name)}"><defs><clipPath id="c${n}"><path d="${blob(cx,cy,rx,ry)}"/></clipPath></defs><ellipse cx="120" cy="${gy+1}" rx="${rx*.95}" ry="${8*k}" fill="#000" opacity=".2"/><g class="bob">${f.st===3?`<ellipse cx="${cx}" cy="${cy-6}" rx="${rx*1.6}" ry="${ry*1.5}" fill="none" stroke="${L}" stroke-width="6" opacity=".45"/>`:''}${b}${mir(mb)}<path d="${blob(cx,cy,rx,ry)}" fill="${B}" stroke="${D}" stroke-width="2.5"/><g clip-path="url(#c${n})"><ellipse cx="${cx+rx*.6}" cy="${cy+ry*.6}" rx="${rx*1.1}" ry="${ry*.9}" fill="${D}" opacity=".3"/><ellipse cx="${cx-rx*.36}" cy="${cy-ry*.52}" rx="${rx*.36}" ry="${ry*.24}" fill="#fff" opacity=".38"/></g><ellipse cx="${cx}" cy="${cy+ry*.42}" rx="${rx*.56}" ry="${ry*.42}" fill="${L}" opacity=".9"/>${mir(m)}${mir(eye)}<path d="M${cx-7*k} ${my}Q${cx} ${my+8*k} ${cx+7*k} ${my}" stroke="#1c1f2e" stroke-width="${3*k}" fill="none" stroke-linecap="round"/>${f.p==='pow'?`<path d="M${cx+2*k} ${my+2*k}l${3*k} ${6*k}l${3*k} ${-5*k}z" fill="#fff"/>`:''}${fr}${crown}</g></svg>`;
+ const m=/^(s\d_[a-z]+)(?:_(lo|hi))?$/.exec(id||''),f=m&&FORM[m[1]];
+ if(!f)return egg(++uid,o.hatch||0);
+ return `<img class="mon pic bob" src="monsters/${m[1]}_${m[2]||'lo'}${o.thumb?'_t':''}.webp" alt="${esc(f.name)}" width="${o.thumb?200:640}" height="${o.thumb?200:640}" decoding="async">`;
 }
+const isHi=s=>s.stg>0&&ganInfo(s).lv>=GLOW_LV;
+const look=s=>s.stg>0&&FORM[s.form]?s.form+(isHi(s)?'_hi':'_lo'):'egg';
+const monName=s=>FORM[s.form]?FORM[s.form].name+(isHi(s)?'（かがやき）':''):'たまご';
+function seen(s){const l=look(s);if(l!=='egg'&&!s.dex.includes(l)){s.dex.push(l);save();return true}return false}
 
 /* ---------- データ ---------- */
 let ALL=[],BYG={},BYK={},VF=[],KEYMAP=new Map(),IDMAP=new Map(),state,view='home';
@@ -329,16 +293,16 @@ function seedState(){
    t+=36e5*(.6+rnd()*.8)}
   if(clearKey){for(const it of items){const p=P[it.key];if(!p.m){p.m=1;p.c=2;if(!p.e){p.e=1;s.earned++}}}(s.stages[d]||(s.stages[d]={}))[clearKey]={t,best:95};s.earned+=5;s.sess.push({t:t+6e4,mode,kind:'check',label,d,n:20,ok:19,avg:2.1,nm:0,sp:5,pass:true})}
  };
- const setAlloc=(s,total,w)=>{total=Math.min(total,s.earned);const ks=STATS.map(x=>x[0]);let left=total;ks.forEach((k,i)=>{const v=i===3?left:Math.round(total*w[i]);s.alloc[k]=v;left-=v});s.sp=s.earned-total;s.stg=total>=300?3:total>=100?2:total>=10?1:0};
+ const setAlloc=(s,total,w)=>{total=Math.min(total,s.earned);const ks=STATS.map(x=>x[0]);let left=total;ks.forEach((k,i)=>{const v=i===3?left:Math.round(total*w[i]);s.alloc[k]=v;left-=v});s.sp=s.earned-total;s.stg=stageOf(total)};
  const taro=mk('サンプル 太郎','中2','佐世保駅前校'),c2=courseStages('中2');
  sim(taro,c2[0].items,'ej',6,1,'F',`中2 ${c2[0].label}`,c2[0].key);
  sim(taro,c2[1].items,'ej',3,.35,'F',`中2 ${c2[1].label}`);
  taro.range={star:false,parts:[{t:'sec',g:'中2',u:'4',s:'Part1'},{t:'sec',g:'中2',u:'4',s:'Part2'},{t:'sec',g:'中2',u:'4',s:'Part3, L&T, T&S'},{t:'vf',lv:['中1']}]};
  const r0=rangeStages(taro);sim(taro,r0[0].items,'ej',1,.6,'R',r0[0].label);
- setAlloc(taro,92,[.42,.2,.16]);taro.form='poko';taro.dex=['poko'];
+ setAlloc(taro,92,[.42,.2,.16]);taro.form=formFor(1,taro.alloc);taro.dex=[taro.form+'_lo'];
  const hana=mk('サンプル 花子','中1','日野校'),c1=courseStages('中1');
  sim(hana,c1[0].items,'ej',8,1,'F',`中1 ${c1[0].label}`,c1[0].key);sim(hana,c1[1].items,'ej',4,.5,'F',`中1 ${c1[1].label}`);sim(hana,c1[0].items,'je',2,.4,'F',`中1 ${c1[0].label}`);
- setAlloc(hana,150,[.15,.18,.45]);hana.form='s2_spd';hana.dex=['poko','s2_spd'];
+ setAlloc(hana,150,[.15,.18,.45]);hana.form=formFor(1,hana.alloc);hana.dex=[hana.form+'_lo'];
  const jiro=mk('サンプル 次郎','中3','佐々校'),c3=courseStages('中3');
  sim(jiro,c3[0].items.slice(0,12),'ej',5,.4,'F',`中3 ${c3[0].label}`);setAlloc(jiro,0,[0,0,0]);
  const sg=(s,days,st)=>{const g=ganOf(s);for(const [ago,v] of days){const k=dayKey(now-ago*DAY);g.d[k]={n:15,s:0,r:0,w:0,j:0,...v};g.t+=ganSum(g.d[k])}g.st=st;g.sd=dayKey(now-days[days.length-1][0]*DAY)};
@@ -359,10 +323,10 @@ function finalInfo(s,c,d){const F=s.finals[`${c}:${d}`];if(!F)return '修了判�
 
 /* ---------- ホーム ---------- */
 function renderHome(){
- const s=cur(),tot=sum(s.alloc),nx=TH.find(x=>x>tot),pv=TH.filter(x=>x<=tot).pop();
- const gi=ganInfo(s);$('#h-mon').innerHTML=aura(gi.lv)+mon(s.form,{hatch:(tot+s.sp)/10});
- $('#h-info').innerHTML=`<p class="tag">${esc(s.name)}（${esc(s.grade)}${s.room?'・'+esc(s.room):''}）${s.sample?'<span class="smp">サンプル</span>':''}</p><h1>${esc(FORM[s.form].name)}</h1><p class="lv">Lv ${tot}・${STG[s.stg]}</p>
- ${nx?`<div class="nx"><div class="bar w"><i class="m" style="width:${pct(tot-pv,nx-pv)}%"></i></div><span>${s.stg?'次の進化':'生まれる'}まで あと ${nx-tot} ポイント</span></div>`:'<p class="nx">最後の姿まで育ちました</p>'}
+ const s=cur(),tot=sum(s.alloc),nx=s.stg<MAXSTG?TH[s.stg+1]:null,pv=TH[s.stg],F=FORM[s.form]||FORM.egg;seen(s);
+ const gi=ganInfo(s);$('#h-mon').innerHTML=aura(gi.lv)+mon(look(s),{hatch:(tot+s.sp)/10});
+ $('#h-info').innerHTML=`<p class="tag">${esc(s.name)}（${esc(s.grade)}${s.room?'・'+esc(s.room):''}）${s.sample?'<span class="smp">サンプル</span>':''}</p><h1>${esc(F.name)}</h1><p class="lv">Lv ${tot}・${STG[s.stg]}${F.type?'・'+F.type:''}${isHi(s)?'・かがやき':''}</p>
+ ${nx?`<div class="nx"><div class="bar w"><i class="m" style="width:${pct(tot-pv,nx-pv)}%"></i></div><span>${s.stg?'次の進化':'生まれる'}まで あと ${nx-tot} ポイント</span></div>`:`<p class="nx">${MAXSTG<3?'次の進化は準備中です。ポイントはステータスに振っておけます':'最後の姿まで育ちました'}</p>`}
  <div class="mini">${STATS.map(([k,n])=>`<span>${icon(k)}${n}<b>${s.alloc[k]}</b></span>`).join('')}</div>
  <div class="ganr"><span>${ganIc}がんばり<b>Lv${gi.lv}</b></span><span>きょう<b>${ganSum(gi.today)}/${GAN_DAY}</b></span><span>れんぞく<b>${gi.streak}日</b></span></div>
  <div class="spb"><span class="pill">育成ポイント<b>${s.sp}</b></span><button class="btn y" data-a="go" data-v="grow">モンスターを育てる</button></div>`;
@@ -507,37 +471,38 @@ function ganChips(g){return Object.keys(GAN_N).filter(k=>g[k]).map(k=>`${GAN_N[k
 
 /* ---------- 育成 ---------- */
 let pend={pow:0,def:0,spd:0,wis:0};
-const stageOf=t=>t>=300?3:t>=100?2:t>=10?1:0;
+const stageOf=t=>Math.min(MAXSTG,t>=300?3:t>=100?2:t>=10?1:0);
 const tops=a=>STATS.map(x=>x[0]).sort((x,y)=>a[y]-a[x]);
 const isBal=a=>{const v=Object.values(a),t=sum(a);return Math.max(...v)-Math.min(...v)<=Math.max(3,Math.round(t*.1))};
 const ORD=['pow','def','spd','wis'];
-const formFor=(st,a)=>st===1?'poko':st===2?(isBal(a)?'s2_bal':'s2_'+tops(a)[0]):st===3?(isBal(a)?'s3_bal':'s3_'+tops(a).slice(0,2).sort((x,y)=>ORD.indexOf(x)-ORD.indexOf(y)).join('_')):'egg';
+const formFor=(st,a)=>st>=1?'s1_'+S1BY[isBal(a)?'bal':tops(a)[0]]:'egg';
 function renderGrow(){
  const s=cur(),tot=sum(s.alloc),pt=sum(pend),left=s.sp-pt,af={};STATS.forEach(([k])=>af[k]=s.alloc[k]+pend[k]);
- const ta=tot+pt,nx=TH.find(x=>x>ta),mx=Math.max(40,...Object.values(af));
- const nf=nx?formFor(stageOf(nx),af):null,known=nf&&s.dex.includes(nf);
+ const ta=tot+pt,nx=s.stg<MAXSTG?TH[s.stg+1]:null,mx=Math.max(40,...Object.values(af));seen(s);
+ const nf=nx?formFor(stageOf(nx),af):null,known=nf&&s.dex.some(x=>x.startsWith(nf+'_'));
  const gi=ganInfo(s);
- $('#g-in').innerHTML=`<div class="grow"><div class="gstage"><div class="stage">${aura(gi.lv)}${mon(s.form,{hatch:(tot+s.sp)/10})}</div><h2>${esc(FORM[s.form].name)}</h2><p>Lv ${tot}・${STG[s.stg]}</p></div>
+ $('#g-in').innerHTML=`<div class="grow"><div class="gstage"><div class="stage">${aura(gi.lv)}${mon(look(s),{hatch:(tot+s.sp)/10})}</div><h2>${esc(monName(s))}</h2><p>Lv ${tot}・${STG[s.stg]}${FORM[s.form]?.type?'・'+FORM[s.form].type:''}</p></div>
  <div class="ga"><p class="spl">育成ポイント<b>${left}</b>のこり</p><p class="mut">修得した単語1語で1ポイント。ステージクリアで＋5、修了判定の合格で＋20。どこに振るかで進化先が変わります。</p>
  ${STATS.map(([k,n])=>`<div class="stat"><b>${icon(k)}${n}</b><div class="bar"><i class="pd" style="width:${af[k]/mx*100}%"></i><i class="m" style="width:${s.alloc[k]/mx*100}%"></i></div><span class="v">${s.alloc[k]}${pend[k]?`<small>＋${pend[k]}</small>`:''}</span><span class="pm"><button data-a="pm" data-k="${k}" data-n="-1" aria-label="${n}を1へらす" ${pend[k]?'':'disabled'}>−</button><button data-a="pm" data-k="${k}" data-n="1" aria-label="${n}を1ふやす" ${left>0?'':'disabled'}>＋1</button><button data-a="pm" data-k="${k}" data-n="5" aria-label="${n}を5ふやす" ${left>0?'':'disabled'}>＋5</button></span></div>`).join('')}
  <div class="stat"><b>${ganIc}がんばり</b><div class="bar"><i class="m" style="width:${Math.min(100,gi.g14/GAN_LV[4]*100)}%;background:#ffc21a"></i></div><span class="v">Lv${gi.lv}</span><span class="pm mut" style="font-size:14px">割り振りなし</span></div>
  <div class="row"><button class="btn" data-a="gok" ${pt?'':'disabled'}>決定する</button><button class="btn g" data-a="greset" ${pt?'':'disabled'}>やり直す</button></div>
- ${nx?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf)}</div><div><b>あと ${nx-ta} ポイントで${s.stg?'進化':'生まれる'}</b><p class="mut">いまの割り振りだと ${known?`「${esc(FORM[nf].name)}」`:'？？？'} になりそう</p></div></div>`:'<p class="spl">最後の姿です。ポイントでステータスを伸ばせます。</p>'}
+ ${nx?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf,{thumb:1})}</div><div><b>${ta>=nx?`決定すると${s.stg?'進化する':'生まれる'}！`:`あと ${nx-ta} ポイントで${s.stg?'進化':'生まれる'}`}</b><p class="mut">いまの割り振りだと ${known?`「${esc(FORM[nf].name)}」`:'？？？'} になりそう</p></div></div>`:`<p class="spl">${MAXSTG<3?'次の進化は準備中です。いま振ったポイントは、次の進化先を決めるときに使われます。':'最後の姿です。ポイントでステータスを伸ばせます。'}</p>`}
  </div></div>
- <div class="gcard"><h2>${ganIc}がんばり　Lv${gi.lv}</h2><p>毎日こつこつ学習するとたまる、5つめのステータスです。最近2週間のがんばり <b>${gi.g14}</b>${gi.nx?`（Lv${gi.lv+1}まで あと ${gi.nx-gi.g14}）`:'（最高レベル）'}。レベルが上がるとモンスターのまわりが光ります。休むと少しずつ弱くなります。</p>
+ <div class="gcard"><h2>${ganIc}がんばり　Lv${gi.lv}</h2><p>毎日こつこつ学習するとたまる、5つめのステータスです。最近2週間のがんばり <b>${gi.g14}</b>${gi.nx?`（Lv${gi.lv+1}まで あと ${gi.nx-gi.g14}）`:'（最高レベル）'}。レベルが上がるとモンスターのまわりが光り、Lv${GLOW_LV}からはモンスターがかがやく姿になります。休むと少しずつ弱くなります。</p>
  <div class="gtab">${Object.keys(GAN_N).map(k=>`<div><b>${GAN_N[k]}</b><span>${GAN_T[k]}</span><div>きょう <em>${gi.today[k]}</em> / ${GAN_CAP[k]}</div></div>`).join('')}</div>
  <p class="mut">1日にためられるのは${GAN_DAY}まで（きょう ${ganSum(gi.today)}）。一度にたくさんやるより、毎日少しずつのほうがたまります。れんぞく ${gi.streak}日。</p></div>
- <h2 style="margin-top:28px">モンスター図鑑 <small class="mut">${s.dex.length} / ${Object.keys(FORM).length-1}</small></h2>
- <div class="dex" style="margin-top:12px">${Object.keys(FORM).filter(x=>x!=='egg').map(id=>{const h=s.dex.includes(id);return `<div class="dx"><div class="${h?'':'sil'}">${mon(id)}</div><b>${h?esc(FORM[id].name):'？？？'}</b><small>${esc(FORM[id].hint)}</small></div>`}).join('')}</div>`;
+ <h2 style="margin-top:28px">モンスター図鑑 <small class="mut">${s.dex.filter(x=>DEX.includes(x)).length} / ${DEX.length}</small></h2>
+ <div class="dex" style="margin-top:12px">${DEX.map(id=>{const h=s.dex.includes(id),F=FORM[id.slice(0,-3)],hi=id.endsWith('_hi');return `<div class="dx"><div class="${h?'':'sil'}">${mon(id,{thumb:1})}</div><b>${h?esc(F.name+(hi?'（かがやき）':'')):'？？？'}</b><small>${hi?'がんばりLv'+GLOW_LV+'でかがやく':esc(F.hint)}</small></div>`}).join('')}</div>`;
 }
 function growConfirm(){
  const s=cur(),pt=sum(pend);if(!pt||pt>s.sp)return;
  STATS.forEach(([k])=>s.alloc[k]+=pend[k]);s.sp-=pt;pend={pow:0,def:0,spd:0,wis:0};
  const ns=stageOf(sum(s.alloc));let evo=null;
- while(s.stg<ns){s.stg++;s.form=formFor(s.stg,s.alloc);if(!s.dex.includes(s.form))s.dex.push(s.form);evo=s.form}
+ while(s.stg<ns){s.stg++;s.form=formFor(s.stg,s.alloc);evo=s.form}
+ if(evo)seen(s);
  if(evo){const g=ganOf(s);(g.evo||(g.evo=[])).push({stg:s.stg,t:Date.now(),gan:g.t-(g.base||0)});g.base=g.t}
  save();touch(s);renderGrow();
- if(evo){$('#e-in').innerHTML=`<div class="stage" style="position:relative"><span class="ring"></span>${mon(evo)}</div><p>${s.stg===1?'たまごから':'進化して'}「${esc(FORM[evo].name)}」になった！</p><button class="btn y" data-a="evo-ok">やったね</button>`;$('#evo').hidden=false;$('#e-in .btn').focus()}
+ if(evo){$('#e-in').innerHTML=`<div class="stage" style="position:relative"><span class="ring"></span>${mon(look(s))}</div><p>${s.stg===1?`たまごから${esc(FORM[evo].type)}の「${esc(FORM[evo].name)}」が生まれた！`:`進化して「${esc(FORM[evo].name)}」になった！`}</p><button class="btn y" data-a="evo-ok">やったね</button>`;$('#evo').hidden=false;$('#e-in .btn').focus()}
 }
 
 /* ---------- 範囲を選ぶ ---------- */
@@ -585,7 +550,7 @@ function renderStaff(){
   <div><h3>がんばり</h3><p>Lv${ganInfo(s).lv}・最近2週間 ${ganInfo(s).g14}・合計 ${ganInfo(s).t}・れんぞく ${ganInfo(s).streak}日・いまの段階になってから ${ganInfo(s).stage}</p></div><div><h3>コースごとの修得</h3>${courseRows(s)}</div>${rs.length?`<div><h3>テスト範囲</h3><p>${rs.map(x=>esc(x.label)).join('、')}</p>${pbar(rc)}<p class="mut">修得 ${rc.m}/${rc.n}（${DIRN[s.dir]}）</p></div>`:''}<div><h3>最近の学習</h3>${sessTable(s,10)}</div><div><h3>苦手な単語</h3>${weakTable(s)}</div></div>`}}
  el.innerHTML=`<div><h2>生徒の学習状況</h2><p class="mut">この一覧は、この端末で学習した生徒です。全員の記録はスプレッドシート「英単語トレーニング 学習ログ」に入ります。</p><p class="mut">${esc(syncLine())}</p></div>
  <div class="big4"><div><b>${ss.length}</b><span>生徒</span></div><div><b>${today}</b><span>今日学習した生徒</span></div><div><b>${wk}</b><span>7日間の回答数</span></div><div><b>${pct(all.filter(x=>x.ok).length,all.length)}%</b><span>7日間の正答率</span></div></div>
- <div class="scroll"><table class="stack"><thead><tr><th>生徒</th><th>学年・教室</th><th>最後の学習</th><th>7日の回答</th><th>正答率</th><th>修得 英→日／日→英／変化</th><th>クリア</th><th>がんばり</th><th>モンスター</th><th></th></tr></thead><tbody>${ss.map((s,i)=>{const m=ms[i],old=!m.last||now-m.last>3*864e5;return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.grade)}${s.room?'・'+esc(s.room):''}</td><td${old?' style="color:var(--ng);font-weight:800"':''}>${m.last?fmt(m.last):'なし'}</td><td>${m.wk}</td><td>${m.rate===null?'－':m.rate+'%'}</td><td>${m.ej}／${m.je}／${m.vf}</td><td>${m.cl}</td><td>Lv${m.gan.lv}・2週間 ${m.gan.g14}・れんぞく${m.gan.streak}日</td><td>${esc(FORM[s.form].name)} Lv${sum(s.alloc)}</td><td><button class="btn sm g" data-a="sdet" data-id="${s.id}">くわしく</button></td></tr>`}).join('')}</tbody></table></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>生徒</th><th>学年・教室</th><th>最後の学習</th><th>7日の回答</th><th>正答率</th><th>修得 英→日／日→英／変化</th><th>クリア</th><th>がんばり</th><th>モンスター</th><th></th></tr></thead><tbody>${ss.map((s,i)=>{const m=ms[i],old=!m.last||now-m.last>3*864e5;return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.grade)}${s.room?'・'+esc(s.room):''}</td><td${old?' style="color:var(--ng);font-weight:800"':''}>${m.last?fmt(m.last):'なし'}</td><td>${m.wk}</td><td>${m.rate===null?'－':m.rate+'%'}</td><td>${m.ej}／${m.je}／${m.vf}</td><td>${m.cl}</td><td>Lv${m.gan.lv}・2週間 ${m.gan.g14}・れんぞく${m.gan.streak}日</td><td>${esc(monName(s))} Lv${sum(s.alloc)}</td><td><button class="btn sm g" data-a="sdet" data-id="${s.id}">くわしく</button></td></tr>`}).join('')}</tbody></table></div>
  <p class="mut">最後の学習が3日より前の生徒は赤で出しています。</p>${det}
  <div class="card"><h3>記録の書き出し・設定</h3><div class="row"><button class="btn g" data-a="csv1">回答ログをコピー（CSV）</button><button class="btn g" data-a="csv2">生徒一覧をコピー（CSV）</button></div><textarea id="csvbox" hidden rows="6" style="width:100%" aria-label="CSV"></textarea>
  <div class="f2"><label>1問の制限時間<select id="st-timer">${[10,15,20,25].map(v=>`<option value="${v}" ${state.set.timer===v?'selected':''}>${v}秒</option>`).join('')}</select></label><label>修了判定の不合格のあと<select id="st-lock">${[0,24,72].map(v=>`<option value="${v}" ${state.set.lock===v?'selected':''}>${v?v+'時間あける':'すぐ受けられる'}</option>`).join('')}</select></label></div>
@@ -612,7 +577,7 @@ const modeName=m=>m==='R'?'テスト範囲':'全範囲';
 function queueAns(s,q,ok,ms,t){if(s.sample)return;const it=q.it;OB.a.push({...who(s),t,mode:modeName(Q.mode),kind:KIND[Q.kind]||Q.kind,range:Q.label,dir:DIRN[q.d],wid:it.i,en:it.g==='変化'?`${it.vb}（${it.form==='past'?'過去形':'過去分詞'}）`:it.en,ja:it.g==='変化'?it.ans:it.ja,ok:ok?1:0,sec:+(ms/1000).toFixed(1)});OB.u[s.id]=1;if(OB.a.length>8000)OB.a.splice(0,OB.a.length-8000);obSave();if(OB.a.length>=20)flush()}
 function queueSess(s,x){if(s.sample)return;OB.s.push({...who(s),t:x.t,mode:modeName(x.mode),kind:KIND[x.kind]||x.kind,range:x.label,dir:DIRN[x.d]||'',n:x.n,ok:x.ok,avg:x.avg,nm:x.nm,pass:x.pass,gan:x.gan||0});OB.u[s.id]=1;obSave();flush()}
 function touch(s){if(s&&!s.sample){OB.u[s.id]=1;obSave();flush()}}
-function stuRow(s){const m=smet(s),rs=rangeStages(s),rc=cnt(s,rs,s.dir);return {...who(s),created:s.created||'',last:m.last||'',ej:m.ej,je:m.je,vf:m.vf,cl:m.cl,range:rs.map(x=>x.label).join('、'),rangeM:rs.length?`${rc.m}/${rc.n}`:'',monster:FORM[s.form].name,lv:sum(s.alloc),sp:s.sp,gan:m.gan.t,gan14:m.gan.g14,ganLv:m.gan.lv,streak:m.gan.streak}}
+function stuRow(s){const m=smet(s),rs=rangeStages(s),rc=cnt(s,rs,s.dir);return {...who(s),created:s.created||'',last:m.last||'',ej:m.ej,je:m.je,vf:m.vf,cl:m.cl,range:rs.map(x=>x.label).join('、'),rangeM:rs.length?`${rc.m}/${rc.n}`:'',monster:monName(s),lv:sum(s.alloc),sp:s.sp,gan:m.gan.t,gan14:m.gan.g14,ganLv:m.gan.lv,streak:m.gan.streak}}
 const unsent=()=>OB.a.length+OB.s.length+(OB.pend?OB.pend.answers.length+OB.pend.sessions.length:0);
 async function flush(){
  if(!SYNC.on||SYNC.busy)return;
@@ -634,7 +599,7 @@ function syncLine(){if(!SYNC.on)return 'この端末からスプレッドシー�
 function openStart(){$('#d-in').innerHTML=`<h2>英単語トレーニングをはじめる</h2><p>名前と学年を入れてください。記録はこの端末に残ります。</p><div class="f2"><input id="n-name" placeholder="名前" aria-label="名前" autocomplete="off"><select id="n-grade" aria-label="学年"><option>中1</option><option selected>中2</option><option>中3</option></select><input id="n-room" placeholder="教室（なくてもよい）" aria-label="教室"></div><div class="row"><button class="btn" data-a="add">はじめる</button></div><p class="mut">職員の方：<button class="lnk" data-a="staffgo">職員画面を開く</button><button class="lnk" data-a="samples">サンプルの生徒で試す</button></p>`;$('#dlg').hidden=false;setTimeout(()=>$('#n-name')?.focus(),0)}
 
 /* ---------- 生徒を選ぶ ---------- */
-function openDlg(){const s=cur();$('#d-in').innerHTML=`<h2>生徒を選ぶ</h2><div class="slist">${state.students.map(x=>`<button class="sp" data-a="pick" data-id="${x.id}" aria-current="${x.id===s.id}">${mon(x.form)}<span><b>${esc(x.name)}</b><small>${esc(x.grade)}${x.room?'・'+esc(x.room):''}・${esc(FORM[x.form].name)} Lv${sum(x.alloc)}${x.sample?'・サンプル':''}</small></span></button>`).join('')}</div>
+function openDlg(){const s=cur();$('#d-in').innerHTML=`<h2>生徒を選ぶ</h2><div class="slist">${state.students.map(x=>`<button class="sp" data-a="pick" data-id="${x.id}" aria-current="${x.id===s.id}">${mon(look(x),{thumb:1})}<span><b>${esc(x.name)}</b><small>${esc(x.grade)}${x.room?'・'+esc(x.room):''}・${esc(monName(x))} Lv${sum(x.alloc)}${x.sample?'・サンプル':''}</small></span></button>`).join('')}</div>
  <h3>生徒を追加</h3><div class="f2"><input id="n-name" placeholder="名前" aria-label="名前"><select id="n-grade" aria-label="学年"><option>中1</option><option selected>中2</option><option>中3</option></select><input id="n-room" placeholder="教室（なくてもよい）" aria-label="教室"></div><div class="row"><button class="btn" data-a="add">追加する</button><button class="btn g" data-a="close">閉じる</button></div><p class="mut">試作版では、この端末の中だけで生徒を切りかえます。本番は生徒ごとのログインにします。</p>`;$('#dlg').hidden=false}
 
 /* ---------- 操作 ---------- */
@@ -671,7 +636,7 @@ document.addEventListener('click',e=>{
  else if(a==='sgo'){if($('#spass').value===STAFF_CODE){SOK=true;renderStaff()}else toast('合言葉が違います')}
  else if(a==='sdet'){SDET=t.dataset.id;renderStaff();setTimeout(()=>$('#s-in .card h2')?.scrollIntoView({behavior:'smooth'}),0)}
  else if(a==='csv1'){const rows=[['日時','生徒','学年','教室','モード','種類','向き','英語','日本語','正誤','秒']];for(const x of state.students)for(const l of x.log){const it=IDMAP.get(l.i);rows.push([fmt(l.t),x.name,x.grade,x.room,l.m==='R'?'テスト範囲':'全範囲',KIND[l.q]||l.q,DIRN[l.d],it?(it.g==='変化'?`${it.vb}（${it.form==='past'?'過去形':'過去分詞'}）`:it.en):l.i,it?(it.g==='変化'?it.ans:it.ja):'',l.ok?'○':'×',(l.ms/1000).toFixed(1)])}copyCsv(rows)}
- else if(a==='csv2'){copyCsv([['生徒','学年','教室','最後の学習','7日の回答','正答率','修得 英→日','修得 日→英','修得 変化形','クリア','がんばり合計','がんばり（最近2週間）','れんぞく日数','モンスター','Lv'],...state.students.map(x=>{const m=smet(x);return [x.name,x.grade,x.room,m.last?fmt(m.last):'',m.wk,m.rate??'',m.ej,m.je,m.vf,m.cl,m.gan.t,m.gan.g14,m.gan.streak,FORM[x.form].name,sum(x.alloc)]})])}
+ else if(a==='csv2'){copyCsv([['生徒','学年','教室','最後の学習','7日の回答','正答率','修得 英→日','修得 日→英','修得 変化形','クリア','がんばり合計','がんばり（最近2週間）','れんぞく日数','モンスター','Lv'],...state.students.map(x=>{const m=smet(x);return [x.name,x.grade,x.room,m.last?fmt(m.last):'',m.wk,m.rate??'',m.ej,m.je,m.vf,m.cl,m.gan.t,m.gan.g14,m.gan.streak,monName(x),sum(x.alloc)]})])}
  else if(a==='unlock'){for(const x of state.students)for(const F of Object.values(x.finals))F.lock=0;save();toast('待ち時間を解除しました')}
  else if(a==='samples'){const sd=seedState();state.students.push(...sd.students.filter(x=>!state.students.some(y=>y.sample&&y.name===x.name)));if(!cur())state.cur=sd.cur;save();$('#dlg').hidden=true;show(view==='staff'?'staff':'home');toast('サンプルの生徒を入れました')}
  else if(a==='unsample'){state.students=state.students.filter(x=>!x.sample);if(!state.students.some(x=>x.id===state.cur))state.cur=state.students[0]?.id||null;SDET=null;save();show('staff');toast('サンプルの生徒を消しました')}
@@ -693,6 +658,7 @@ async function boot(hot){
  }catch(e){$('#load-t').textContent='単語データを読み込めませんでした。ページを開き直してください。';return}
  state=hot||load()||{v:1,cur:null,students:[]};state.set=Object.assign({timer:15,lock:24,voice:true},state.set||{});if(state.set.ver!==2){if(state.set.timer<15)state.set.timer=15;state.set.voice=true;state.set.ver=2;save()}
  if(state.set.gan!==1){for(const x of state.students){ganOf(x);for(const P of Object.values(x.prog||{}))for(const p of Object.values(P))if(p.m&&!p.md)p.md=dayKey(p.t||Date.now())}state.set.gan=1;save()}
+ if(state.set.mon!==2){for(const x of state.students){x.stg=stageOf(sum(x.alloc));x.form=x.stg?formFor(x.stg,x.alloc):'egg';x.dex=[];if(x.stg)seen(x)}state.set.mon=2;save()}
  window.claude?.hot?.snapshot?.(()=>state);
  $('#load').hidden=true;$('#app').hidden=false;show('home');syncInit();
 }
