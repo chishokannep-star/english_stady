@@ -307,7 +307,7 @@ const cleared=(s,st,d)=>s.stages[st.vf?'vf':d]?.[st.key];
 const cur=()=>state.students.find(x=>x.id===state.cur)||state.students[0]||null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return v&&v.students?v:null}catch(e){return null}}
-const newStudent=(name,grade,room)=>({id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1e4),name,grade,room,prog:{},stages:{},finals:{},range:null,course:grade,dir:'ej',pron:true,sp:0,earned:0,alloc:{pow:0,def:0,spd:0,wis:0},stg:0,form:'egg',dex:[],log:[],sess:[]});
+const newStudent=(name,grade,room)=>({id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1e4),created:Date.now(),name,grade,room,prog:{},stages:{},finals:{},range:null,course:grade,dir:'ej',pron:true,sp:0,earned:0,alloc:{pow:0,def:0,spd:0,wis:0},stg:0,form:'egg',dex:[],log:[],sess:[]});
 
 /* 見本の生徒（試作版で画面を見せるための記録） */
 function seedState(){
@@ -436,7 +436,7 @@ function record(q,ok,ms){
  const s=cur(),d=q.d,it=q.it,P=s.prog[d]||(s.prog[d]={}),p=P[it.key]||(P[it.key]={c:0,m:0,n:0,w:0,t:0});
  p.n++;p.t=Date.now();let nm=0;
  if(ok){p.c++;if(!p.m&&p.c>=2){p.m=1;if(!p.e){p.e=1;s.sp++;s.earned++;Q.newM++;nm=1}}}else{p.c=0;p.w++;if(p.m){p.m=0;Q.lost++}}
- s.log.push({t:p.t,i:it.i,d,ok:ok?1:0,ms,m:Q.mode,q:Q.kind});if(s.log.length>6000)s.log.splice(0,s.log.length-6000);
+ s.log.push({t:p.t,i:it.i,d,ok:ok?1:0,ms,m:Q.mode,q:Q.kind});if(s.log.length>6000)s.log.splice(0,s.log.length-6000);queueAns(s,q,ok,ms,p.t);
  Q.res.push({q,ok,ms,nm});save();
 }
 function finish(quit){
@@ -445,7 +445,7 @@ function finish(quit){
  if(!quit&&(Q.kind==='check'||Q.kind==='all')){pass=rate>=.9;if(pass){const S=s.stages[Q.sd]||(s.stages[Q.sd]={});if(!S[Q.stageKey])bonus=5;S[Q.stageKey]={t:Date.now(),best:Math.max(S[Q.stageKey]?.best||0,Math.round(rate*100))}}}
  if(!quit&&Q.kind==='final'){const F=s.finals[Q.fk]||(s.finals[Q.fk]={streak:0,passes:0});pass=rate>=.95;if(pass){if(!F.passes)bonus+=20;F.passes++;F.streak++;if(F.streak>=2&&!F.done){F.done=Date.now();bonus+=50}}else{F.streak=0;F.lock=Date.now()+state.set.lock*36e5}}
  s.sp+=bonus;s.earned+=bonus;
- if(n)s.sess.push({t:Date.now(),mode:Q.mode,kind:quit?'stop':Q.kind,label:Q.label,d:Q.d,n,ok,avg:+avg.toFixed(1),nm:Q.newM,sp:Q.newM+bonus,pass});if(s.sess.length>400)s.sess.splice(0,s.sess.length-400);
+ if(n){s.sess.push({t:Date.now(),mode:Q.mode,kind:quit?'stop':Q.kind,label:Q.label,d:Q.d,n,ok,avg:+avg.toFixed(1),nm:Q.newM,sp:Q.newM+bonus,pass});queueSess(s,s.sess[s.sess.length-1])}if(s.sess.length>400)s.sess.splice(0,s.sess.length-400);
  save();const R={...Q,n,ok,rate,avg,pass,bonus};Q=null;
  if(quit){MV=R.mode;show('mode');return}
  renderResult(R);
@@ -488,7 +488,7 @@ function growConfirm(){
  STATS.forEach(([k])=>s.alloc[k]+=pend[k]);s.sp-=pt;pend={pow:0,def:0,spd:0,wis:0};
  const ns=stageOf(sum(s.alloc));let evo=null;
  while(s.stg<ns){s.stg++;s.form=formFor(s.stg,s.alloc);if(!s.dex.includes(s.form))s.dex.push(s.form);evo=s.form}
- save();renderGrow();
+ save();touch(s);renderGrow();
  if(evo){$('#e-in').innerHTML=`<div class="stage" style="position:relative"><span class="ring"></span>${mon(evo)}</div><p>${s.stg===1?'たまごから':'進化して'}「${esc(FORM[evo].name)}」になった！</p><button class="btn y" data-a="evo-ok">やったね</button>`;$('#evo').hidden=false;$('#e-in .btn').focus()}
 }
 
@@ -535,7 +535,7 @@ function renderStaff(){
   const rs=rangeStages(s),rc=cnt(s,rs,s.dir);
   det=`<div class="card"><h2>${esc(s.name)}（${esc(s.grade)}${s.room?'・'+esc(s.room):''}）</h2><div><h3>7日間の回答数</h3><div class="days">${days.map(x=>`<div><span>${x.n}</span><i style="height:${Math.round(x.n/mx*80)}px"></i><span>${x.d.getMonth()+1}/${x.d.getDate()}</span></div>`).join('')}</div></div>
   <div><h3>コースごとの修得</h3>${courseRows(s)}</div>${rs.length?`<div><h3>テスト範囲</h3><p>${rs.map(x=>esc(x.label)).join('、')}</p>${pbar(rc)}<p class="mut">修得 ${rc.m}/${rc.n}（${DIRN[s.dir]}）</p></div>`:''}<div><h3>最近の学習</h3>${sessTable(s,10)}</div><div><h3>苦手な単語</h3>${weakTable(s)}</div></div>`}}
- el.innerHTML=`<div><h2>生徒の学習状況</h2><p class="mut">試作版では、記録はこの端末のブラウザの中だけにあります。本番では智翔館アプリのサーバーに保存し、どの端末からでも見られるようにします。</p></div>
+ el.innerHTML=`<div><h2>生徒の学習状況</h2><p class="mut">この一覧は、この端末で学習した生徒です。全員の記録はスプレッドシート「英単語トレーニング 学習ログ」に入ります。</p><p class="mut">${esc(syncLine())}</p></div>
  <div class="big4"><div><b>${ss.length}</b><span>生徒</span></div><div><b>${today}</b><span>今日学習した生徒</span></div><div><b>${wk}</b><span>7日間の回答数</span></div><div><b>${pct(all.filter(x=>x.ok).length,all.length)}%</b><span>7日間の正答率</span></div></div>
  <div class="scroll"><table class="stack"><thead><tr><th>生徒</th><th>学年・教室</th><th>最後の学習</th><th>7日の回答</th><th>正答率</th><th>修得 英→日／日→英／変化</th><th>クリア</th><th>モンスター</th><th></th></tr></thead><tbody>${ss.map((s,i)=>{const m=ms[i],old=!m.last||now-m.last>3*864e5;return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.grade)}${s.room?'・'+esc(s.room):''}</td><td${old?' style="color:var(--ng);font-weight:800"':''}>${m.last?fmt(m.last):'なし'}</td><td>${m.wk}</td><td>${m.rate===null?'－':m.rate+'%'}</td><td>${m.ej}／${m.je}／${m.vf}</td><td>${m.cl}</td><td>${esc(FORM[s.form].name)} Lv${sum(s.alloc)}</td><td><button class="btn sm g" data-a="sdet" data-id="${s.id}">くわしく</button></td></tr>`}).join('')}</tbody></table></div>
  <p class="mut">最後の学習が3日より前の生徒は赤で出しています。</p>${det}
@@ -553,6 +553,34 @@ if(TTS.ok){pickVoice();speechSynthesis.addEventListener?.('voiceschanged',pickVo
 function say(t){if(!TTS.ok||!state.set.voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(TTS.v)u.voice=TTS.v;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 const clean=t=>String(t).replace(/\[[^\]]*\]|［[^］]*］/g,' ').replace(/[～〜…]/g,' ').replace(/\s*\/\s*/g,', ').replace(/\s+/g,' ').trim();
 function sayQ(q,after){const it=q.it;if(it.g==='変化'){const p=it.form==='past'?it.ans:it.other,pp=it.form==='past'?it.other:it.ans;return after?clean(`${it.vb}, ${p}, ${pp}`):it.vb}return clean(it.k==='f'?it.en.replace(/-/g,', '):it.en)}
+
+/* ---------- スプレッドシートへ送る（Vercel の /api/log 経由） ---------- */
+const OBK='eitan-outbox-v1';
+let OB=(()=>{try{return JSON.parse(localStorage.getItem(OBK)||'null')}catch(e){return null}})()||{a:[],s:[],u:{},pend:null,last:0};
+const obSave=()=>{try{localStorage.setItem(OBK,JSON.stringify(OB))}catch(e){}};
+const SYNC={on:false,busy:false,err:''};
+const who=s=>({sid:s.id,name:s.name,grade:s.grade,room:s.room||''});
+const modeName=m=>m==='R'?'テスト範囲':'全範囲';
+function queueAns(s,q,ok,ms,t){if(s.sample)return;const it=q.it;OB.a.push({...who(s),t,mode:modeName(Q.mode),kind:KIND[Q.kind]||Q.kind,range:Q.label,dir:DIRN[q.d],wid:it.i,en:it.g==='変化'?`${it.vb}（${it.form==='past'?'過去形':'過去分詞'}）`:it.en,ja:it.g==='変化'?it.ans:it.ja,ok:ok?1:0,sec:+(ms/1000).toFixed(1)});OB.u[s.id]=1;if(OB.a.length>8000)OB.a.splice(0,OB.a.length-8000);obSave();if(OB.a.length>=20)flush()}
+function queueSess(s,x){if(s.sample)return;OB.s.push({...who(s),t:x.t,mode:modeName(x.mode),kind:KIND[x.kind]||x.kind,range:x.label,dir:DIRN[x.d]||'',n:x.n,ok:x.ok,avg:x.avg,nm:x.nm,pass:x.pass});OB.u[s.id]=1;obSave();flush()}
+function touch(s){if(s&&!s.sample){OB.u[s.id]=1;obSave();flush()}}
+function stuRow(s){const m=smet(s),rs=rangeStages(s),rc=cnt(s,rs,s.dir);return {...who(s),created:s.created||'',last:m.last||'',ej:m.ej,je:m.je,vf:m.vf,cl:m.cl,range:rs.map(x=>x.label).join('、'),rangeM:rs.length?`${rc.m}/${rc.n}`:'',monster:FORM[s.form].name,lv:sum(s.alloc),sp:s.sp}}
+const unsent=()=>OB.a.length+OB.s.length+(OB.pend?OB.pend.answers.length+OB.pend.sessions.length:0);
+async function flush(){
+ if(!SYNC.on||SYNC.busy)return;
+ if(!OB.pend){if(!OB.a.length&&!OB.s.length&&!Object.keys(OB.u).length)return;OB.pend={batch:Date.now().toString(36)+Math.random().toString(36).slice(2,8),answers:OB.a.splice(0,500),sessions:OB.s.splice(0,100),ids:Object.keys(OB.u)};OB.u={};obSave()}
+ SYNC.busy=true;let again=false;
+ try{
+  const students=OB.pend.ids.map(id=>state.students.find(x=>x.id===id)).filter(x=>x&&!x.sample).map(stuRow);
+  const r=await fetch('/api/log',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({batch:OB.pend.batch,answers:OB.pend.answers,sessions:OB.pend.sessions,students})});
+  const j=await r.json().catch(()=>null);if(!r.ok||!j?.ok)throw new Error(j?.reason||String(r.status));
+  OB.pend=null;OB.last=Date.now();SYNC.err='';obSave();again=OB.a.length>0||OB.s.length>0;
+ }catch(e){SYNC.err=String(e?.message||e)}
+ finally{SYNC.busy=false}
+ if(again)setTimeout(flush,300);
+}
+async function syncInit(){try{const r=await fetch('/api/log',{cache:'no-store'});const j=await r.json();SYNC.on=!!j.ready}catch(e){SYNC.on=false}if(!SYNC.on)return;for(const x of state.students)if(!x.sample)OB.u[x.id]=1;obSave();flush();setInterval(flush,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()})}
+function syncLine(){if(!SYNC.on)return 'この端末からスプレッドシートへは送っていません（Vercel の設定が済むと送るようになります）。';const n=unsent();return `スプレッドシートへの送信：${n?`未送信 ${n}件`:'すべて送信ずみ'}${OB.last?`・最後に送れた時刻 ${fmt(OB.last)}`:''}${SYNC.err?`・前回の送信は失敗（${SYNC.err}）`:''}`}
 
 /* ---------- はじめて開いたとき ---------- */
 function openStart(){$('#d-in').innerHTML=`<h2>英単語トレーニングをはじめる</h2><p>名前と学年を入れてください。記録はこの端末に残ります。</p><div class="f2"><input id="n-name" placeholder="名前" aria-label="名前" autocomplete="off"><select id="n-grade" aria-label="学年"><option>中1</option><option selected>中2</option><option>中3</option></select><input id="n-room" placeholder="教室（なくてもよい）" aria-label="教室"></div><div class="row"><button class="btn" data-a="add">はじめる</button></div><p class="mut">職員の方：<button class="lnk" data-a="staffgo">職員画面を開く</button><button class="lnk" data-a="samples">サンプルの生徒で試す</button></p>`;$('#dlg').hidden=false;setTimeout(()=>$('#n-name')?.focus(),0)}
@@ -582,7 +610,7 @@ document.addEventListener('click',e=>{
  else if(a==='greset'){pend={pow:0,def:0,spd:0,wis:0};renderGrow()}
  else if(a==='evo-ok'){$('#evo').hidden=true}
  else if(a==='pick'){state.cur=t.dataset.id;pend={pow:0,def:0,spd:0,wis:0};save();$('#dlg').hidden=true;show(view==='staff'?'staff':'home')}
- else if(a==='add'){const n=$('#n-name').value.trim();if(!n){$('#n-name').focus();return}const ns=newStudent(n,$('#n-grade').value,$('#n-room').value.trim());state.students.push(ns);state.cur=ns.id;save();$('#dlg').hidden=true;show('home')}
+ else if(a==='add'){const n=$('#n-name').value.trim();if(!n){$('#n-name').focus();return}const ns=newStudent(n,$('#n-grade').value,$('#n-room').value.trim());state.students.push(ns);state.cur=ns.id;save();touch(ns);$('#dlg').hidden=true;show('home')}
  else if(a==='close')$('#dlg').hidden=true;
  else if(a==='rtab'){RT=t.dataset.t;renderRange()}
  else if(a==='sec')togglePart({t:'sec',g:RT,u:t.dataset.u,s:t.dataset.s});
@@ -591,7 +619,7 @@ document.addEventListener('click',e=>{
  else if(a==='vf')togglePart({t:'vf'});
  else if(a==='lv'){const w=t.dataset.w,l=t.dataset.l,arr=RS[w];const i=arr.indexOf(l);if(i>=0)arr.splice(i,1);else arr.push(l);renderRange()}
  else if(a==='rdel'){RS.parts.splice(+t.dataset.i,1);renderRange()}
- else if(a==='rsave'){s.range={star:RS.star,parts:RS.parts.map(withLv)};save();MV='R';show('mode')}
+ else if(a==='rsave'){s.range={star:RS.star,parts:RS.parts.map(withLv)};save();touch(s);MV='R';show('mode')}
  else if(a==='sgo'){if($('#spass').value===STAFF_CODE){SOK=true;renderStaff()}else toast('合言葉が違います')}
  else if(a==='sdet'){SDET=t.dataset.id;renderStaff();setTimeout(()=>$('#s-in .card h2')?.scrollIntoView({behavior:'smooth'}),0)}
  else if(a==='csv1'){const rows=[['日時','生徒','学年','教室','モード','種類','向き','英語','日本語','正誤','秒']];for(const x of state.students)for(const l of x.log){const it=IDMAP.get(l.i);rows.push([fmt(l.t),x.name,x.grade,x.room,l.m==='R'?'テスト範囲':'全範囲',KIND[l.q]||l.q,DIRN[l.d],it?(it.g==='変化'?`${it.vb}（${it.form==='past'?'過去形':'過去分詞'}）`:it.en):l.i,it?(it.g==='変化'?it.ans:it.ja):'',l.ok?'○':'×',(l.ms/1000).toFixed(1)])}copyCsv(rows)}
@@ -617,7 +645,7 @@ async function boot(hot){
  }catch(e){$('#load-t').textContent='単語データを読み込めませんでした。ページを開き直してください。';return}
  state=hot||load()||{v:1,cur:null,students:[]};state.set=Object.assign({timer:15,lock:24,voice:true},state.set||{});if(state.set.ver!==2){if(state.set.timer<15)state.set.timer=15;state.set.voice=true;state.set.ver=2;save()}
  window.claude?.hot?.snapshot?.(()=>state);
- $('#load').hidden=true;$('#app').hidden=false;show('home');
+ $('#load').hidden=true;$('#app').hidden=false;show('home');syncInit();
 }
 const start=d=>boot(d&&d.students?d:null);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

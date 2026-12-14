@@ -3,9 +3,12 @@
   "private": true,
   "version": "0.1.0",
   "description": "智翔館の英単語トレーニング（試作版）",
+  "type": "module",
   "scripts": {
     "words": "node --experimental-strip-types --no-warnings scripts/build-words.mjs ../meeting_support",
     "dev": "npx --yes serve public -l 3000"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }

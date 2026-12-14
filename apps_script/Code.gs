@@ -1,0 +1,109 @@
+/**
+ * 英単語トレーニング → スプレッドシート「英単語トレーニング 学習ログ」への書き込み口
+ *
+ * 置き方（スプレッドシートを開いて）
+ *   1. 拡張機能 → Apps Script を開き、このファイルの中身をすべて貼り付けて保存
+ *   2. プロジェクトの設定（歯車）→ スクリプト プロパティ に TOKEN を追加（長めの合言葉。Vercel の LOG_SCRIPT_TOKEN と同じ値）
+ *   3. デプロイ → 新しいデプロイ → 種類「ウェブアプリ」、実行するユーザー「自分」、アクセスできるユーザー「全員」
+ *   4. 表示された URL（…/exec）を Vercel の LOG_SCRIPT_URL に入れる
+ *
+ * 届くもの（Vercel の api/log.js が中継する）
+ *   { token, batch, answers: [...], sessions: [...], students: [...] }
+ * 見出しの行と列の順番はアプリとそろえてあるので、変えないこと。
+ */
+const TAB_STUDENTS = '生徒';
+const TAB_SESSIONS = '学習記録';
+const TAB_ANSWERS = '回答ログ';
+
+function doGet() {
+  return json_({ ok: true, app: 'eitan-log' });
+}
+
+function doPost(e) {
+  let body;
+  try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return json_({ ok: false, reason: 'bad_json' }); }
+  const token = PropertiesService.getScriptProperties().getProperty('TOKEN');
+  if (!token || body.token !== token) return json_({ ok: false, reason: 'invalid_token' });
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return json_({ ok: false, reason: 'busy' });
+  try {
+    // 同じまとまりを2回受け取ったとき（送信のやり直し）は書かない
+    const cache = CacheService.getScriptCache();
+    const batch = String(body.batch || '').slice(0, 64);
+    if (batch && cache.get('b:' + batch)) return json_({ ok: true, duplicate: true });
+
+    const ss = SpreadsheetApp.getActive();
+    const now = new Date();
+    const answers = (body.answers || []).slice(0, 1000);
+    const sessions = (body.sessions || []).slice(0, 200);
+    const students = (body.students || []).slice(0, 50);
+
+    if (answers.length) {
+      appendRows_(ss.getSheetByName(TAB_ANSWERS), 1, answers.map(function (r) {
+        return [now, date_(r.t), t_(r.sid), t_(r.name), t_(r.grade), t_(r.room), t_(r.mode), t_(r.kind), t_(r.range), t_(r.dir),
+          t_(r.wid), t_(r.en), t_(r.ja), r.ok ? '○' : '×', num_(r.sec)];
+      }));
+    }
+    if (sessions.length) {
+      const sh = ss.getSheetByName(TAB_SESSIONS);
+      const start = nextRow_(sh);
+      // M列（正答率）は見出しの式で計算するので書かない
+      appendRows_(sh, 1, sessions.map(function (r) {
+        return [now, date_(r.t), t_(r.sid), t_(r.name), t_(r.grade), t_(r.room), t_(r.mode), t_(r.kind), t_(r.range), t_(r.dir), num_(r.n), num_(r.ok)];
+      }), start);
+      appendRows_(sh, 14, sessions.map(function (r) {
+        return [num_(r.avg), num_(r.nm), r.pass === true ? '合格' : r.pass === false ? '不合格' : ''];
+      }), start);
+    }
+    if (students.length) upsertStudents_(ss.getSheetByName(TAB_STUDENTS), students, now);
+
+    if (batch) cache.put('b:' + batch, '1', 21600);
+    return json_({ ok: true, answers: answers.length, sessions: sessions.length, students: students.length });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// 生徒1人につき1行。生徒IDが同じ行を上書きし、なければ末尾に足す（Q・R列は見出しの式）
+function upsertStudents_(sh, students, now) {
+  const last = nextRow_(sh) - 1;
+  const ids = last >= 2 ? sh.getRange(2, 1, last - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
+  let next = last + 1;
+  students.forEach(function (s) {
+    const row = [t_(s.sid), t_(s.name), t_(s.grade), t_(s.room), date_(s.created), date_(s.last), num_(s.ej), num_(s.je), num_(s.vf), num_(s.cl),
+      t_(s.range), t_(s.rangeM), t_(s.monster), num_(s.lv), num_(s.sp), now];
+    const i = ids.indexOf(String(s.sid));
+    const r = i >= 0 ? i + 2 : next++;
+    if (i < 0) ids.push(String(s.sid));
+    ensureRows_(sh, r);
+    sh.getRange(r, 1, 1, row.length).setValues([row]);
+  });
+}
+
+// A列で最後の行を探す（式の列があっても正しく数えるため）
+function nextRow_(sh) {
+  if (sh.getMaxRows() < 2 || sh.getRange(2, 1).isBlank()) return 2;
+  return sh.getRange(1, 1).getNextDataCell(SpreadsheetApp.Direction.DOWN).getRow() + 1;
+}
+
+function appendRows_(sh, col, rows, start) {
+  if (!rows.length) return;
+  const r = start || nextRow_(sh);
+  ensureRows_(sh, r + rows.length - 1);
+  sh.getRange(r, col, rows.length, rows[0].length).setValues(rows);
+}
+
+function ensureRows_(sh, lastRow) {
+  const max = sh.getMaxRows();
+  if (lastRow > max) sh.insertRowsAfter(max, lastRow - max + 500);
+}
+
+// 文字は500字まで。= + - @ で始まる文字は式にならないよう ' を付ける
+function t_(v) {
+  const s = v == null ? '' : String(v).slice(0, 500);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+function num_(v) { const n = Number(v); return isFinite(n) ? n : ''; }
+function date_(v) { const n = Number(v); return n > 0 ? new Date(n) : ''; }
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
