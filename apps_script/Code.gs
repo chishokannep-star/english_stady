@@ -53,7 +53,7 @@ function doPost(e) {
         return [now, date_(r.t), t_(r.sid), t_(r.name), t_(r.grade), t_(r.room), t_(r.mode), t_(r.kind), t_(r.range), t_(r.dir), num_(r.n), num_(r.ok)];
       }), start);
       appendRows_(sh, 14, sessions.map(function (r) {
-        return [num_(r.avg), num_(r.nm), r.pass === true ? '合格' : r.pass === false ? '不合格' : ''];
+        return [num_(r.avg), num_(r.nm), r.pass === true ? '合格' : r.pass === false ? '不合格' : '', num_(r.gan)];
       }), start);
     }
     if (students.length) upsertStudents_(ss.getSheetByName(TAB_STUDENTS), students, now);
@@ -65,7 +65,7 @@ function doPost(e) {
   }
 }
 
-// 生徒1人につき1行。生徒IDが同じ行を上書きし、なければ末尾に足す（Q・R列は見出しの式）
+// 生徒1人につき1行。生徒IDが同じ行を上書きし、なければ末尾に足す（Q・R列は見出しの式、S〜U列はがんばり）
 function upsertStudents_(sh, students, now) {
   const last = nextRow_(sh) - 1;
   const ids = last >= 2 ? sh.getRange(2, 1, last - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
@@ -78,6 +78,7 @@ function upsertStudents_(sh, students, now) {
     if (i < 0) ids.push(String(s.sid));
     ensureRows_(sh, r);
     sh.getRange(r, 1, 1, row.length).setValues([row]);
+    sh.getRange(r, 19, 1, 3).setValues([[num_(s.gan), num_(s.gan14), num_(s.streak)]]);
   });
 }
 

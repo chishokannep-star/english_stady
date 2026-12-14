@@ -58,6 +58,9 @@ button{cursor:pointer}
 .hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,4vw,48px);align-items:center}
 .stage{position:relative;max-width:360px;width:100%;margin:0 auto}.stage::before{content:"";position:absolute;left:8%;right:8%;bottom:2%;height:22%;border-radius:50%;background:#5d82ff}
 .stage .mon{position:relative}
+.aura{position:absolute;inset:-4% -2% 0;width:104%;height:104%;pointer-events:none;overflow:visible}.aura .tw{animation:tw 2.4s ease-in-out infinite}.aura .tw:nth-of-type(2n){animation-delay:-1.2s}.aura .rot{transform-origin:120px 112px;animation:rot 24s linear infinite}
+@keyframes tw{50%{opacity:.35}}@keyframes rot{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.aura .tw,.aura .rot{animation:none}}
+.ganr{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-weight:700}.ganr span{background:#ffd23f2e;border:1px solid #ffd23f80;border-radius:99px;padding:4px 12px 4px 8px}.ganr b{margin-left:4px;color:var(--yel)}
 .hinfo .tag{font-weight:700;opacity:.9}.smp{display:inline-block;margin-left:8px;font-size:13px;background:#ffffff2e;border-radius:99px;padding:1px 10px}
 .hinfo h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:6px 0 4px}.lv{font-weight:800;opacity:.9}
 .nx{margin:14px 0 10px;display:grid;gap:6px}.bar.w{background:#ffffff33}.bar.w .m{background:var(--yel)}
@@ -126,7 +129,8 @@ button{cursor:pointer}
 <style>
 .res{max-width:900px;display:grid;gap:16px}.score{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}.score b{font-size:clamp(48px,9vw,80px);line-height:1;color:var(--co)}
 .verdict{font-size:24px;font-weight:800}.verdict.p{color:var(--ok)}.verdict.f{color:var(--ng)}
-.gain{background:var(--yel);color:#1b1d29;border-radius:18px;padding:14px 18px;font-weight:800}
+.gain{background:var(--yel);color:#1b1d29;border-radius:18px;padding:14px 18px;font-weight:800}.gain.gn{background:var(--cd);color:var(--ink);border:2px solid var(--yel)}.gain.gn small{display:block;font-weight:700;color:var(--mut);margin-top:2px}
+.gcard{background:var(--cd);border-radius:22px;padding:clamp(18px,2.4vw,26px);margin-top:24px;display:grid;gap:12px}.gcard h2{font-size:24px}.gtab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}.gtab>div{background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;display:grid;gap:2px;align-content:start}.gtab>div>div{margin-top:4px;font-weight:700}.gtab b{display:block;font-size:16px}.gtab span{font-size:14px;color:var(--mut)}.gtab em{font-style:normal;font-weight:800;color:var(--co);font-size:18px}
 .wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}.wl div{background:var(--cd);border-radius:12px;padding:8px 12px}.wl small{display:block;color:var(--mut)}
 </style>
 <section id="v-res" class="view band" hidden><div class="wrap res" id="r-in"></div></section>
@@ -337,6 +341,10 @@ function seedState(){
  setAlloc(hana,150,[.15,.18,.45]);hana.form='s2_spd';hana.dex=['poko','s2_spd'];
  const jiro=mk('サンプル 次郎','中3','佐々校'),c3=courseStages('中3');
  sim(jiro,c3[0].items.slice(0,12),'ej',5,.4,'F',`中3 ${c3[0].label}`);setAlloc(jiro,0,[0,0,0]);
+ const sg=(s,days,st)=>{const g=ganOf(s);for(const [ago,v] of days){const k=dayKey(now-ago*DAY);g.d[k]={n:15,s:0,r:0,w:0,j:0,...v};g.t+=ganSum(g.d[k])}g.st=st;g.sd=dayKey(now-days[days.length-1][0]*DAY)};
+ sg(taro,[[6,{s:2,w:2}],[3,{s:2,r:3,w:2}],[2,{s:2,r:4,w:4}],[1,{s:3,r:5,w:4}]],3);
+ sg(hana,[[8,{s:2,w:2}],[4,{s:2,r:4,w:2}],[2,{s:2,r:5,w:2,j:5}]],1);hana.gan.base=8;
+ sg(jiro,[[5,{s:2}]],1);
  for(const s of [taro,hana,jiro]){s.log.sort((a,b)=>a.t-b.t);s.sess.sort((a,b)=>a.t-b.t)}
  return {v:1,cur:taro.id,students:[taro,hana,jiro],set:{timer:15,lock:24,voice:true,ver:2}};
 }
@@ -352,10 +360,11 @@ function finalInfo(s,c,d){const F=s.finals[`${c}:${d}`];if(!F)return '修了判�
 /* ---------- ホーム ---------- */
 function renderHome(){
  const s=cur(),tot=sum(s.alloc),nx=TH.find(x=>x>tot),pv=TH.filter(x=>x<=tot).pop();
- $('#h-mon').innerHTML=mon(s.form,{hatch:(tot+s.sp)/10});
+ const gi=ganInfo(s);$('#h-mon').innerHTML=aura(gi.lv)+mon(s.form,{hatch:(tot+s.sp)/10});
  $('#h-info').innerHTML=`<p class="tag">${esc(s.name)}（${esc(s.grade)}${s.room?'・'+esc(s.room):''}）${s.sample?'<span class="smp">サンプル</span>':''}</p><h1>${esc(FORM[s.form].name)}</h1><p class="lv">Lv ${tot}・${STG[s.stg]}</p>
  ${nx?`<div class="nx"><div class="bar w"><i class="m" style="width:${pct(tot-pv,nx-pv)}%"></i></div><span>${s.stg?'次の進化':'生まれる'}まで あと ${nx-tot} ポイント</span></div>`:'<p class="nx">最後の姿まで育ちました</p>'}
  <div class="mini">${STATS.map(([k,n])=>`<span>${icon(k)}${n}<b>${s.alloc[k]}</b></span>`).join('')}</div>
+ <div class="ganr"><span>${ganIc}がんばり<b>Lv${gi.lv}</b></span><span>きょう<b>${ganSum(gi.today)}/${GAN_DAY}</b></span><span>れんぞく<b>${gi.streak}日</b></span></div>
  <div class="spb"><span class="pill">育成ポイント<b>${s.sp}</b></span><button class="btn y" data-a="go" data-v="grow">モンスターを育てる</button></div>`;
  $('#h-dir').innerHTML=dirSeg(s);
  const rs=rangeStages(s),rc=cnt(s,rs,s.dir),rcl=rs.filter(x=>cleared(s,x,s.dir)).length;
@@ -408,7 +417,7 @@ function startQuiz(o){
  const s=cur(),P=it=>s.prog[dd(it,o.d)]?.[it.key];let pick;
  if(o.kind==='train'){const un=o.items.filter(it=>!P(it)?.m);pick=[...shuffle(un.filter(it=>P(it)?.n&&!P(it).c)),...shuffle(un.filter(it=>P(it)?.c>=1)),...un.filter(it=>!P(it)?.n)].slice(0,15);if(pick.length<15)pick=pick.concat(sample(o.items.filter(it=>P(it)?.m),15-pick.length))}
  else pick=sample(o.items,o.n);
- Q={...o,list:shuffle(pick).map(it=>makeQ(it,o.d)),idx:0,res:[],newM:0,lost:0};
+ Q={...o,list:shuffle(pick).map(it=>makeQ(it,o.d)),idx:0,res:[],newM:0,lost:0,gan:{}};
  view='quiz';document.body.classList.add('inq');$$('.view').forEach(x=>x.hidden=x.id!=='v-quiz');window.scrollTo(0,0);
  $('#q-meta').textContent=`${{train:'練習',check:'確認テスト',all:'まとめテスト',final:'修了判定テスト'}[o.kind]}・${o.label}`;nextQ();
 }
@@ -433,9 +442,10 @@ function answer(i){
  Q.to=setTimeout(()=>{Q.idx++;nextQ()},3600);
 }
 function record(q,ok,ms){
- const s=cur(),d=q.d,it=q.it,P=s.prog[d]||(s.prog[d]={}),p=P[it.key]||(P[it.key]={c:0,m:0,n:0,w:0,t:0});
- p.n++;p.t=Date.now();let nm=0;
- if(ok){p.c++;if(!p.m&&p.c>=2){p.m=1;if(!p.e){p.e=1;s.sp++;s.earned++;Q.newM++;nm=1}}}else{p.c=0;p.w++;if(p.m){p.m=0;Q.lost++}}
+ const s=cur(),d=q.d,it=q.it,P=s.prog[d]||(s.prog[d]={}),p=P[it.key]||(P[it.key]={c:0,m:0,n:0,w:0,t:0}),wasM=p.m;
+ p.n++;p.t=Date.now();let nm=0,newM=0,firstM=0;
+ if(ok){p.c++;if(!p.m&&p.c>=2){p.m=1;newM=1;p.md=dayKey(p.t);if(!p.e){p.e=1;firstM=1;s.sp++;s.earned++;Q.newM++;nm=1}}}else{p.c=0;p.w++;if(p.m){p.m=0;Q.lost++}}
+ const gg=ganAnswer(s,d,p,ok,newM,firstM,wasM);for(const k in gg)Q.gan[k]=(Q.gan[k]||0)+gg[k];
  s.log.push({t:p.t,i:it.i,d,ok:ok?1:0,ms,m:Q.mode,q:Q.kind});if(s.log.length>6000)s.log.splice(0,s.log.length-6000);queueAns(s,q,ok,ms,p.t);
  Q.res.push({q,ok,ms,nm});save();
 }
@@ -445,7 +455,7 @@ function finish(quit){
  if(!quit&&(Q.kind==='check'||Q.kind==='all')){pass=rate>=.9;if(pass){const S=s.stages[Q.sd]||(s.stages[Q.sd]={});if(!S[Q.stageKey])bonus=5;S[Q.stageKey]={t:Date.now(),best:Math.max(S[Q.stageKey]?.best||0,Math.round(rate*100))}}}
  if(!quit&&Q.kind==='final'){const F=s.finals[Q.fk]||(s.finals[Q.fk]={streak:0,passes:0});pass=rate>=.95;if(pass){if(!F.passes)bonus+=20;F.passes++;F.streak++;if(F.streak>=2&&!F.done){F.done=Date.now();bonus+=50}}else{F.streak=0;F.lock=Date.now()+state.set.lock*36e5}}
  s.sp+=bonus;s.earned+=bonus;
- if(n){s.sess.push({t:Date.now(),mode:Q.mode,kind:quit?'stop':Q.kind,label:Q.label,d:Q.d,n,ok,avg:+avg.toFixed(1),nm:Q.newM,sp:Q.newM+bonus,pass});queueSess(s,s.sess[s.sess.length-1])}if(s.sess.length>400)s.sess.splice(0,s.sess.length-400);
+ ganPrune(s);if(n){s.sess.push({t:Date.now(),mode:Q.mode,kind:quit?'stop':Q.kind,label:Q.label,d:Q.d,n,ok,avg:+avg.toFixed(1),nm:Q.newM,sp:Q.newM+bonus,pass,gan:ganSum({s:0,r:0,w:0,j:0,...Q.gan})});queueSess(s,s.sess[s.sess.length-1])}if(s.sess.length>400)s.sess.splice(0,s.sess.length-400);
  save();const R={...Q,n,ok,rate,avg,pass,bonus};Q=null;
  if(quit){MV=R.mode;show('mode');return}
  renderResult(R);
@@ -456,12 +466,44 @@ function renderResult(R){
  const vd=R.pass===null?'':R.pass?`<p class="verdict p">合格！${R.kind==='final'?(s.finals[R.fk]?.done?'完全修得しました':'あと1回続けて合格で完全修得'):'ステージクリア'}</p>`:`<p class="verdict f">不合格（${R.kind==='final'?'95':'90'}点で合格）。間違えた単語は練習に戻ります${R.kind==='final'?`。${state.set.lock}時間あけて再挑戦`:''}</p>`;
  $('#r-in').innerHTML=`<p class="mut">${esc(R.label)}</p><div class="score"><b>${R.ok} / ${R.n}</b><span class="nums"><span>正答率<b>${Math.round(R.rate*100)}%</b></span><span>1問平均<b>${R.avg.toFixed(1)}秒</b></span></span></div>${vd}
  ${gained?`<div class="gain">新しく修得 ${R.newM}語${R.bonus?`・ボーナス ${R.bonus}`:''}　→ 育成ポイント ＋${gained}</div>`:''}
+ ${(()=>{const gs=ganSum({s:0,r:0,w:0,j:0,...R.gan}),gi=ganInfo(s);return gs?`<div class="gain gn">${ganIc}がんばり ＋${gs}<small>${esc(ganChips(R.gan))}　きょう ${ganSum(gi.today)} / ${GAN_DAY}${ganSum(gi.today)>=GAN_DAY?'（きょうの分はいっぱい。また明日！）':''}</small></div>`:''})()}
  ${R.lost?`<p class="mut">修得していた単語のうち ${R.lost}語を間違えたので、練習に戻しました。</p>`:''}
  ${wrong.length?`<h3>間違えた単語</h3><div class="wl">${wrong.map(r=>`<div><b>${esc(r.q.word)}</b>${TTS.ok?`<button class="say" data-a="sayt" data-t="${esc(sayQ(r.q,true))}" aria-label="英語を聞く"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`:''}<small>正解：${esc(r.q.ans)}</small></div>`).join('')}</div>`:'<p class="verdict p">全問正解！</p>'}
  <div class="row"><button class="btn" data-a="again">もう一回</button><button class="btn g" data-a="mode" data-m="${R.mode}">ステージ一覧へ</button>${s.sp?`<button class="btn y" data-a="go" data-v="grow">育てる（${s.sp}ポイント）</button>`:''}</div>`;
  LAST=R;
 }
 let LAST=null;
+
+/* ---------- がんばり（毎日こつこつで増える5つめのステータス） ---------- */
+const GAN_CAP={s:4,r:5,w:6,j:5},GAN_DAY=20,GAN_LV=[0,10,40,80,140];
+const GAN_N={s:'れんぞく',r:'日をあけて正解',w:'苦手こくふく',j:'日→英で修得'};
+const GAN_T={s:'その日10問以上で＋2。3日つづくと＋3、7日つづくと＋4',r:'修得した単語を次の日以降にもう一度正解。1語＋1',w:'2回以上まちがえた単語を修得。1語＋2',j:'日→英の向きで修得。1語＋1'};
+const ganOf=s=>s.gan||(s.gan={t:0,base:0,st:0,sd:'',d:{}});
+const ganDay=(g,k)=>g.d[k]||(g.d[k]={n:0,s:0,r:0,w:0,j:0});
+const ganSum=x=>x?x.s+x.r+x.w+x.j:0;
+const prevKey=k=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()-1);return dayKey(d.getTime())};
+function ganAdd(s,kind,pts){const g=ganOf(s),D=ganDay(g,dayKey(Date.now()));const v=Math.min(pts,GAN_CAP[kind]-D[kind],GAN_DAY-ganSum(D));if(v<=0)return 0;D[kind]+=v;g.t+=v;return v}
+function ganAnswer(s,d,p,ok,newM,firstM,wasM){
+ const g=ganOf(s),k=dayKey(Date.now()),D=ganDay(g,k),got={},put=(x,v)=>{if(v)got[x]=v};
+ D.n++;
+ if(D.n===10&&g.sd!==k){g.st=g.sd===prevKey(k)?g.st+1:1;g.sd=k;put('s',ganAdd(s,'s',g.st>=7?4:g.st>=3?3:2))}
+ if(ok&&wasM&&p.md&&p.md<k&&p.gd!==k){p.gd=k;put('r',ganAdd(s,'r',1))}
+ if(newM&&p.w>=2&&!p.wk){const v=ganAdd(s,'w',2);if(v){p.wk=1;got.w=v}}
+ if(firstM&&d==='je')put('j',ganAdd(s,'j',1));
+ return got;
+}
+function ganInfo(s){const g=ganOf(s),now=Date.now(),tk=dayKey(now);let g14=0;for(let i=0;i<14;i++)g14+=ganSum(g.d[dayKey(now-i*864e5)]);
+ const lv=GAN_LV.filter(x=>g14>=x).length-1,nx=GAN_LV[lv+1],alive=g.sd===tk||g.sd===prevKey(tk);
+ return {t:g.t,g14,lv,nx,today:g.d[tk]||{n:0,s:0,r:0,w:0,j:0},streak:alive?g.st:0,stage:g.t-(g.base||0)}}
+function ganPrune(s){const g=ganOf(s),lim=dayKey(Date.now()-60*864e5);for(const k of Object.keys(g.d))if(k<lim)delete g.d[k]}
+const ganIc='<svg viewBox="0 0 20 20" class="ic" fill="#ffc21a" aria-hidden="true"><path d="M10 1.5l2.1 6.4 6.4 2.1-6.4 2.1-2.1 6.4-2.1-6.4L1.5 10l6.4-2.1z"/></svg>';
+function aura(lv){if(!lv)return '';const C='#ffd23f',sp=(x,y,r,c='tw')=>`<path class="${c}" d="M${x} ${y-r}L${x+r*.28} ${y-r*.28}L${x+r} ${y}L${x+r*.28} ${y+r*.28}L${x} ${y+r}L${x-r*.28} ${y+r*.28}L${x-r} ${y}L${x-r*.28} ${y-r*.28}Z" fill="${C}"/>`;
+ let a='';if(lv>=2)a+=`<ellipse cx="120" cy="120" rx="104" ry="96" fill="${C}" opacity=".16"/><ellipse cx="120" cy="124" rx="78" ry="72" fill="${C}" opacity=".14"/>`;
+ if(lv>=3)a+=`<ellipse cx="120" cy="116" rx="108" ry="98" fill="none" stroke="${C}" stroke-width="3" stroke-dasharray="2 10" opacity=".7"/>`;
+ if(lv>=4){let r='';for(let i=0;i<12;i++){const t=i/12*Math.PI*2;r+=`M${(120+Math.cos(t)*92).toFixed(1)} ${(112+Math.sin(t)*86).toFixed(1)}L${(120+Math.cos(t)*114).toFixed(1)} ${(112+Math.sin(t)*106).toFixed(1)}`}a+=`<g class="rot"><path d="${r}" stroke="${C}" stroke-width="3.5" stroke-linecap="round" opacity=".6"/></g>`}
+ a+=[[30,62,8],[210,52,9],[22,160,6],[218,168,7],[58,22,6],[182,24,6]].slice(0,lv+1).map(([x,y,r])=>sp(x,y,r)).join('');
+ return `<svg class="aura" viewBox="0 0 240 220" aria-hidden="true">${a}</svg>`}
+function ganChips(g){return Object.keys(GAN_N).filter(k=>g[k]).map(k=>`${GAN_N[k]}＋${g[k]}`).join('・')}
 
 /* ---------- 育成 ---------- */
 let pend={pow:0,def:0,spd:0,wis:0};
@@ -474,12 +516,17 @@ function renderGrow(){
  const s=cur(),tot=sum(s.alloc),pt=sum(pend),left=s.sp-pt,af={};STATS.forEach(([k])=>af[k]=s.alloc[k]+pend[k]);
  const ta=tot+pt,nx=TH.find(x=>x>ta),mx=Math.max(40,...Object.values(af));
  const nf=nx?formFor(stageOf(nx),af):null,known=nf&&s.dex.includes(nf);
- $('#g-in').innerHTML=`<div class="grow"><div class="gstage"><div class="stage">${mon(s.form,{hatch:(tot+s.sp)/10})}</div><h2>${esc(FORM[s.form].name)}</h2><p>Lv ${tot}・${STG[s.stg]}</p></div>
+ const gi=ganInfo(s);
+ $('#g-in').innerHTML=`<div class="grow"><div class="gstage"><div class="stage">${aura(gi.lv)}${mon(s.form,{hatch:(tot+s.sp)/10})}</div><h2>${esc(FORM[s.form].name)}</h2><p>Lv ${tot}・${STG[s.stg]}</p></div>
  <div class="ga"><p class="spl">育成ポイント<b>${left}</b>のこり</p><p class="mut">修得した単語1語で1ポイント。ステージクリアで＋5、修了判定の合格で＋20。どこに振るかで進化先が変わります。</p>
  ${STATS.map(([k,n])=>`<div class="stat"><b>${icon(k)}${n}</b><div class="bar"><i class="pd" style="width:${af[k]/mx*100}%"></i><i class="m" style="width:${s.alloc[k]/mx*100}%"></i></div><span class="v">${s.alloc[k]}${pend[k]?`<small>＋${pend[k]}</small>`:''}</span><span class="pm"><button data-a="pm" data-k="${k}" data-n="-1" aria-label="${n}を1へらす" ${pend[k]?'':'disabled'}>−</button><button data-a="pm" data-k="${k}" data-n="1" aria-label="${n}を1ふやす" ${left>0?'':'disabled'}>＋1</button><button data-a="pm" data-k="${k}" data-n="5" aria-label="${n}を5ふやす" ${left>0?'':'disabled'}>＋5</button></span></div>`).join('')}
+ <div class="stat"><b>${ganIc}がんばり</b><div class="bar"><i class="m" style="width:${Math.min(100,gi.g14/GAN_LV[4]*100)}%;background:#ffc21a"></i></div><span class="v">Lv${gi.lv}</span><span class="pm mut" style="font-size:14px">割り振りなし</span></div>
  <div class="row"><button class="btn" data-a="gok" ${pt?'':'disabled'}>決定する</button><button class="btn g" data-a="greset" ${pt?'':'disabled'}>やり直す</button></div>
  ${nx?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf)}</div><div><b>あと ${nx-ta} ポイントで${s.stg?'進化':'生まれる'}</b><p class="mut">いまの割り振りだと ${known?`「${esc(FORM[nf].name)}」`:'？？？'} になりそう</p></div></div>`:'<p class="spl">最後の姿です。ポイントでステータスを伸ばせます。</p>'}
  </div></div>
+ <div class="gcard"><h2>${ganIc}がんばり　Lv${gi.lv}</h2><p>毎日こつこつ学習するとたまる、5つめのステータスです。最近2週間のがんばり <b>${gi.g14}</b>${gi.nx?`（Lv${gi.lv+1}まで あと ${gi.nx-gi.g14}）`:'（最高レベル）'}。レベルが上がるとモンスターのまわりが光ります。休むと少しずつ弱くなります。</p>
+ <div class="gtab">${Object.keys(GAN_N).map(k=>`<div><b>${GAN_N[k]}</b><span>${GAN_T[k]}</span><div>きょう <em>${gi.today[k]}</em> / ${GAN_CAP[k]}</div></div>`).join('')}</div>
+ <p class="mut">1日にためられるのは${GAN_DAY}まで（きょう ${ganSum(gi.today)}）。一度にたくさんやるより、毎日少しずつのほうがたまります。れんぞく ${gi.streak}日。</p></div>
  <h2 style="margin-top:28px">モンスター図鑑 <small class="mut">${s.dex.length} / ${Object.keys(FORM).length-1}</small></h2>
  <div class="dex" style="margin-top:12px">${Object.keys(FORM).filter(x=>x!=='egg').map(id=>{const h=s.dex.includes(id);return `<div class="dx"><div class="${h?'':'sil'}">${mon(id)}</div><b>${h?esc(FORM[id].name):'？？？'}</b><small>${esc(FORM[id].hint)}</small></div>`}).join('')}</div>`;
 }
@@ -488,6 +535,7 @@ function growConfirm(){
  STATS.forEach(([k])=>s.alloc[k]+=pend[k]);s.sp-=pt;pend={pow:0,def:0,spd:0,wis:0};
  const ns=stageOf(sum(s.alloc));let evo=null;
  while(s.stg<ns){s.stg++;s.form=formFor(s.stg,s.alloc);if(!s.dex.includes(s.form))s.dex.push(s.form);evo=s.form}
+ if(evo){const g=ganOf(s);(g.evo||(g.evo=[])).push({stg:s.stg,t:Date.now(),gan:g.t-(g.base||0)});g.base=g.t}
  save();touch(s);renderGrow();
  if(evo){$('#e-in').innerHTML=`<div class="stage" style="position:relative"><span class="ring"></span>${mon(evo)}</div><p>${s.stg===1?'たまごから':'進化して'}「${esc(FORM[evo].name)}」になった！</p><button class="btn y" data-a="evo-ok">やったね</button>`;$('#evo').hidden=false;$('#e-in .btn').focus()}
 }
@@ -524,7 +572,7 @@ function renderRec(){const s=cur();$('#c-in').innerHTML=`<div><h2>${esc(s.name)}
 
 /* ---------- 職員 ---------- */
 let SOK=false,SDET=null;
-function smet(s){const now=Date.now(),wk=s.log.filter(x=>x.t>now-7*864e5),m=d=>Object.values(s.prog[d]||{}).filter(p=>p.m).length;return {last:s.log.length?Math.max(...s.log.map(x=>x.t)):null,wk:wk.length,rate:wk.length?pct(wk.filter(x=>x.ok).length,wk.length):null,ej:m('ej'),je:m('je'),vf:m('vf'),cl:Object.values(s.stages).reduce((a,o)=>a+Object.keys(o).length,0)}}
+function smet(s){const now=Date.now(),wk=s.log.filter(x=>x.t>now-7*864e5),m=d=>Object.values(s.prog[d]||{}).filter(p=>p.m).length;return {last:s.log.length?Math.max(...s.log.map(x=>x.t)):null,wk:wk.length,rate:wk.length?pct(wk.filter(x=>x.ok).length,wk.length):null,ej:m('ej'),je:m('je'),vf:m('vf'),cl:Object.values(s.stages).reduce((a,o)=>a+Object.keys(o).length,0),gan:ganInfo(s)}}
 function renderStaff(){
  const el=$('#s-in');
  if(!SOK){el.innerHTML=`<div class="card" style="max-width:520px"><h2>職員用の画面</h2><p class="mut">生徒ごとの学習の記録・修得状況・苦手な単語を見られます。合言葉を入れてください。</p><div class="f2"><input id="spass" type="password" inputmode="numeric" placeholder="合言葉" aria-label="合言葉"><button class="btn" data-a="sgo">開く</button></div></div>`;return}
@@ -534,10 +582,10 @@ function renderStaff(){
  if(SDET){const s=ss.find(x=>x.id===SDET);if(s){const days=[...Array(7)].map((_,i)=>{const t=now-(6-i)*864e5,k=dayKey(t),L=s.log.filter(x=>dayKey(x.t)===k);return {k,d:new Date(t),n:L.length,ok:L.filter(x=>x.ok).length}}),mx=Math.max(10,...days.map(x=>x.n));
   const rs=rangeStages(s),rc=cnt(s,rs,s.dir);
   det=`<div class="card"><h2>${esc(s.name)}（${esc(s.grade)}${s.room?'・'+esc(s.room):''}）</h2><div><h3>7日間の回答数</h3><div class="days">${days.map(x=>`<div><span>${x.n}</span><i style="height:${Math.round(x.n/mx*80)}px"></i><span>${x.d.getMonth()+1}/${x.d.getDate()}</span></div>`).join('')}</div></div>
-  <div><h3>コースごとの修得</h3>${courseRows(s)}</div>${rs.length?`<div><h3>テスト範囲</h3><p>${rs.map(x=>esc(x.label)).join('、')}</p>${pbar(rc)}<p class="mut">修得 ${rc.m}/${rc.n}（${DIRN[s.dir]}）</p></div>`:''}<div><h3>最近の学習</h3>${sessTable(s,10)}</div><div><h3>苦手な単語</h3>${weakTable(s)}</div></div>`}}
+  <div><h3>がんばり</h3><p>Lv${ganInfo(s).lv}・最近2週間 ${ganInfo(s).g14}・合計 ${ganInfo(s).t}・れんぞく ${ganInfo(s).streak}日・いまの段階になってから ${ganInfo(s).stage}</p></div><div><h3>コースごとの修得</h3>${courseRows(s)}</div>${rs.length?`<div><h3>テスト範囲</h3><p>${rs.map(x=>esc(x.label)).join('、')}</p>${pbar(rc)}<p class="mut">修得 ${rc.m}/${rc.n}（${DIRN[s.dir]}）</p></div>`:''}<div><h3>最近の学習</h3>${sessTable(s,10)}</div><div><h3>苦手な単語</h3>${weakTable(s)}</div></div>`}}
  el.innerHTML=`<div><h2>生徒の学習状況</h2><p class="mut">この一覧は、この端末で学習した生徒です。全員の記録はスプレッドシート「英単語トレーニング 学習ログ」に入ります。</p><p class="mut">${esc(syncLine())}</p></div>
  <div class="big4"><div><b>${ss.length}</b><span>生徒</span></div><div><b>${today}</b><span>今日学習した生徒</span></div><div><b>${wk}</b><span>7日間の回答数</span></div><div><b>${pct(all.filter(x=>x.ok).length,all.length)}%</b><span>7日間の正答率</span></div></div>
- <div class="scroll"><table class="stack"><thead><tr><th>生徒</th><th>学年・教室</th><th>最後の学習</th><th>7日の回答</th><th>正答率</th><th>修得 英→日／日→英／変化</th><th>クリア</th><th>モンスター</th><th></th></tr></thead><tbody>${ss.map((s,i)=>{const m=ms[i],old=!m.last||now-m.last>3*864e5;return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.grade)}${s.room?'・'+esc(s.room):''}</td><td${old?' style="color:var(--ng);font-weight:800"':''}>${m.last?fmt(m.last):'なし'}</td><td>${m.wk}</td><td>${m.rate===null?'－':m.rate+'%'}</td><td>${m.ej}／${m.je}／${m.vf}</td><td>${m.cl}</td><td>${esc(FORM[s.form].name)} Lv${sum(s.alloc)}</td><td><button class="btn sm g" data-a="sdet" data-id="${s.id}">くわしく</button></td></tr>`}).join('')}</tbody></table></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>生徒</th><th>学年・教室</th><th>最後の学習</th><th>7日の回答</th><th>正答率</th><th>修得 英→日／日→英／変化</th><th>クリア</th><th>がんばり</th><th>モンスター</th><th></th></tr></thead><tbody>${ss.map((s,i)=>{const m=ms[i],old=!m.last||now-m.last>3*864e5;return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.grade)}${s.room?'・'+esc(s.room):''}</td><td${old?' style="color:var(--ng);font-weight:800"':''}>${m.last?fmt(m.last):'なし'}</td><td>${m.wk}</td><td>${m.rate===null?'－':m.rate+'%'}</td><td>${m.ej}／${m.je}／${m.vf}</td><td>${m.cl}</td><td>Lv${m.gan.lv}・2週間 ${m.gan.g14}・れんぞく${m.gan.streak}日</td><td>${esc(FORM[s.form].name)} Lv${sum(s.alloc)}</td><td><button class="btn sm g" data-a="sdet" data-id="${s.id}">くわしく</button></td></tr>`}).join('')}</tbody></table></div>
  <p class="mut">最後の学習が3日より前の生徒は赤で出しています。</p>${det}
  <div class="card"><h3>記録の書き出し・設定</h3><div class="row"><button class="btn g" data-a="csv1">回答ログをコピー（CSV）</button><button class="btn g" data-a="csv2">生徒一覧をコピー（CSV）</button></div><textarea id="csvbox" hidden rows="6" style="width:100%" aria-label="CSV"></textarea>
  <div class="f2"><label>1問の制限時間<select id="st-timer">${[10,15,20,25].map(v=>`<option value="${v}" ${state.set.timer===v?'selected':''}>${v}秒</option>`).join('')}</select></label><label>修了判定の不合格のあと<select id="st-lock">${[0,24,72].map(v=>`<option value="${v}" ${state.set.lock===v?'selected':''}>${v?v+'時間あける':'すぐ受けられる'}</option>`).join('')}</select></label></div>
@@ -562,9 +610,9 @@ const SYNC={on:false,busy:false,err:''};
 const who=s=>({sid:s.id,name:s.name,grade:s.grade,room:s.room||''});
 const modeName=m=>m==='R'?'テスト範囲':'全範囲';
 function queueAns(s,q,ok,ms,t){if(s.sample)return;const it=q.it;OB.a.push({...who(s),t,mode:modeName(Q.mode),kind:KIND[Q.kind]||Q.kind,range:Q.label,dir:DIRN[q.d],wid:it.i,en:it.g==='変化'?`${it.vb}（${it.form==='past'?'過去形':'過去分詞'}）`:it.en,ja:it.g==='変化'?it.ans:it.ja,ok:ok?1:0,sec:+(ms/1000).toFixed(1)});OB.u[s.id]=1;if(OB.a.length>8000)OB.a.splice(0,OB.a.length-8000);obSave();if(OB.a.length>=20)flush()}
-function queueSess(s,x){if(s.sample)return;OB.s.push({...who(s),t:x.t,mode:modeName(x.mode),kind:KIND[x.kind]||x.kind,range:x.label,dir:DIRN[x.d]||'',n:x.n,ok:x.ok,avg:x.avg,nm:x.nm,pass:x.pass});OB.u[s.id]=1;obSave();flush()}
+function queueSess(s,x){if(s.sample)return;OB.s.push({...who(s),t:x.t,mode:modeName(x.mode),kind:KIND[x.kind]||x.kind,range:x.label,dir:DIRN[x.d]||'',n:x.n,ok:x.ok,avg:x.avg,nm:x.nm,pass:x.pass,gan:x.gan||0});OB.u[s.id]=1;obSave();flush()}
 function touch(s){if(s&&!s.sample){OB.u[s.id]=1;obSave();flush()}}
-function stuRow(s){const m=smet(s),rs=rangeStages(s),rc=cnt(s,rs,s.dir);return {...who(s),created:s.created||'',last:m.last||'',ej:m.ej,je:m.je,vf:m.vf,cl:m.cl,range:rs.map(x=>x.label).join('、'),rangeM:rs.length?`${rc.m}/${rc.n}`:'',monster:FORM[s.form].name,lv:sum(s.alloc),sp:s.sp}}
+function stuRow(s){const m=smet(s),rs=rangeStages(s),rc=cnt(s,rs,s.dir);return {...who(s),created:s.created||'',last:m.last||'',ej:m.ej,je:m.je,vf:m.vf,cl:m.cl,range:rs.map(x=>x.label).join('、'),rangeM:rs.length?`${rc.m}/${rc.n}`:'',monster:FORM[s.form].name,lv:sum(s.alloc),sp:s.sp,gan:m.gan.t,gan14:m.gan.g14,ganLv:m.gan.lv,streak:m.gan.streak}}
 const unsent=()=>OB.a.length+OB.s.length+(OB.pend?OB.pend.answers.length+OB.pend.sessions.length:0);
 async function flush(){
  if(!SYNC.on||SYNC.busy)return;
@@ -623,7 +671,7 @@ document.addEventListener('click',e=>{
  else if(a==='sgo'){if($('#spass').value===STAFF_CODE){SOK=true;renderStaff()}else toast('合言葉が違います')}
  else if(a==='sdet'){SDET=t.dataset.id;renderStaff();setTimeout(()=>$('#s-in .card h2')?.scrollIntoView({behavior:'smooth'}),0)}
  else if(a==='csv1'){const rows=[['日時','生徒','学年','教室','モード','種類','向き','英語','日本語','正誤','秒']];for(const x of state.students)for(const l of x.log){const it=IDMAP.get(l.i);rows.push([fmt(l.t),x.name,x.grade,x.room,l.m==='R'?'テスト範囲':'全範囲',KIND[l.q]||l.q,DIRN[l.d],it?(it.g==='変化'?`${it.vb}（${it.form==='past'?'過去形':'過去分詞'}）`:it.en):l.i,it?(it.g==='変化'?it.ans:it.ja):'',l.ok?'○':'×',(l.ms/1000).toFixed(1)])}copyCsv(rows)}
- else if(a==='csv2'){copyCsv([['生徒','学年','教室','最後の学習','7日の回答','正答率','修得 英→日','修得 日→英','修得 変化形','クリア','モンスター','Lv'],...state.students.map(x=>{const m=smet(x);return [x.name,x.grade,x.room,m.last?fmt(m.last):'',m.wk,m.rate??'',m.ej,m.je,m.vf,m.cl,FORM[x.form].name,sum(x.alloc)]})])}
+ else if(a==='csv2'){copyCsv([['生徒','学年','教室','最後の学習','7日の回答','正答率','修得 英→日','修得 日→英','修得 変化形','クリア','がんばり合計','がんばり（最近2週間）','れんぞく日数','モンスター','Lv'],...state.students.map(x=>{const m=smet(x);return [x.name,x.grade,x.room,m.last?fmt(m.last):'',m.wk,m.rate??'',m.ej,m.je,m.vf,m.cl,m.gan.t,m.gan.g14,m.gan.streak,FORM[x.form].name,sum(x.alloc)]})])}
  else if(a==='unlock'){for(const x of state.students)for(const F of Object.values(x.finals))F.lock=0;save();toast('待ち時間を解除しました')}
  else if(a==='samples'){const sd=seedState();state.students.push(...sd.students.filter(x=>!state.students.some(y=>y.sample&&y.name===x.name)));if(!cur())state.cur=sd.cur;save();$('#dlg').hidden=true;show(view==='staff'?'staff':'home');toast('サンプルの生徒を入れました')}
  else if(a==='unsample'){state.students=state.students.filter(x=>!x.sample);if(!state.students.some(x=>x.id===state.cur))state.cur=state.students[0]?.id||null;SDET=null;save();show('staff');toast('サンプルの生徒を消しました')}
@@ -644,6 +692,7 @@ async function boot(hot){
   build(JSON.parse(txt));
  }catch(e){$('#load-t').textContent='単語データを読み込めませんでした。ページを開き直してください。';return}
  state=hot||load()||{v:1,cur:null,students:[]};state.set=Object.assign({timer:15,lock:24,voice:true},state.set||{});if(state.set.ver!==2){if(state.set.timer<15)state.set.timer=15;state.set.voice=true;state.set.ver=2;save()}
+ if(state.set.gan!==1){for(const x of state.students){ganOf(x);for(const P of Object.values(x.prog||{}))for(const p of Object.values(P))if(p.m&&!p.md)p.md=dayKey(p.t||Date.now())}state.set.gan=1;save()}
  window.claude?.hot?.snapshot?.(()=>state);
  $('#load').hidden=true;$('#app').hidden=false;show('home');syncInit();
 }
