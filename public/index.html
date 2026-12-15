@@ -63,7 +63,7 @@ button{cursor:pointer}
 .ganr{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-weight:700}.ganr span{background:#ffd23f2e;border:1px solid #ffd23f80;border-radius:99px;padding:4px 12px 4px 8px}.ganr b{margin-left:4px;color:var(--yel)}
 .hinfo .tag{font-weight:700;opacity:.9}.smp{display:inline-block;margin-left:8px;font-size:13px;background:#ffffff2e;border-radius:99px;padding:1px 10px}
 .hinfo h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:6px 0 4px}.lv{font-weight:800;opacity:.9}
-.nx{margin:14px 0 10px;display:grid;gap:6px}.bar.w{background:#ffffff33}.bar.w .m{background:var(--yel)}
+.nx{margin:14px 0 10px;display:grid;gap:6px}.cond{display:grid;gap:4px;margin:6px 0;font-size:14px}.cond ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}.cond li{display:flex;justify-content:space-between;gap:10px;opacity:.85}.cond li.ok{opacity:1;font-weight:700}.cond li b{white-space:nowrap}.bar.w{background:#ffffff33}.bar.w .m{background:var(--yel)}
 .mini{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:700}.mini span{background:#ffffff1f;border-radius:99px;padding:4px 12px 4px 8px}.mini b{margin-left:4px}
 .spb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.pill{background:#ffffff26;border-radius:99px;padding:9px 16px;font-weight:700}.pill b{font-size:22px;color:var(--yel);margin-left:4px}
 @media(max-width:720px){.hero-in{grid-template-columns:minmax(0,1fr)}.stage{max-width:260px}}
@@ -250,6 +250,12 @@ const unitPass=(s,m)=>new Set(cpsOf(s).filter(x=>x.t>=(m.t||0)).map(x=>x.k)).siz
 const unitLeft=(s,m)=>Math.max(0,UNIT_NEED-unitPass(s,m));
 /* ポイントで行ける段階に、確認テストの条件をかけた段階 */
 const stageCan=(s,m,t)=>{const st=stageOf(t);return st>=3&&unitLeft(s,m)?2:st};
+/* 次の進化の条件の一覧（ホーム・育成画面に出す）。add は育成画面でまだ決定していないポイント。絵がまだない段階（MAXSTG より先）は ？？？ */
+function nextCond(s,m,add=0){const ns=m.stg+1;if(ns>STG.length-1)return '';
+ const head=`<b>${ns===1?'生まれる条件':esc(STG[ns])+'への進化の条件'}</b>`;
+ if(ns>MAXSTG)return `<div class="cond">${head}<ul><li><span>？？？（まだ決まっていません）</span></li></ul></div>`;
+ const it=[['ポイントの合計',sum(m.alloc)+add,TH[ns]]];if(ns>=3)it.push(['確認テストの合格（育て始めてから）',unitPass(s,m),UNIT_NEED]);
+ return `<div class="cond">${head}<ul>${it.map(([n,v,need])=>`<li class="${v>=need?'ok':''}"><span>${v>=need?'✓':'・'} ${n}</span><b>${v} / ${need}</b></li>`).join('')}</ul></div>`}
 const isHiM=(s,m)=>m.stg>0&&!!FORM[m.form]?.v&&ganInfo(s).lv>=GLOW_LV;
 const lookM=(s,m)=>m.stg>0&&FORM[m.form]?m.form+(FORM[m.form].v?(isHiM(s,m)?'_hi':'_lo'):''):'egg';
 const nameM=(s,m)=>FORM[m.form]?FORM[m.form].name+(isHiM(s,m)?'（かがやき）':''):'たまご';
@@ -349,7 +355,7 @@ function renderHome(){
  const s=cur(),M=MO(s),tot=sum(M.alloc),nx=M.stg<MAXSTG?TH[M.stg+1]:null,pv=TH[M.stg],F=FORM[M.form]||FORM.egg;seen(s);
  const gi=ganInfo(s);$('#h-mon').innerHTML=aura(gi.lv)+mon(look(s),{hatch:(tot+s.sp)/10});
  $('#h-info').innerHTML=`<p class="tag">${esc(s.name)}（${esc(s.grade)}${s.room?'・'+esc(s.room):''}）${s.sample?'<span class="smp">サンプル</span>':''}</p><h1>${esc(F.name)}</h1><p class="lv">Lv ${tot}・${STG[M.stg]}${F.type?'・'+F.type:''}${isHi(s)?'・かがやき':''}</p>${monSwitch(s)}
- ${nx?`<div class="nx"><div class="bar w"><i class="m" style="width:${Math.min(100,pct(tot-pv,nx-pv))}%"></i></div><span>${(()=>{const ul=M.stg+1>=3?unitLeft(s,M):0;return tot>=nx?(ul?`ポイントはOK！あと 確認テストに${ul}つ合格すると進化できる`:'進化できる！「モンスターを育てる」から進化させよう'):M.stg?`次の進化まで あと ${nx-tot} ポイント${ul?`・確認テスト合格 あと${ul}つ`:''}`:'ポイントを1つ振ると生まれる'})()}</span></div>`:`<p class="nx">${MAXSTG<TH.length-1?'次の進化は準備中です。ポイントはステータスに振っておけます':'最後の姿まで育ちました'}</p>`}
+ ${nx?`<div class="nx"><div class="bar w"><i class="m" style="width:${Math.min(100,pct(tot-pv,nx-pv))}%"></i></div><span>${(()=>{const ul=M.stg+1>=3?unitLeft(s,M):0;return tot>=nx?(ul?`ポイントはOK！あと 確認テストに${ul}つ合格すると進化できる`:'進化できる！「モンスターを育てる」から進化させよう'):M.stg?`次の進化まで あと ${nx-tot} ポイント${ul?`・確認テスト合格 あと${ul}つ`:''}`:'ポイントを1つ振ると生まれる'})()}</span>${nextCond(s,M)}</div>`:`<div class="nx">${nextCond(s,M)||'<span>最後の姿まで育ちました</span>'}${MAXSTG<TH.length-1?'<span>次の進化はまだ決まっていません。ポイントはステータスに振っておけます</span>':''}</div>`}
  <div class="mini">${STATS.map(([k,n])=>`<span>${icon(k)}${n}<b>${M.alloc[k]}</b></span>`).join('')}</div>
  <div class="ganr"><span>${ganIc}がんばり<b>Lv${gi.lv}</b></span><span>きょう<b>${ganSum(gi.today)}/${GAN_DAY}</b></span><span>れんぞく<b>${gi.streak}日</b></span></div>
  <div class="spb"><span class="pill">育成ポイント<b>${s.sp}</b></span><button class="btn y" data-a="go" data-v="grow">モンスターを育てる</button></div>`;
@@ -511,7 +517,7 @@ function renderGrow(){
  ${STATS.map(([k,n])=>`<div class="stat"><b>${icon(k)}${n}</b><div class="bar"><i class="pd" style="width:${af[k]/mx*100}%"></i><i class="m" style="width:${M.alloc[k]/mx*100}%"></i></div><span class="v">${M.alloc[k]}${pend[k]?`<small>＋${pend[k]}</small>`:''}</span><span class="pm"><button data-a="pm" data-k="${k}" data-n="-1" aria-label="${n}を1へらす" ${pend[k]?'':'disabled'}>−</button><button data-a="pm" data-k="${k}" data-n="1" aria-label="${n}を1ふやす" ${left>0?'':'disabled'}>＋1</button><button data-a="pm" data-k="${k}" data-n="5" aria-label="${n}を5ふやす" ${left>0?'':'disabled'}>＋5</button></span></div>`).join('')}
  <div class="stat"><b>${ganIc}がんばり</b><div class="bar"><i class="m" style="width:${Math.min(100,gi.g14/GAN_LV[4]*100)}%;background:#ffc21a"></i></div><span class="v">Lv${gi.lv}</span><span class="pm mut" style="font-size:14px">割り振りなし</span></div>
  <div class="row"><button class="btn" data-a="gok" ${pt?'':'disabled'}>決定する</button><button class="btn g" data-a="greset" ${pt?'':'disabled'}>やり直す</button></div>
- ${can?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf,{thumb:1})}</div><div><b>進化できる！</b><p class="mut">いまのステータスで進化します（${known?`「${esc(FORM[nf].name)}」`:'？？？'}）。ポイントを振ってから決定しても進化します。</p><button class="btn y" data-a="gevo">進化させる</button></div></div>`:nx?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf,{thumb:1})}</div><div><b>${ta>=nx?(ul?`ポイントはOK！あと 確認テストに${ul}つ合格すると進化`:`決定すると${M.stg?'進化する':'生まれる'}！`):`あと ${nx-ta} ポイントで${M.stg?'進化':'生まれる'}`}</b><p class="mut">いまの割り振りだと ${known?`「${esc(FORM[nf].name)}」`:'？？？'} になりそう</p>${M.stg+1>=3?`<p class="mut">2だんかいへの進化には、${nx}ポイントに加えて、このモンスターを育て始めてから確認テストに${UNIT_NEED}つ合格することが必要（いま ${Math.min(UNIT_NEED,unitPass(s,M))} / ${UNIT_NEED}）</p>`:''}</div></div>`:`<p class="spl">${MAXSTG<TH.length-1?'次の進化は準備中です。いま振ったポイントは、次の進化先を決めるときに使われます。':'最後の姿です。ポイントでステータスを伸ばせます。'}</p>`}
+ ${can?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf,{thumb:1})}</div><div><b>進化できる！</b><p class="mut">いまのステータスで進化します（${known?`「${esc(FORM[nf].name)}」`:'？？？'}）。ポイントを振ってから決定しても進化します。</p>${nextCond(s,M)}<button class="btn y" data-a="gevo">進化させる</button></div></div>`:nx?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf,{thumb:1})}</div><div><b>${ta>=nx?(ul?`ポイントはOK！あと 確認テストに${ul}つ合格すると進化`:`決定すると${M.stg?'進化する':'生まれる'}！`):`あと ${nx-ta} ポイントで${M.stg?'進化':'生まれる'}`}</b><p class="mut">いまの割り振りだと ${known?`「${esc(FORM[nf].name)}」`:'？？？'} になりそう</p>${nextCond(s,M,pt)}</div></div>`:`<div class="pv"><div>${nextCond(s,M,pt)||''}<p class="mut">${MAXSTG<TH.length-1?'次の進化はまだ決まっていません。いま振ったポイントは、次の進化先を決めるときに使われます。':'最後の姿です。ポイントでステータスを伸ばせます。'}</p></div></div>`}
  </div></div>
  <div class="gcard"><h2>${ganIc}がんばり　Lv${gi.lv}</h2><p>毎日こつこつ学習するとたまる、5つめのステータスです。最近2週間のがんばり <b>${gi.g14}</b>${gi.nx?`（Lv${gi.lv+1}まで あと ${gi.nx-gi.g14}）`:'（最高レベル）'}。レベルが上がるとモンスターのまわりが光ります。すがたにも何か起きるかも…？休むと少しずつ弱くなります。</p>
  <div class="gtab">${Object.keys(GAN_N).map(k=>`<div><b>${GAN_N[k]}</b><span>${GAN_T[k]}</span><div>きょう <em>${gi.today[k]}</em> / ${GAN_CAP[k]}</div></div>`).join('')}</div>
