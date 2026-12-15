@@ -63,7 +63,7 @@ button{cursor:pointer}
 .ganr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-weight:700}.ganr span{flex:1 1 auto;white-space:nowrap;text-align:center;background:#ffd23f2e;border:1px solid #ffd23f80;border-radius:99px;padding:4px 10px}.ganr b{margin-left:4px;color:var(--yel)}@media(max-width:430px){.ganr{font-size:14px;gap:5px}.ganr span{padding:4px 6px}.ganr b{margin-left:3px}}
 .hinfo .tag{font-weight:700;opacity:.9}.smp{display:inline-block;margin-left:8px;font-size:13px;background:#ffffff2e;border-radius:99px;padding:1px 10px}
 .hinfo h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:6px 0 4px}.lv{font-weight:800;opacity:.9}
-.nx{margin:14px 0 10px;display:grid;gap:6px}.cond{display:grid;gap:6px;margin:4px 0;font-size:14px}.cond ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:max-content minmax(60px,1fr) max-content;gap:6px 10px;align-items:center}.cond li{display:contents}.cond .cl,.cond li b{opacity:.85;white-space:nowrap}.cond li.ok .cl,.cond li.ok b{opacity:1;font-weight:700}.cond .cb{display:block;height:8px;border-radius:99px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden}.cond .cb i{display:block;height:100%;border-radius:99px;background:var(--co)}.hero .cond .cb i{background:var(--yel)}.cond .nd{grid-column:2/4;opacity:.85}.cond small{opacity:.75;font-size:12px}.nx .ready{margin:2px 0 0;padding:8px 12px;border-radius:12px;background:#ffd23f;color:#3a2a00;font-weight:800}.nx .nxn{font-size:14px;opacity:.85}.bar.w{background:#ffffff33}.bar.w .m{background:var(--yel)}
+.nx{margin:14px 0 10px;display:grid;gap:6px}.cond{display:grid;gap:6px;margin:4px 0;font-size:14px}.cond ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:max-content minmax(60px,1fr) max-content;gap:6px 10px;align-items:center}.cond li{display:contents}.cond .cl,.cond li b{opacity:.85;white-space:nowrap}.cond li.ok .cl,.cond li.ok b{opacity:1;font-weight:700}.cond .cb{display:block;height:8px;border-radius:99px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden}.cond .cb i{display:block;height:100%;border-radius:99px;background:var(--co)}.hero .cond .cb i{background:var(--yel)}.cond .nd{grid-column:2/4;opacity:.85}.cond small{opacity:.75;font-size:12px}.cond ul.ach{font-size:13px;gap:4px 8px;margin-top:2px;grid-template-columns:minmax(0,max-content) minmax(40px,1fr) max-content}.cond ul.ach .cl{white-space:normal}.cond ul.ach .cb{height:6px}.nx .ready{margin:2px 0 0;padding:8px 12px;border-radius:12px;background:#ffd23f;color:#3a2a00;font-weight:800}.nx .nxn{font-size:14px;opacity:.85}.bar.w{background:#ffffff33}.bar.w .m{background:var(--yel)}
 .mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;font-weight:700}@media(min-width:721px){.mini{grid-template-columns:repeat(4,minmax(0,1fr))}}.mini span{background:#ffffff1f;border-radius:99px;padding:4px 12px 4px 8px;white-space:nowrap}.mini b{margin-left:4px}
 .spb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.pill{background:#ffffff26;border-radius:99px;padding:9px 16px;font-weight:700}.pill b{font-size:22px;color:var(--yel);margin-left:4px}
 @media(max-width:720px){.hero-in{grid-template-columns:minmax(0,1fr)}.stage{max-width:260px}}
@@ -142,7 +142,7 @@ button{cursor:pointer}
 .stat{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)}.stat>b{font-weight:800;white-space:nowrap}.stat .v{font-weight:800;text-align:right}.stat .v small{color:var(--co)}
 .pm{display:flex;gap:4px}.pm button{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--ln);background:var(--bg);font-weight:800}
 .bar .pd{background:var(--yel)}
-.pv{display:flex;gap:14px;align-items:center;background:var(--cd);border-radius:18px;padding:12px}.pv .mon{width:96px;flex:none}
+.pv{display:flex;gap:14px;align-items:center;background:var(--cd);border-radius:18px;padding:12px}.pv .mon{width:96px;flex:none}.pv>div:last-child{flex:1;min-width:0}
 .sil svg,.sil img{filter:brightness(0) opacity(.2)}.mon.pic{aspect-ratio:1;object-fit:contain;height:auto}.mon.pic.bob{animation:bob 2.6s ease-in-out infinite}.mon.pic.wob{animation:wob 3.2s ease-in-out infinite;transform-origin:50% 90%}.sil .pic,.dex .pic,.slist .pic,.pv .pic{animation:none}.sil .bob,.sil .wob,.dex .bob,.dex .wob,.slist .bob,.slist .wob{animation:none}
 .mtabs{margin-bottom:18px}.mth{font-size:20px;margin-bottom:8px}.mtl{display:flex;flex-wrap:wrap;gap:8px}.mt{display:flex;gap:10px;align-items:center;border:2px solid var(--ln);background:var(--cd);border-radius:16px;padding:6px 14px 6px 6px;min-height:64px;text-align:left}.mt[aria-pressed=true]{border-color:var(--co);background:var(--bg)}.mt .mon{width:52px;flex:none}.mt small{display:block;color:var(--mut);font-size:13px}.mt.add{border-style:dashed}.mt .plus{width:52px;height:52px;display:grid;place-items:center;font-size:28px;font-weight:800;color:var(--co)}.mt .pic{animation:none}
 .msw{display:flex;gap:6px;margin:8px 0 4px}.msw button{width:56px;height:56px;border-radius:14px;border:2px solid #ffffff55;background:#ffffff1f;padding:2px}.msw button[aria-pressed=true]{border-color:var(--yel);background:#ffffff40}.msw .pic{animation:none}
@@ -208,10 +208,10 @@ const uniq=a=>{const s=new Set();return a.filter(x=>!s.has(x.key)&&s.add(x.key))
 
 const DIRN={ej:'英語 → 日本語',je:'日本語 → 英語',vf:'変化形'};
 const STATS=[['pow','ちから'],['def','まもり'],['spd','すばやさ'],['wis','かしこさ']];
-const TH=[0,1,30,200,300];
+const TH=[0,1,30,200,600];
 const STG=['たまご','生まれたて','1だんかい','2だんかい','3だんかい'];
 const PAL={pow:['#ff6b3d','#c9431c','#ffc3a8'],def:['#3d86e0','#245aa3','#b6d5f8'],spd:['#ffc21a','#cf9200','#ffe9a3'],wis:['#8a63e8','#5f3dbb','#d8c9fc'],bal:['#1fb0a4','#12817a','#a8e8e1'],poko:['#ff94aa','#d65f7a','#ffd5de']};
-/* モンスター：たまご →（1ポイント）生まれたて →（30ポイント）1段階目（5タイプ）→（200ポイント＋確認テスト合格 UNIT_NEED 個）2段階目（タイプごとに a・b）。絵がある段階までしか進化しない */
+/* モンスター：たまご →（1ポイント）生まれたて →（30ポイント）1段階目（5タイプ）→（200ポイント＋確認テスト合格 UNIT_NEED 個）2段階目（タイプごとに a・b）→（600ポイント＋実績 ACH_NEED 個）3段階目。絵がある段階（MAXSTG）までしか進化しない */
 const MAXSTG=3,GLOW_LV=2;
 const STN=Object.fromEntries(STATS);
 const TYPE={fire:{st:'pow',name:'ホムラ',el:'ほのお'},earth:{st:'def',name:'ゴロタ',el:'だいち'},thunder:{st:'spd',name:'ライカ',el:'かみなり'},water:{st:'wis',name:'ミナモ',el:'みず'},wind:{st:'bal',name:'ソヨギ',el:'かぜ'}};
@@ -249,13 +249,37 @@ function cpsOf(s){if(!s.cps){s.cps=[];for(const [sd,S] of Object.entries(s.stage
 const unitPass=(s,m)=>new Set(cpsOf(s).filter(x=>x.t>=(m.t||0)).map(x=>x.k)).size;
 const unitLeft=(s,m)=>Math.max(0,UNIT_NEED-unitPass(s,m));
 /* ポイントで行ける段階に、確認テストの条件をかけた段階 */
-const stageCan=(s,m,t)=>{const st=stageOf(t);return st>=3&&unitLeft(s,m)?2:st};
+const stageCan=(s,m,t)=>{let st=stageOf(t);if(st>=4&&achDone(s,m)<ACH_NEED)st=3;if(st>=3&&unitLeft(s,m))st=2;return st};
+/* 3段階目への実績（6つのうち ACH_NEED 個）。どれも、そのモンスターを育て始めてから数える。
+   回数・達成は各モンスターの ac に記録（je：日→英で修得した語数、w：苦手こくふくした語数、ex：まとめ・修了判定の合格、st7・lv3：達成した時刻） */
+const ACH_NEED=3;
+const acOf=m=>m.ac||(m.ac={je:0,w:0});
+function acEvent(s,k){for(const m of s.mons||[]){const a=acOf(m);a[k]=(a[k]||0)+1}}
+const daysSince=(m,now=Date.now())=>Math.floor((now-(m.t||0))/864e5)+1;
+const g14Since=(s,m)=>{const g=ganOf(s),now=Date.now(),sk=dayKey(m.t||0);let t=0;for(let i=0;i<14;i++){const k=dayKey(now-i*864e5);if(k>=sk)t+=ganSum(g.d[k])}return t};
+/* れんぞく7日・がんばりLv3 は、その時点で満たしていたら記録して、あとで下がっても達成のまま */
+function acCheck(s){const gi=ganInfo(s);for(const m of s.mons||[]){const a=acOf(m);if(!a.st7&&Math.min(gi.streak,daysSince(m))>=7)a.st7=Date.now();if(!a.lv3&&g14Since(s,m)>=GAN_LV[3])a.lv3=Date.now()}}
+const ACH=[
+ ['確認テストに合計6つ合格',(s,m)=>[unitPass(s,m),6]],
+ ['まとめ・修了判定テストに合格',(s,m)=>[acOf(m).ex?1:0,1]],
+ ['7日間れんぞくで学習',(s,m)=>[acOf(m).st7?7:Math.min(7,ganInfo(s).streak,daysSince(m)),7]],
+ ['がんばり Lv3 に到達',(s,m)=>[acOf(m).lv3?GAN_LV[3]:Math.min(GAN_LV[3],g14Since(s,m)),GAN_LV[3]]],
+ ['日本語→英語で100語修得',(s,m)=>[acOf(m).je||0,100]],
+ ['苦手こくふく 30語',(s,m)=>[acOf(m).w||0,30]]];
+const achDone=(s,m)=>ACH.filter(([,f])=>{const [v,n]=f(s,m);return v>=n}).length;
+/* 下の学年の単語と、中1のプレステップ・Let's Start は 1語0.5ポイント（s.half に半分をためて、2語で1ポイント） */
+const GRN={'小学校':0,'中1':1,'中2':2,'中3':3};
+const isHalf=(s,it)=>{if(it.g==='中1'&&/^(プレステップ|Let's Start)/.test(it.u||''))return true;const sg=GRN[s.grade],wg=it.g==='基本'||it.g==='変化'?GRN[it.lv]:GRN[it.g];return sg!=null&&wg!=null&&wg<sg};
+function givePt(s,it){if(isHalf(s,it)){s.half=(s.half||0)+1;if(s.half<2)return {pt:0,h:1};s.half=0;return {pt:1,h:1}}return {pt:1,h:0}}
 /* 次の進化の条件の一覧（ホーム・育成画面に出す）。add は育成画面でまだ決定していないポイント。絵がまだない段階（MAXSTG より先）は ？？？ */
-function nextCond(s,m,add=0){const ns=m.stg+1;if(ns>STG.length-1)return '';
+function nextCond(s,m,add=0,full=false){const ns=m.stg+1;if(ns>STG.length-1)return '';
  const head=`<b>${ns===1?'生まれる条件':esc(STG[ns])+'への進化の条件'}</b>`;
- if(ns>MAXSTG)return `<div class="cond">${head}<ul><li><span class="cl">？？？</span><span class="nd">まだ決まっていません</span></li></ul></div>`;
- const it=[['ポイント',sum(m.alloc)+add,TH[ns]]];if(ns>=3)it.push(['確認テスト合格',unitPass(s,m),UNIT_NEED]);
- return `<div class="cond">${head}<ul>${it.map(([n,v,need])=>`<li class="${v>=need?'ok':''}"><span class="cl">${v>=need?'✓':'・'} ${n}</span><span class="cb" role="img" aria-label="${n} ${v} / ${need}"><i style="width:${Math.min(100,pct(v,need))}%"></i></span><b>${v} / ${need}</b></li>`).join('')}</ul>${ns>=3?'<small>確認テストは、このモンスターを育て始めてから合格した数</small>':''}</div>`}
+ const row=(n,v,need)=>`<li class="${v>=need?'ok':''}"><span class="cl">${v>=need?'✓':'・'} ${n}</span><span class="cb" role="img" aria-label="${n} ${v} / ${need}"><i style="width:${Math.min(100,pct(v,need))}%"></i></span><b>${v} / ${need}</b></li>`;
+ const it=[['ポイント',sum(m.alloc)+add,TH[ns]]];if(ns===3)it.push(['確認テスト合格',unitPass(s,m),UNIT_NEED]);if(ns===4)it.push(['実績',achDone(s,m),ACH_NEED]);
+ const note=ns===3?'確認テストは、このモンスターを育て始めてから合格した数':ns===4?`実績は次の6つのうち${ACH_NEED}つ。このモンスターを育て始めてから数えます`:'';
+ const more=ns===4&&full?`<ul class="ach">${ACH.map(([n,f])=>row(n,...f(s,m))).join('')}</ul>`:'';
+ const wait=ns>MAXSTG?`<small>${esc(STG[ns])}の絵は準備中です。条件は先にそろえておけます</small>`:'';
+ return `<div class="cond">${head}<ul>${it.map(x=>row(...x)).join('')}</ul>${note?`<small>${note}</small>`:''}${more}${wait}</div>`}
 const isHiM=(s,m)=>m.stg>0&&!!FORM[m.form]?.v&&ganInfo(s).lv>=GLOW_LV;
 const lookM=(s,m)=>m.stg>0&&FORM[m.form]?m.form+(FORM[m.form].v?(isHiM(s,m)?'_hi':'_lo'):''):'egg';
 const nameM=(s,m)=>FORM[m.form]?FORM[m.form].name+(isHiM(s,m)?'（かがやき）':''):'たまご';
@@ -352,10 +376,10 @@ function finalInfo(s,c,d){const F=s.finals[`${c}:${d}`];if(!F)return '修了判�
 /* 2体以上いるとき、ホームで切りかえるボタン */
 function monSwitch(s){MO(s);if(s.mons.length<2)return '';return `<div class="msw" role="group" aria-label="ホームに出すモンスター">${s.mons.map((m,i)=>`<button data-a="msel" data-i="${i}" aria-pressed="${i===s.mi}" aria-label="${esc(nameM(s,m))}にする">${mon(lookM(s,m),{thumb:1})}</button>`).join('')}</div>`}
 function renderHome(){
- const s=cur(),M=MO(s),tot=sum(M.alloc),nx=M.stg<MAXSTG?TH[M.stg+1]:null,pv=TH[M.stg],F=FORM[M.form]||FORM.egg;seen(s);
+ const s=cur();acCheck(s);const M=MO(s),tot=sum(M.alloc),nx=M.stg<MAXSTG?TH[M.stg+1]:null,pv=TH[M.stg],F=FORM[M.form]||FORM.egg;seen(s);
  const gi=ganInfo(s);$('#h-mon').innerHTML=aura(gi.lv)+mon(look(s),{hatch:(tot+s.sp)/10});
  $('#h-info').innerHTML=`<p class="tag">${esc(s.name)}（${esc(s.grade)}${s.room?'・'+esc(s.room):''}）${s.sample?'<span class="smp">サンプル</span>':''}</p><h1>${esc(F.name)}</h1><p class="lv">Lv ${tot}・${STG[M.stg]}${F.type?'・'+F.type:''}${isHi(s)?'・かがやき':''}</p>${monSwitch(s)}
- <div class="nx">${nextCond(s,M)||'<span>最後の姿まで育ちました</span>'}${nx&&tot>=nx&&!(M.stg+1>=3&&unitLeft(s,M))?`<p class="ready">${M.stg?'進化できる！':'生まれる！'}「モンスターを育てる」から${M.stg?'進化させよう':'ポイントを振ろう'}</p>`:''}${!nx&&MAXSTG<TH.length-1?'<span class="nxn">ポイントはステータスに振っておけます</span>':''}</div>
+ <div class="nx">${nextCond(s,M)||'<span>最後の姿まで育ちました</span>'}${nx&&tot>=nx&&!(M.stg+1>=3&&unitLeft(s,M))?`<p class="ready">${M.stg?'進化できる！':'生まれる！'}「モンスターを育てる」から${M.stg?'進化させよう':'ポイントを振ろう'}</p>`:''}</div>
  <div class="mini">${STATS.map(([k,n])=>`<span>${icon(k)}${n}<b>${M.alloc[k]}</b></span>`).join('')}</div>
  <div class="ganr"><span>${ganIc}がんばり<b>Lv${gi.lv}</b></span><span>きょう<b>${ganSum(gi.today)}/${GAN_DAY}</b></span><span>れんぞく<b>${gi.streak}日</b></span></div>
  <div class="spb"><span class="pill">育成ポイント<b>${s.sp}</b></span><button class="btn y" data-a="go" data-v="grow">モンスターを育てる</button></div>`;
@@ -410,7 +434,7 @@ function startQuiz(o){
  const s=cur(),P=it=>s.prog[dd(it,o.d)]?.[it.key];let pick;
  if(o.kind==='train'){const un=o.items.filter(it=>!P(it)?.m);pick=[...shuffle(un.filter(it=>P(it)?.n&&!P(it).c)),...shuffle(un.filter(it=>P(it)?.c>=1)),...un.filter(it=>!P(it)?.n)].slice(0,15);if(pick.length<15)pick=pick.concat(sample(o.items.filter(it=>P(it)?.m),15-pick.length))}
  else pick=sample(o.items,o.n);
- Q={...o,list:shuffle(pick).map(it=>makeQ(it,o.d)),idx:0,res:[],newM:0,lost:0,gan:{}};
+ Q={...o,list:shuffle(pick).map(it=>makeQ(it,o.d)),idx:0,res:[],newM:0,pts:0,halfN:0,lost:0,gan:{}};
  view='quiz';document.body.classList.add('inq');$$('.view').forEach(x=>x.hidden=x.id!=='v-quiz');window.scrollTo(0,0);
  $('#q-meta').textContent=`${{train:'練習',check:'確認テスト',all:'まとめテスト',final:'修了判定テスト'}[o.kind]}・${o.label}`;nextQ();
 }
@@ -437,7 +461,7 @@ function answer(i){
 function record(q,ok,ms,to){
  const s=cur(),d=q.d,it=q.it,P=s.prog[d]||(s.prog[d]={}),p=P[it.key]||(P[it.key]={c:0,m:0,n:0,w:0,t:0}),wasM=p.m;
  p.n++;p.t=Date.now();let nm=0,newM=0,firstM=0;
- if(ok){p.c++;if(!p.m&&p.c>=2){p.m=1;newM=1;p.md=dayKey(p.t);if(!p.e){p.e=1;firstM=1;s.sp++;s.earned++;Q.newM++;nm=1}}}else{p.c=0;p.w++;if(to)p.to=(p.to||0)+1;if(p.m){p.m=0;Q.lost++}}
+ if(ok){p.c++;if(!p.m&&p.c>=2){p.m=1;newM=1;p.md=dayKey(p.t);if(!p.e){p.e=1;firstM=1;const g=givePt(s,it);s.sp+=g.pt;s.earned+=g.pt;Q.pts+=g.pt;if(g.h)Q.halfN++;Q.newM++;nm=1;if(d==='je')acEvent(s,'je')}if(newM&&p.w-(p.to||0)>=2&&!p.wa){p.wa=1;acEvent(s,'w')}}}else{p.c=0;p.w++;if(to)p.to=(p.to||0)+1;if(p.m){p.m=0;Q.lost++}}
  const gg=ganAnswer(s,d,p,ok,newM,firstM,wasM,to);for(const k in gg)Q.gan[k]=(Q.gan[k]||0)+gg[k];
  s.log.push({t:p.t,i:it.i,d,ok:ok?1:0,ms,m:Q.mode,q:Q.kind});if(s.log.length>6000)s.log.splice(0,s.log.length-6000);queueAns(s,q,ok,ms,p.t);
  Q.res.push({q,ok,ms,nm});save();
@@ -447,19 +471,19 @@ function finish(quit){
  let pass=null,bonus=0;cpsOf(s);
  if(!quit&&(Q.kind==='check'||Q.kind==='all')){pass=rate>=.9;if(pass){if(Q.kind==='check'){s.cps.push({k:Q.sd+'|'+Q.stageKey,t:Date.now()});if(s.cps.length>500)s.cps.splice(0,s.cps.length-500)}const S=s.stages[Q.sd]||(s.stages[Q.sd]={});if(!S[Q.stageKey])bonus=5;S[Q.stageKey]={t:Date.now(),best:Math.max(S[Q.stageKey]?.best||0,Math.round(rate*100))}}}
  if(!quit&&Q.kind==='final'){const F=s.finals[Q.fk]||(s.finals[Q.fk]={streak:0,passes:0});pass=rate>=.95;if(pass){if(!F.passes)bonus+=20;F.passes++;F.streak++;if(F.streak>=2&&!F.done){F.done=Date.now();bonus+=50}}else{F.streak=0;F.lock=Date.now()+state.set.lock*36e5}}
- s.sp+=bonus;s.earned+=bonus;
- ganPrune(s);if(n){s.sess.push({t:Date.now(),mode:Q.mode,kind:quit?'stop':Q.kind,label:Q.label,d:Q.d,n,ok,avg:+avg.toFixed(1),nm:Q.newM,sp:Q.newM+bonus,pass,gan:ganSum({s:0,r:0,w:0,j:0,...Q.gan})});queueSess(s,s.sess[s.sess.length-1])}if(s.sess.length>400)s.sess.splice(0,s.sess.length-400);
+ s.sp+=bonus;s.earned+=bonus;if(pass&&(Q.kind==='all'||Q.kind==='final'))acEvent(s,'ex');acCheck(s);
+ ganPrune(s);if(n){s.sess.push({t:Date.now(),mode:Q.mode,kind:quit?'stop':Q.kind,label:Q.label,d:Q.d,n,ok,avg:+avg.toFixed(1),nm:Q.newM,sp:Q.pts+bonus+ganSum({s:0,r:0,w:0,j:0,...Q.gan}),pass,gan:ganSum({s:0,r:0,w:0,j:0,...Q.gan})});queueSess(s,s.sess[s.sess.length-1])}if(s.sess.length>400)s.sess.splice(0,s.sess.length-400);
  save();const R={...Q,n,ok,rate,avg,pass,bonus};Q=null;
  if(quit){MV=R.mode;show('mode');return}
  renderResult(R);
 }
 function renderResult(R){
  view='res';document.body.classList.remove('inq');$$('.view').forEach(x=>x.hidden=x.id!=='v-res');window.scrollTo(0,0);
- const s=cur(),wrong=R.res.filter(r=>!r.ok),gained=R.newM+R.bonus;
+ const s=cur(),wrong=R.res.filter(r=>!r.ok),gs0=ganSum({s:0,r:0,w:0,j:0,...R.gan}),gained=R.pts+R.bonus+gs0;
  const vd=R.pass===null?'':R.pass?`<p class="verdict p">合格！${R.kind==='final'?(s.finals[R.fk]?.done?'完全修得しました':'あと1回続けて合格で完全修得'):'ステージクリア'}</p>`:`<p class="verdict f">不合格（${R.kind==='final'?'95':'90'}点で合格）。間違えた単語は練習に戻ります${R.kind==='final'?`。${state.set.lock}時間あけて再挑戦`:''}</p>`;
  $('#r-in').innerHTML=`<p class="mut">${esc(R.label)}</p><div class="score"><b>${R.ok} / ${R.n}</b><span class="nums"><span>正答率<b>${Math.round(R.rate*100)}%</b></span><span>1問平均<b>${R.avg.toFixed(1)}秒</b></span></span></div>${vd}
  ${R.kind==='check'&&R.pass&&MO(s).stg<3&&MAXSTG>=3?`<p class="mut">2だんかいへの進化の条件「確認テストに合格」（いまのモンスターを育て始めてから）：<b>${Math.min(UNIT_NEED,unitPass(s,MO(s)))} / ${UNIT_NEED}</b></p>`:''}
- ${gained?`<div class="gain">新しく修得 ${R.newM}語${R.bonus?`・ボーナス ${R.bonus}`:''}　→ 育成ポイント ＋${gained}</div>`:''}
+ ${gained||R.newM?`<div class="gain">新しく修得 ${R.newM}語${R.halfN?`（うち${R.halfN}語は0.5ポイント）`:''}${R.bonus?`・ボーナス ${R.bonus}`:''}${gs0?`・がんばり ${gs0}`:''}　→ 育成ポイント ＋${gained}</div>`:''}
  ${(()=>{const gs=ganSum({s:0,r:0,w:0,j:0,...R.gan}),gi=ganInfo(s);return gs?`<div class="gain gn">${ganIc}がんばり ＋${gs}<small>${esc(ganChips(R.gan))}　きょう ${ganSum(gi.today)} / ${GAN_DAY}${ganSum(gi.today)>=GAN_DAY?'（きょうの分はいっぱい。また明日！）':''}</small></div>`:''})()}
  ${R.lost?`<p class="mut">修得していた単語のうち ${R.lost}語を間違えたので、練習に戻しました。</p>`:''}
  ${wrong.length?`<h3>間違えた単語</h3><div class="wl">${wrong.map(r=>`<div><b>${esc(r.q.word)}</b>${TTS.ok?`<button class="say" data-a="sayt" data-t="${esc(sayQ(r.q,true))}" aria-label="英語を聞く"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`:''}<small>正解：${esc(r.q.ans)}</small></div>`).join('')}</div>`:'<p class="verdict p">全問正解！</p>'}
@@ -476,7 +500,8 @@ const ganOf=s=>s.gan||(s.gan={t:0,base:0,st:0,sd:'',d:{}});
 const ganDay=(g,k)=>g.d[k]||(g.d[k]={n:0,s:0,r:0,w:0,j:0});
 const ganSum=x=>x?x.s+x.r+x.w+x.j:0;
 const prevKey=k=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()-1);return dayKey(d.getTime())};
-function ganAdd(s,kind,pts){const g=ganOf(s),D=ganDay(g,dayKey(Date.now()));const v=Math.min(pts,GAN_CAP[kind]-D[kind],GAN_DAY-ganSum(D));if(v<=0)return 0;D[kind]+=v;g.t+=v;return v}
+/* がんばりは、たまった分だけ育成ポイントにもなる（1日 GAN_DAY まで） */
+function ganAdd(s,kind,pts){const g=ganOf(s),D=ganDay(g,dayKey(Date.now()));const v=Math.min(pts,GAN_CAP[kind]-D[kind],GAN_DAY-ganSum(D));if(v<=0)return 0;D[kind]+=v;g.t+=v;s.sp+=v;s.earned+=v;return v}
 function ganAnswer(s,d,p,ok,newM,firstM,wasM,to){
  const g=ganOf(s),k=dayKey(Date.now()),D=ganDay(g,k),got={},put=(x,v)=>{if(v)got[x]=v};
  if(!to)D.n++;
@@ -508,16 +533,16 @@ const ORD=['pow','def','spd','wis'];
 const formFor=(st,a,prev)=>{if(st>=3){const k=FORM[prev]?.el||S1BY[isBal(a)?'bal':tops(a)[0]];return `s2_${k}_${s2br(k,a)}`}return st===2?'s1_'+S1BY[isBal(a)?'bal':tops(a)[0]]:st===1?'s0_base':'egg'};
 function monTabs(s){MO(s);return `<div class="mtabs"><h2 class="mth">育てているモンスター <small class="mut">${s.mons.length} / ${MON_MAX}体</small></h2><div class="mtl">${s.mons.map((m,i)=>`<button class="mt" data-a="msel" data-i="${i}" aria-pressed="${i===s.mi}">${mon(lookM(s,m),{thumb:1})}<span><b>${esc(nameM(s,m))}</b><small>Lv ${sum(m.alloc)}・${STG[m.stg]}</small></span></button>`).join('')}${s.mons.length<MON_MAX?`<button class="mt add" data-a="mnew"><span class="plus" aria-hidden="true">＋</span><span><b>新しいモンスターを育てる</b><small>たまごから育てます</small></span></button>`:''}</div></div>`}
 function renderGrow(){
- const s=cur(),M=MO(s),tot=sum(M.alloc),pt=sum(pend),left=s.sp-pt,af={};STATS.forEach(([k])=>af[k]=M.alloc[k]+pend[k]);
+ const s=cur();acCheck(s);const M=MO(s),tot=sum(M.alloc),pt=sum(pend),left=s.sp-pt,af={};STATS.forEach(([k])=>af[k]=M.alloc[k]+pend[k]);
  const ta=tot+pt,nx=M.stg<MAXSTG?TH[M.stg+1]:null,mx=Math.max(40,...Object.values(af));seen(s);
  const nf=nx?formFor(stageOf(nx),af,M.form):null,known=nf&&s.dex.some(x=>x===nf||x.startsWith(nf+'_')),ul=nx&&M.stg+1>=3?unitLeft(s,M):0,can=nx&&tot>=nx&&!pt&&!ul;
  const gi=ganInfo(s);
  $('#g-in').innerHTML=`${monTabs(s)}<div class="grow"><div class="gstage"><div class="stage">${aura(gi.lv)}${mon(look(s),{hatch:(tot+s.sp)/10})}</div><h2>${esc(monName(s))}</h2><p>Lv ${tot}・${STG[M.stg]}${FORM[M.form]?.type?'・'+FORM[M.form].type:''}</p></div>
- <div class="ga"><p class="spl">育成ポイント<b>${left}</b>のこり</p><p class="mut">修得した単語1語で1ポイント。ステージクリアで＋5、修了判定の合格で＋20。どこに振るかで進化先が変わります。ポイントは、上で選んでいるモンスターに振られます。</p>
+ <div class="ga"><p class="spl">育成ポイント<b>${left}</b>のこり</p><p class="mut">修得した単語1語で1ポイント（下の学年の単語と、中1のプレステップ・Let's Start は0.5ポイント）。がんばりも、たまった分だけポイントになります（1日20まで）。ステージクリアで＋5、修了判定の合格で＋20。どこに振るかで進化先が変わります。ポイントは、上で選んでいるモンスターに振られます。</p>
  ${STATS.map(([k,n])=>`<div class="stat"><b>${icon(k)}${n}</b><div class="bar"><i class="pd" style="width:${af[k]/mx*100}%"></i><i class="m" style="width:${M.alloc[k]/mx*100}%"></i></div><span class="v">${M.alloc[k]}${pend[k]?`<small>＋${pend[k]}</small>`:''}</span><span class="pm"><button data-a="pm" data-k="${k}" data-n="-1" aria-label="${n}を1へらす" ${pend[k]?'':'disabled'}>−</button><button data-a="pm" data-k="${k}" data-n="1" aria-label="${n}を1ふやす" ${left>0?'':'disabled'}>＋1</button><button data-a="pm" data-k="${k}" data-n="5" aria-label="${n}を5ふやす" ${left>0?'':'disabled'}>＋5</button></span></div>`).join('')}
  <div class="stat"><b>${ganIc}がんばり</b><div class="bar"><i class="m" style="width:${Math.min(100,gi.g14/GAN_LV[4]*100)}%;background:#ffc21a"></i></div><span class="v">Lv${gi.lv}</span><span class="pm mut" style="font-size:14px">割り振りなし</span></div>
  <div class="row"><button class="btn" data-a="gok" ${pt?'':'disabled'}>決定する</button><button class="btn g" data-a="greset" ${pt?'':'disabled'}>やり直す</button></div>
- ${can?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf,{thumb:1})}</div><div><b>進化できる！</b><p class="mut">いまのステータスで進化します（${known?`「${esc(FORM[nf].name)}」`:'？？？'}）。ポイントを振ってから決定しても進化します。</p>${nextCond(s,M)}<button class="btn y" data-a="gevo">進化させる</button></div></div>`:nx?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf,{thumb:1})}</div><div><b>${ta>=nx?(ul?`ポイントはOK！あと 確認テストに${ul}つ合格すると進化`:`決定すると${M.stg?'進化する':'生まれる'}！`):`あと ${nx-ta} ポイントで${M.stg?'進化':'生まれる'}`}</b><p class="mut">いまの割り振りだと ${known?`「${esc(FORM[nf].name)}」`:'？？？'} になりそう</p>${nextCond(s,M,pt)}</div></div>`:`<div class="pv"><div>${nextCond(s,M,pt)||''}<p class="mut">${MAXSTG<TH.length-1?'次の進化はまだ決まっていません。いま振ったポイントは、次の進化先を決めるときに使われます。':'最後の姿です。ポイントでステータスを伸ばせます。'}</p></div></div>`}
+ ${can?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf,{thumb:1})}</div><div><b>進化できる！</b><p class="mut">いまのステータスで進化します（${known?`「${esc(FORM[nf].name)}」`:'？？？'}）。ポイントを振ってから決定しても進化します。</p>${nextCond(s,M,0,true)}<button class="btn y" data-a="gevo">進化させる</button></div></div>`:nx?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf,{thumb:1})}</div><div><b>${ta>=nx?(ul?`ポイントはOK！あと 確認テストに${ul}つ合格すると進化`:`決定すると${M.stg?'進化する':'生まれる'}！`):`あと ${nx-ta} ポイントで${M.stg?'進化':'生まれる'}`}</b><p class="mut">いまの割り振りだと ${known?`「${esc(FORM[nf].name)}」`:'？？？'} になりそう</p>${nextCond(s,M,pt,true)}</div></div>`:`<div class="pv"><div>${nextCond(s,M,pt,true)||''}<p class="mut">${MAXSTG<TH.length-1?'いま振ったポイントは、次の進化先を決めるときに使われます。':'最後の姿です。ポイントでステータスを伸ばせます。'}</p></div></div>`}
  </div></div>
  <div class="gcard"><h2>${ganIc}がんばり　Lv${gi.lv}</h2><p>毎日こつこつ学習するとたまる、5つめのステータスです。最近2週間のがんばり <b>${gi.g14}</b>${gi.nx?`（Lv${gi.lv+1}まで あと ${gi.nx-gi.g14}）`:'（最高レベル）'}。レベルが上がるとモンスターのまわりが光ります。すがたにも何か起きるかも…？休むと少しずつ弱くなります。</p>
  <div class="gtab">${Object.keys(GAN_N).map(k=>`<div><b>${GAN_N[k]}</b><span>${GAN_T[k]}</span><div>きょう <em>${gi.today[k]}</em> / ${GAN_CAP[k]}</div></div>`).join('')}</div>
