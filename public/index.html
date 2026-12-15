@@ -208,10 +208,10 @@ const uniq=a=>{const s=new Set();return a.filter(x=>!s.has(x.key)&&s.add(x.key))
 
 const DIRN={ej:'英語 → 日本語',je:'日本語 → 英語',vf:'変化形'};
 const STATS=[['pow','ちから'],['def','まもり'],['spd','すばやさ'],['wis','かしこさ']];
-const TH=[0,1,10,100,300];
+const TH=[0,1,30,200,300];
 const STG=['たまご','生まれたて','1だんかい','2だんかい','3だんかい'];
 const PAL={pow:['#ff6b3d','#c9431c','#ffc3a8'],def:['#3d86e0','#245aa3','#b6d5f8'],spd:['#ffc21a','#cf9200','#ffe9a3'],wis:['#8a63e8','#5f3dbb','#d8c9fc'],bal:['#1fb0a4','#12817a','#a8e8e1'],poko:['#ff94aa','#d65f7a','#ffd5de']};
-/* モンスター：たまご →（1ポイント）生まれたて →（10ポイント）1段階目（5タイプ）→（100ポイント）2段階目（タイプごとに a・b）。絵がある段階までしか進化しない */
+/* モンスター：たまご →（1ポイント）生まれたて →（30ポイント）1段階目（5タイプ）→（200ポイント＋確認テスト合格 UNIT_NEED 個）2段階目（タイプごとに a・b）。絵がある段階までしか進化しない */
 const MAXSTG=3,GLOW_LV=2;
 const STN=Object.fromEntries(STATS);
 const TYPE={fire:{st:'pow',name:'ホムラ',el:'ほのお'},earth:{st:'def',name:'ゴロタ',el:'だいち'},thunder:{st:'spd',name:'ライカ',el:'かみなり'},water:{st:'wis',name:'ミナモ',el:'みず'},wind:{st:'bal',name:'ソヨギ',el:'かぜ'}};
@@ -241,6 +241,15 @@ const MON_MAX=2;
 const newMon=n=>({id:'m'+n,alloc:{pow:0,def:0,spd:0,wis:0},stg:0,form:'egg',gbase:0,t:Date.now()});
 /* いま選んでいるモンスター。古い形（生徒に alloc・stg・form があった）はここで1体目に移す */
 function MO(s){if(!s.mons){s.mons=[{id:'m1',alloc:s.alloc||{pow:0,def:0,spd:0,wis:0},stg:s.stg||0,form:s.form||'egg',gbase:s.gan?.base||0,t:s.created||Date.now()}];s.mi=0;delete s.alloc;delete s.stg;delete s.form}if(!(s.mi>=0&&s.mi<s.mons.length))s.mi=0;return s.mons[s.mi]}
+/* 2段階目への進化には、ポイントに加えて確認テスト（ステージごと）の合格が UNIT_NEED 個以上いる。
+   数えるのは、そのモンスターを育て始めた後（m.t 以降）に合格した、ちがうステージの数。2体目は育て始めてから数え直し。
+   合格の記録は s.cps（{k:'向き|ステージ', t:合格した時刻}）。前の記録しかない生徒は s.stages から作る（まとめテスト RA: は数えない） */
+const UNIT_NEED=2;
+function cpsOf(s){if(!s.cps){s.cps=[];for(const [sd,S] of Object.entries(s.stages||{}))for(const [k,r] of Object.entries(S||{}))if(!k.startsWith('RA:')&&r?.t)s.cps.push({k:sd+'|'+k,t:r.t})}return s.cps}
+const unitPass=(s,m)=>new Set(cpsOf(s).filter(x=>x.t>=(m.t||0)).map(x=>x.k)).size;
+const unitLeft=(s,m)=>Math.max(0,UNIT_NEED-unitPass(s,m));
+/* ポイントで行ける段階に、確認テストの条件をかけた段階 */
+const stageCan=(s,m,t)=>{const st=stageOf(t);return st>=3&&unitLeft(s,m)?2:st};
 const isHiM=(s,m)=>m.stg>0&&!!FORM[m.form]?.v&&ganInfo(s).lv>=GLOW_LV;
 const lookM=(s,m)=>m.stg>0&&FORM[m.form]?m.form+(FORM[m.form].v?(isHiM(s,m)?'_hi':'_lo'):''):'egg';
 const nameM=(s,m)=>FORM[m.form]?FORM[m.form].name+(isHiM(s,m)?'（かがやき）':''):'たまご';
@@ -292,7 +301,7 @@ const newStudent=(name,grade,room)=>({id:'s'+Date.now().toString(36)+Math.floor(
 /* 見本の生徒（試作版で画面を見せるための記録） */
 function seedState(){
  let rs=20261212;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;const now=Date.now(),DAY=864e5;
- const mk=(n,g,r)=>Object.assign(newStudent(n,g,r),{sample:1});
+ const mk=(n,g,r)=>{const x=Object.assign(newStudent(n,g,r),{sample:1,created:now-30*DAY});x.mons[0].t=x.created;return x};
  const sim=(s,items,d,ago,frac,mode,label,clearKey)=>{
   const P=s.prog[d]||(s.prog[d]={});const d0=new Date(now-ago*DAY);d0.setHours(16,10,0,0);let t=d0.getTime();
   const tgt=items.slice(0,Math.round(items.length*frac));
@@ -313,8 +322,8 @@ function seedState(){
  const r0=rangeStages(taro);sim(taro,r0[0].items,'ej',1,.6,'R',r0[0].label);
  setAlloc(taro,92,[.42,.2,.16]);{const m=MO(taro);m.form=formFor(m.stg,m.alloc);taro.dex=['s0_base',m.form+'_lo']}
  const hana=mk('サンプル 花子','中1','日野校'),c1=courseStages('中1');
- sim(hana,c1[0].items,'ej',8,1,'F',`中1 ${c1[0].label}`,c1[0].key);sim(hana,c1[1].items,'ej',4,.5,'F',`中1 ${c1[1].label}`);sim(hana,c1[0].items,'je',2,.4,'F',`中1 ${c1[0].label}`);
- setAlloc(hana,150,[.15,.18,.45]);{const m=MO(hana),f1=formFor(2,m.alloc);m.form=formFor(m.stg,m.alloc,f1);hana.dex=['s0_base',f1+'_lo',m.form+'_lo'];const m2=newMon(2);m2.alloc={pow:2,def:1,spd:1,wis:1};m2.stg=1;m2.form='s0_base';hana.mons.push(m2);hana.sp=Math.max(0,hana.sp-5)}
+ sim(hana,c1[0].items,'ej',8,1,'F',`中1 ${c1[0].label}`,c1[0].key);sim(hana,c1[1].items,'ej',4,.5,'F',`中1 ${c1[1].label}`,c1[1].key);sim(hana,c1[0].items,'je',2,.4,'F',`中1 ${c1[0].label}`);
+ setAlloc(hana,230,[.15,.18,.45]);{const m=MO(hana),f1=formFor(2,m.alloc);m.form=formFor(m.stg,m.alloc,f1);hana.dex=['s0_base',f1+'_lo',m.form+'_lo'];const m2=newMon(2);m2.alloc={pow:2,def:1,spd:1,wis:1};m2.stg=1;m2.form='s0_base';hana.mons.push(m2);hana.sp=Math.max(0,hana.sp-5)}
  const jiro=mk('サンプル 次郎','中3','佐々校'),c3=courseStages('中3');
  sim(jiro,c3[0].items.slice(0,12),'ej',5,.4,'F',`中3 ${c3[0].label}`);setAlloc(jiro,0,[0,0,0]);
  const sg=(s,days,st)=>{const g=ganOf(s);for(const [ago,v] of days){const k=dayKey(now-ago*DAY);g.d[k]={n:15,s:0,r:0,w:0,j:0,...v};g.t+=ganSum(g.d[k])}g.st=st;g.sd=dayKey(now-days[days.length-1][0]*DAY)};
@@ -340,7 +349,7 @@ function renderHome(){
  const s=cur(),M=MO(s),tot=sum(M.alloc),nx=M.stg<MAXSTG?TH[M.stg+1]:null,pv=TH[M.stg],F=FORM[M.form]||FORM.egg;seen(s);
  const gi=ganInfo(s);$('#h-mon').innerHTML=aura(gi.lv)+mon(look(s),{hatch:(tot+s.sp)/10});
  $('#h-info').innerHTML=`<p class="tag">${esc(s.name)}（${esc(s.grade)}${s.room?'・'+esc(s.room):''}）${s.sample?'<span class="smp">サンプル</span>':''}</p><h1>${esc(F.name)}</h1><p class="lv">Lv ${tot}・${STG[M.stg]}${F.type?'・'+F.type:''}${isHi(s)?'・かがやき':''}</p>${monSwitch(s)}
- ${nx?`<div class="nx"><div class="bar w"><i class="m" style="width:${Math.min(100,pct(tot-pv,nx-pv))}%"></i></div><span>${tot>=nx?'進化できる！「モンスターを育てる」から進化させよう':M.stg?`次の進化まで あと ${nx-tot} ポイント`:'ポイントを1つ振ると生まれる'}</span></div>`:`<p class="nx">${MAXSTG<TH.length-1?'次の進化は準備中です。ポイントはステータスに振っておけます':'最後の姿まで育ちました'}</p>`}
+ ${nx?`<div class="nx"><div class="bar w"><i class="m" style="width:${Math.min(100,pct(tot-pv,nx-pv))}%"></i></div><span>${(()=>{const ul=M.stg+1>=3?unitLeft(s,M):0;return tot>=nx?(ul?`ポイントはOK！あと 確認テストに${ul}つ合格すると進化できる`:'進化できる！「モンスターを育てる」から進化させよう'):M.stg?`次の進化まで あと ${nx-tot} ポイント${ul?`・確認テスト合格 あと${ul}つ`:''}`:'ポイントを1つ振ると生まれる'})()}</span></div>`:`<p class="nx">${MAXSTG<TH.length-1?'次の進化は準備中です。ポイントはステータスに振っておけます':'最後の姿まで育ちました'}</p>`}
  <div class="mini">${STATS.map(([k,n])=>`<span>${icon(k)}${n}<b>${M.alloc[k]}</b></span>`).join('')}</div>
  <div class="ganr"><span>${ganIc}がんばり<b>Lv${gi.lv}</b></span><span>きょう<b>${ganSum(gi.today)}/${GAN_DAY}</b></span><span>れんぞく<b>${gi.streak}日</b></span></div>
  <div class="spb"><span class="pill">育成ポイント<b>${s.sp}</b></span><button class="btn y" data-a="go" data-v="grow">モンスターを育てる</button></div>`;
@@ -429,8 +438,8 @@ function record(q,ok,ms,to){
 }
 function finish(quit){
  const s=cur(),n=Q.res.length,ok=Q.res.filter(r=>r.ok).length,rate=n?ok/n:0,avg=n?Q.res.reduce((a,r)=>a+r.ms,0)/n/1000:0;
- let pass=null,bonus=0;
- if(!quit&&(Q.kind==='check'||Q.kind==='all')){pass=rate>=.9;if(pass){const S=s.stages[Q.sd]||(s.stages[Q.sd]={});if(!S[Q.stageKey])bonus=5;S[Q.stageKey]={t:Date.now(),best:Math.max(S[Q.stageKey]?.best||0,Math.round(rate*100))}}}
+ let pass=null,bonus=0;cpsOf(s);
+ if(!quit&&(Q.kind==='check'||Q.kind==='all')){pass=rate>=.9;if(pass){if(Q.kind==='check'){s.cps.push({k:Q.sd+'|'+Q.stageKey,t:Date.now()});if(s.cps.length>500)s.cps.splice(0,s.cps.length-500)}const S=s.stages[Q.sd]||(s.stages[Q.sd]={});if(!S[Q.stageKey])bonus=5;S[Q.stageKey]={t:Date.now(),best:Math.max(S[Q.stageKey]?.best||0,Math.round(rate*100))}}}
  if(!quit&&Q.kind==='final'){const F=s.finals[Q.fk]||(s.finals[Q.fk]={streak:0,passes:0});pass=rate>=.95;if(pass){if(!F.passes)bonus+=20;F.passes++;F.streak++;if(F.streak>=2&&!F.done){F.done=Date.now();bonus+=50}}else{F.streak=0;F.lock=Date.now()+state.set.lock*36e5}}
  s.sp+=bonus;s.earned+=bonus;
  ganPrune(s);if(n){s.sess.push({t:Date.now(),mode:Q.mode,kind:quit?'stop':Q.kind,label:Q.label,d:Q.d,n,ok,avg:+avg.toFixed(1),nm:Q.newM,sp:Q.newM+bonus,pass,gan:ganSum({s:0,r:0,w:0,j:0,...Q.gan})});queueSess(s,s.sess[s.sess.length-1])}if(s.sess.length>400)s.sess.splice(0,s.sess.length-400);
@@ -443,6 +452,7 @@ function renderResult(R){
  const s=cur(),wrong=R.res.filter(r=>!r.ok),gained=R.newM+R.bonus;
  const vd=R.pass===null?'':R.pass?`<p class="verdict p">合格！${R.kind==='final'?(s.finals[R.fk]?.done?'完全修得しました':'あと1回続けて合格で完全修得'):'ステージクリア'}</p>`:`<p class="verdict f">不合格（${R.kind==='final'?'95':'90'}点で合格）。間違えた単語は練習に戻ります${R.kind==='final'?`。${state.set.lock}時間あけて再挑戦`:''}</p>`;
  $('#r-in').innerHTML=`<p class="mut">${esc(R.label)}</p><div class="score"><b>${R.ok} / ${R.n}</b><span class="nums"><span>正答率<b>${Math.round(R.rate*100)}%</b></span><span>1問平均<b>${R.avg.toFixed(1)}秒</b></span></span></div>${vd}
+ ${R.kind==='check'&&R.pass&&MO(s).stg<3&&MAXSTG>=3?`<p class="mut">2だんかいへの進化の条件「確認テストに合格」（いまのモンスターを育て始めてから）：<b>${Math.min(UNIT_NEED,unitPass(s,MO(s)))} / ${UNIT_NEED}</b></p>`:''}
  ${gained?`<div class="gain">新しく修得 ${R.newM}語${R.bonus?`・ボーナス ${R.bonus}`:''}　→ 育成ポイント ＋${gained}</div>`:''}
  ${(()=>{const gs=ganSum({s:0,r:0,w:0,j:0,...R.gan}),gi=ganInfo(s);return gs?`<div class="gain gn">${ganIc}がんばり ＋${gs}<small>${esc(ganChips(R.gan))}　きょう ${ganSum(gi.today)} / ${GAN_DAY}${ganSum(gi.today)>=GAN_DAY?'（きょうの分はいっぱい。また明日！）':''}</small></div>`:''})()}
  ${R.lost?`<p class="mut">修得していた単語のうち ${R.lost}語を間違えたので、練習に戻しました。</p>`:''}
@@ -494,14 +504,14 @@ function monTabs(s){MO(s);return `<div class="mtabs"><h2 class="mth">育てて�
 function renderGrow(){
  const s=cur(),M=MO(s),tot=sum(M.alloc),pt=sum(pend),left=s.sp-pt,af={};STATS.forEach(([k])=>af[k]=M.alloc[k]+pend[k]);
  const ta=tot+pt,nx=M.stg<MAXSTG?TH[M.stg+1]:null,mx=Math.max(40,...Object.values(af));seen(s);
- const nf=nx?formFor(stageOf(nx),af,M.form):null,known=nf&&s.dex.some(x=>x===nf||x.startsWith(nf+'_')),can=nx&&tot>=nx&&!pt;
+ const nf=nx?formFor(stageOf(nx),af,M.form):null,known=nf&&s.dex.some(x=>x===nf||x.startsWith(nf+'_')),ul=nx&&M.stg+1>=3?unitLeft(s,M):0,can=nx&&tot>=nx&&!pt&&!ul;
  const gi=ganInfo(s);
  $('#g-in').innerHTML=`${monTabs(s)}<div class="grow"><div class="gstage"><div class="stage">${aura(gi.lv)}${mon(look(s),{hatch:(tot+s.sp)/10})}</div><h2>${esc(monName(s))}</h2><p>Lv ${tot}・${STG[M.stg]}${FORM[M.form]?.type?'・'+FORM[M.form].type:''}</p></div>
  <div class="ga"><p class="spl">育成ポイント<b>${left}</b>のこり</p><p class="mut">修得した単語1語で1ポイント。ステージクリアで＋5、修了判定の合格で＋20。どこに振るかで進化先が変わります。ポイントは、上で選んでいるモンスターに振られます。</p>
  ${STATS.map(([k,n])=>`<div class="stat"><b>${icon(k)}${n}</b><div class="bar"><i class="pd" style="width:${af[k]/mx*100}%"></i><i class="m" style="width:${M.alloc[k]/mx*100}%"></i></div><span class="v">${M.alloc[k]}${pend[k]?`<small>＋${pend[k]}</small>`:''}</span><span class="pm"><button data-a="pm" data-k="${k}" data-n="-1" aria-label="${n}を1へらす" ${pend[k]?'':'disabled'}>−</button><button data-a="pm" data-k="${k}" data-n="1" aria-label="${n}を1ふやす" ${left>0?'':'disabled'}>＋1</button><button data-a="pm" data-k="${k}" data-n="5" aria-label="${n}を5ふやす" ${left>0?'':'disabled'}>＋5</button></span></div>`).join('')}
  <div class="stat"><b>${ganIc}がんばり</b><div class="bar"><i class="m" style="width:${Math.min(100,gi.g14/GAN_LV[4]*100)}%;background:#ffc21a"></i></div><span class="v">Lv${gi.lv}</span><span class="pm mut" style="font-size:14px">割り振りなし</span></div>
  <div class="row"><button class="btn" data-a="gok" ${pt?'':'disabled'}>決定する</button><button class="btn g" data-a="greset" ${pt?'':'disabled'}>やり直す</button></div>
- ${can?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf,{thumb:1})}</div><div><b>進化できる！</b><p class="mut">いまのステータスで進化します（${known?`「${esc(FORM[nf].name)}」`:'？？？'}）。ポイントを振ってから決定しても進化します。</p><button class="btn y" data-a="gevo">進化させる</button></div></div>`:nx?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf,{thumb:1})}</div><div><b>${ta>=nx?`決定すると${M.stg?'進化する':'生まれる'}！`:`あと ${nx-ta} ポイントで${M.stg?'進化':'生まれる'}`}</b><p class="mut">いまの割り振りだと ${known?`「${esc(FORM[nf].name)}」`:'？？？'} になりそう</p></div></div>`:`<p class="spl">${MAXSTG<TH.length-1?'次の進化は準備中です。いま振ったポイントは、次の進化先を決めるときに使われます。':'最後の姿です。ポイントでステータスを伸ばせます。'}</p>`}
+ ${can?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf,{thumb:1})}</div><div><b>進化できる！</b><p class="mut">いまのステータスで進化します（${known?`「${esc(FORM[nf].name)}」`:'？？？'}）。ポイントを振ってから決定しても進化します。</p><button class="btn y" data-a="gevo">進化させる</button></div></div>`:nx?`<div class="pv"><div class="${known?'':'sil'}">${mon(nf,{thumb:1})}</div><div><b>${ta>=nx?(ul?`ポイントはOK！あと 確認テストに${ul}つ合格すると進化`:`決定すると${M.stg?'進化する':'生まれる'}！`):`あと ${nx-ta} ポイントで${M.stg?'進化':'生まれる'}`}</b><p class="mut">いまの割り振りだと ${known?`「${esc(FORM[nf].name)}」`:'？？？'} になりそう</p>${M.stg+1>=3?`<p class="mut">2だんかいへの進化には、${nx}ポイントに加えて、このモンスターを育て始めてから確認テストに${UNIT_NEED}つ合格することが必要（いま ${Math.min(UNIT_NEED,unitPass(s,M))} / ${UNIT_NEED}）</p>`:''}</div></div>`:`<p class="spl">${MAXSTG<TH.length-1?'次の進化は準備中です。いま振ったポイントは、次の進化先を決めるときに使われます。':'最後の姿です。ポイントでステータスを伸ばせます。'}</p>`}
  </div></div>
  <div class="gcard"><h2>${ganIc}がんばり　Lv${gi.lv}</h2><p>毎日こつこつ学習するとたまる、5つめのステータスです。最近2週間のがんばり <b>${gi.g14}</b>${gi.nx?`（Lv${gi.lv+1}まで あと ${gi.nx-gi.g14}）`:'（最高レベル）'}。レベルが上がるとモンスターのまわりが光ります。すがたにも何か起きるかも…？休むと少しずつ弱くなります。</p>
  <div class="gtab">${Object.keys(GAN_N).map(k=>`<div><b>${GAN_N[k]}</b><span>${GAN_T[k]}</span><div>きょう <em>${gi.today[k]}</em> / ${GAN_CAP[k]}</div></div>`).join('')}</div>
@@ -509,7 +519,7 @@ function renderGrow(){
  <h2 style="margin-top:28px">モンスター図鑑 <small class="mut">${s.dex.filter(x=>DEX.includes(x)).length} / ${DEX.length}</small></h2>
  <div class="dex" style="margin-top:12px">${DEX.map(id=>{const h=s.dex.includes(id),F=FORM[id]||FORM[id.slice(0,-3)],hi=id.endsWith('_hi');return `<div class="dx"><div class="${h?'':'sil'}">${mon(id,{thumb:1})}</div><b>${h?esc(F.name+(hi?'（かがやき）':'')):'？？？'}</b><small>${hi?'毎日がんばると…？':esc(F.hint)}</small></div>`}).join('')}</div>`;
 }
-function evolve(s){const m=MO(s),ns=stageOf(sum(m.alloc)),from=m.stg;let evo=null;
+function evolve(s){const m=MO(s),ns=stageCan(s,m,sum(m.alloc)),from=m.stg;let evo=null;
  while(m.stg<ns){m.stg++;m.form=formFor(m.stg,m.alloc,m.form);seenM(s,m);evo=m.form;const g=ganOf(s);(g.evo||(g.evo=[])).push({mon:m.id,stg:m.stg,form:m.form,t:Date.now(),gan:g.t-(m.gbase||0)});m.gbase=g.t}
  return evo?{evo,from,stg:m.stg}:null}
 function showEvo(s,r){if(!r)return;const F=FORM[r.evo],nm=`${F.type?esc(F.type)+'の':''}「${esc(F.name)}」`,msg=r.from===0&&r.stg===1?`たまごから${nm}が生まれた！`:r.from===0?`たまごから生まれて、そのまま${nm}に進化した！`:`${nm}に進化した！`;
