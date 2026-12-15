@@ -223,10 +223,10 @@ for(const [k,v] of Object.entries(TYPE))FORM['s1_'+k]={st:2,v:1,el:k,name:v.name
 /* 2段階目：タイプは1段階目のまま。a・b は「タイプのもとの力をのぞいて2番目に高い力」で決める（ちから・まもり→a、すばやさ・かしこさ→b）。かぜは ちから＋まもり と すばやさ＋かしこさ の多いほう */
 const S2N={fire:['エンガ','ヒエン'],water:['スイレイ','ハヤセ'],wind:['フウカ','ハヤテ'],earth:['ガンテツ','コダマ'],thunder:['ライガ','シデン']};
 for(const [k,v] of Object.entries(TYPE))['a','b'].forEach((br,i)=>{FORM[`s2_${k}_${br}`]={st:3,v:1,el:k,br,name:S2N[k][i],type:v.el+'タイプ',hint:`${v.el}タイプが、${br==='a'?'たくましく':'しなやかに'}育つと…`}});
-/* レア進化：1段階目→2段階目のとき、どのタイプからでも「ヒカリ」へ。がんばり Lv3 以上で、4つの力の差が1以内 */
-const LIGHT_LV=3,LIGHT_ON=false;/* 絵（public/monsters/s2_light_*）を置いたら true にする */
+/* レア進化：1段階目→2段階目のとき、どのタイプからでも「ヒカリ」へ。1段階目になってからのがんばりが80以上で、4つの力の差が1以内 */
+const LIGHT_GAN=80,LIGHT_ON=true;
 FORM.s2_light={st:3,v:1,el:'light',rare:1,name:'ヒカリ',type:'ひかりタイプ',hint:'毎日がんばって、どの力もそろえて育てると…'};
-const isLight=(a,lv)=>{const v=Object.values(a);return LIGHT_ON&&lv>=LIGHT_LV&&sum(a)>0&&Math.max(...v)-Math.min(...v)<=1};
+const isLight=(a,gs)=>{const v=Object.values(a);return LIGHT_ON&&gs>=LIGHT_GAN&&sum(a)>0&&Math.max(...v)-Math.min(...v)<=1};
 const s2br=(k,a)=>{if(TYPE[k].st==='bal')return a.pow+a.def>=a.spd+a.wis?'a':'b';const sec=tops(a).filter(x=>x!==TYPE[k].st)[0];return sec==='pow'||sec==='def'?'a':'b'};
 const DEX=Object.keys(FORM).filter(x=>x!=='egg'&&(x!=='s2_light'||LIGHT_ON)).flatMap(id=>FORM[id].v?[id+'_lo',id+'_hi']:[id]);
 const COURSES=[['中1','中1'],['中2','中2'],['中3','中3'],['基本','基本単語'],['変化','不規則動詞']];
@@ -536,7 +536,8 @@ const stageOf=t=>Math.min(MAXSTG,TH.filter(x=>x<=t).length-1);
 const tops=a=>STATS.map(x=>x[0]).sort((x,y)=>a[y]-a[x]);
 const isBal=a=>{const v=Object.values(a),t=sum(a);return Math.max(...v)-Math.min(...v)<=Math.max(3,Math.round(t*.1))};
 const ORD=['pow','def','spd','wis'];
-const formFor=(st,a,prev,lv=0)=>{if(st>=3){if(prev==='s2_light'||(st===3&&isLight(a,lv)))return 's2_light';const k=FORM[prev]?.el||S1BY[isBal(a)?'bal':tops(a)[0]];return `s2_${k}_${s2br(k,a)}`}return st===2?'s1_'+S1BY[isBal(a)?'bal':tops(a)[0]]:st===1?'s0_base':'egg'};
+const ganStage=(s,m)=>ganOf(s).t-(m.gbase||0);
+const formFor=(st,a,prev,gs=0)=>{if(st>=3){if(prev==='s2_light'||(st===3&&isLight(a,gs)))return 's2_light';const k=FORM[prev]?.el||S1BY[isBal(a)?'bal':tops(a)[0]];return `s2_${k}_${s2br(k,a)}`}return st===2?'s1_'+S1BY[isBal(a)?'bal':tops(a)[0]]:st===1?'s0_base':'egg'};
 /* 図鑑：進化の段階ごとに見出しを付けて並べる */
 const DEX_ST=[[1,'生まれたて','たまごから生まれた姿'],[2,'1だんかい','30ポイントで進化。いちばん高い力でタイプが決まる'],[3,'2だんかい','200ポイント＋確認テスト合格2つで進化']];
 const dexF=id=>FORM[id]||FORM[id.slice(0,-3)];
@@ -549,7 +550,7 @@ function monTabs(s){MO(s);return `<div class="mtabs"><h2 class="mth">育てて�
 function renderGrow(){
  const s=cur();acCheck(s);const M=MO(s),tot=sum(M.alloc),pt=sum(pend),left=s.sp-pt,af={};STATS.forEach(([k])=>af[k]=M.alloc[k]+pend[k]);
  const ta=tot+pt,nx=M.stg<MAXSTG?TH[M.stg+1]:null,mx=Math.max(40,...Object.values(af));seen(s);
- const nf=nx?formFor(stageOf(nx),af,M.form,ganInfo(s).lv):null,known=nf&&s.dex.some(x=>x===nf||x.startsWith(nf+'_')),ul=nx&&M.stg+1>=3?unitLeft(s,M):0,can=nx&&tot>=nx&&!pt&&!ul;
+ const nf=nx?formFor(stageOf(nx),af,M.form,ganStage(s,M)):null,known=nf&&s.dex.some(x=>x===nf||x.startsWith(nf+'_')),ul=nx&&M.stg+1>=3?unitLeft(s,M):0,can=nx&&tot>=nx&&!pt&&!ul;
  const gi=ganInfo(s);
  $('#g-in').innerHTML=`${monTabs(s)}<div class="grow"><div class="gstage"><div class="stage">${aura(gi.lv)}${mon(look(s),{hatch:(tot+s.sp)/10})}</div><h2>${esc(monName(s))}</h2><p>Lv ${tot}・${STG[M.stg]}${FORM[M.form]?.type?'・'+FORM[M.form].type:''}</p></div>
  <div class="ga"><p class="spl">育成ポイント<b>${left}</b>のこり</p><p class="mut">修得した単語1語で1ポイント（下の学年の単語と、中1のプレステップ・Let's Start は0.5ポイント）。がんばりも、たまった分だけポイントになります（1日20まで）。ステージクリアで＋5、修了判定の合格で＋20。どこに振るかで進化先が変わります。ポイントは、上で選んでいるモンスターに振られます。</p>
@@ -565,7 +566,7 @@ function renderGrow(){
  ${dexGroups(s)}`;
 }
 function evolve(s){const m=MO(s),ns=stageCan(s,m,sum(m.alloc)),from=m.stg;let evo=null;
- while(m.stg<ns){m.stg++;m.form=formFor(m.stg,m.alloc,m.form,ganInfo(s).lv);seenM(s,m);evo=m.form;const g=ganOf(s);(g.evo||(g.evo=[])).push({mon:m.id,stg:m.stg,form:m.form,t:Date.now(),gan:g.t-(m.gbase||0)});m.gbase=g.t}
+ while(m.stg<ns){m.stg++;m.form=formFor(m.stg,m.alloc,m.form,ganStage(s,m));seenM(s,m);evo=m.form;const g=ganOf(s);(g.evo||(g.evo=[])).push({mon:m.id,stg:m.stg,form:m.form,t:Date.now(),gan:g.t-(m.gbase||0)});m.gbase=g.t}
  return evo?{evo,from,stg:m.stg}:null}
 function showEvo(s,r){if(!r)return;const F=FORM[r.evo],nm=`${F.type?esc(F.type)+'の':''}「${esc(F.name)}」`,msg=r.from===0&&r.stg===1?`たまごから${nm}が生まれた！`:r.from===0?`たまごから生まれて、そのまま${nm}に進化した！`:(F.rare?`レア進化！ ${nm}に進化した！`:`${nm}に進化した！`);
  $('#e-in').innerHTML=`<div class="stage" style="position:relative"><span class="ring"></span>${mon(look(s))}</div><p>${msg}</p><button class="btn y" data-a="evo-ok">やったね</button>`;$('#evo').hidden=false;$('#e-in .btn').focus()}
