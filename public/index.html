@@ -60,11 +60,11 @@ button{cursor:pointer}
 .stage .mon{position:relative}
 .aura{position:absolute;inset:-4% -2% 0;width:104%;height:104%;pointer-events:none;overflow:visible}.aura .tw{animation:tw 2.4s ease-in-out infinite}.aura .tw:nth-of-type(2n){animation-delay:-1.2s}.aura .rot{transform-origin:120px 112px;animation:rot 24s linear infinite}
 @keyframes tw{50%{opacity:.35}}@keyframes rot{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.aura .tw,.aura .rot{animation:none}}
-.ganr{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-weight:700}.ganr span{background:#ffd23f2e;border:1px solid #ffd23f80;border-radius:99px;padding:4px 12px 4px 8px}.ganr b{margin-left:4px;color:var(--yel)}
+.ganr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-weight:700}.ganr span{flex:1 1 auto;white-space:nowrap;text-align:center;background:#ffd23f2e;border:1px solid #ffd23f80;border-radius:99px;padding:4px 10px}.ganr b{margin-left:4px;color:var(--yel)}@media(max-width:430px){.ganr{font-size:14px;gap:5px}.ganr span{padding:4px 6px}.ganr b{margin-left:3px}}
 .hinfo .tag{font-weight:700;opacity:.9}.smp{display:inline-block;margin-left:8px;font-size:13px;background:#ffffff2e;border-radius:99px;padding:1px 10px}
 .hinfo h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:6px 0 4px}.lv{font-weight:800;opacity:.9}
-.nx{margin:14px 0 10px;display:grid;gap:6px}.cond{display:grid;gap:4px;margin:6px 0;font-size:14px}.cond ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}.cond li{display:flex;justify-content:space-between;gap:10px;opacity:.85}.cond li.ok{opacity:1;font-weight:700}.cond li b{white-space:nowrap}.bar.w{background:#ffffff33}.bar.w .m{background:var(--yel)}
-.mini{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:700}.mini span{background:#ffffff1f;border-radius:99px;padding:4px 12px 4px 8px}.mini b{margin-left:4px}
+.nx{margin:14px 0 10px;display:grid;gap:6px}.cond{display:grid;gap:6px;margin:4px 0;font-size:14px}.cond ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:max-content minmax(60px,1fr) max-content;gap:6px 10px;align-items:center}.cond li{display:contents}.cond .cl,.cond li b{opacity:.85;white-space:nowrap}.cond li.ok .cl,.cond li.ok b{opacity:1;font-weight:700}.cond .cb{display:block;height:8px;border-radius:99px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden}.cond .cb i{display:block;height:100%;border-radius:99px;background:var(--co)}.hero .cond .cb i{background:var(--yel)}.cond .nd{grid-column:2/4;opacity:.85}.cond small{opacity:.75;font-size:12px}.nx .ready{margin:2px 0 0;padding:8px 12px;border-radius:12px;background:#ffd23f;color:#3a2a00;font-weight:800}.nx .nxn{font-size:14px;opacity:.85}.bar.w{background:#ffffff33}.bar.w .m{background:var(--yel)}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;font-weight:700}@media(min-width:721px){.mini{grid-template-columns:repeat(4,minmax(0,1fr))}}.mini span{background:#ffffff1f;border-radius:99px;padding:4px 12px 4px 8px;white-space:nowrap}.mini b{margin-left:4px}
 .spb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.pill{background:#ffffff26;border-radius:99px;padding:9px 16px;font-weight:700}.pill b{font-size:22px;color:var(--yel);margin-left:4px}
 @media(max-width:720px){.hero-in{grid-template-columns:minmax(0,1fr)}.stage{max-width:260px}}
 .dirbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px}
@@ -253,9 +253,9 @@ const stageCan=(s,m,t)=>{const st=stageOf(t);return st>=3&&unitLeft(s,m)?2:st};
 /* 次の進化の条件の一覧（ホーム・育成画面に出す）。add は育成画面でまだ決定していないポイント。絵がまだない段階（MAXSTG より先）は ？？？ */
 function nextCond(s,m,add=0){const ns=m.stg+1;if(ns>STG.length-1)return '';
  const head=`<b>${ns===1?'生まれる条件':esc(STG[ns])+'への進化の条件'}</b>`;
- if(ns>MAXSTG)return `<div class="cond">${head}<ul><li><span>？？？（まだ決まっていません）</span></li></ul></div>`;
- const it=[['ポイントの合計',sum(m.alloc)+add,TH[ns]]];if(ns>=3)it.push(['確認テストの合格（育て始めてから）',unitPass(s,m),UNIT_NEED]);
- return `<div class="cond">${head}<ul>${it.map(([n,v,need])=>`<li class="${v>=need?'ok':''}"><span>${v>=need?'✓':'・'} ${n}</span><b>${v} / ${need}</b></li>`).join('')}</ul></div>`}
+ if(ns>MAXSTG)return `<div class="cond">${head}<ul><li><span class="cl">？？？</span><span class="nd">まだ決まっていません</span></li></ul></div>`;
+ const it=[['ポイント',sum(m.alloc)+add,TH[ns]]];if(ns>=3)it.push(['確認テスト合格',unitPass(s,m),UNIT_NEED]);
+ return `<div class="cond">${head}<ul>${it.map(([n,v,need])=>`<li class="${v>=need?'ok':''}"><span class="cl">${v>=need?'✓':'・'} ${n}</span><span class="cb" role="img" aria-label="${n} ${v} / ${need}"><i style="width:${Math.min(100,pct(v,need))}%"></i></span><b>${v} / ${need}</b></li>`).join('')}</ul>${ns>=3?'<small>確認テストは、このモンスターを育て始めてから合格した数</small>':''}</div>`}
 const isHiM=(s,m)=>m.stg>0&&!!FORM[m.form]?.v&&ganInfo(s).lv>=GLOW_LV;
 const lookM=(s,m)=>m.stg>0&&FORM[m.form]?m.form+(FORM[m.form].v?(isHiM(s,m)?'_hi':'_lo'):''):'egg';
 const nameM=(s,m)=>FORM[m.form]?FORM[m.form].name+(isHiM(s,m)?'（かがやき）':''):'たまご';
@@ -355,7 +355,7 @@ function renderHome(){
  const s=cur(),M=MO(s),tot=sum(M.alloc),nx=M.stg<MAXSTG?TH[M.stg+1]:null,pv=TH[M.stg],F=FORM[M.form]||FORM.egg;seen(s);
  const gi=ganInfo(s);$('#h-mon').innerHTML=aura(gi.lv)+mon(look(s),{hatch:(tot+s.sp)/10});
  $('#h-info').innerHTML=`<p class="tag">${esc(s.name)}（${esc(s.grade)}${s.room?'・'+esc(s.room):''}）${s.sample?'<span class="smp">サンプル</span>':''}</p><h1>${esc(F.name)}</h1><p class="lv">Lv ${tot}・${STG[M.stg]}${F.type?'・'+F.type:''}${isHi(s)?'・かがやき':''}</p>${monSwitch(s)}
- ${nx?`<div class="nx"><div class="bar w"><i class="m" style="width:${Math.min(100,pct(tot-pv,nx-pv))}%"></i></div><span>${(()=>{const ul=M.stg+1>=3?unitLeft(s,M):0;return tot>=nx?(ul?`ポイントはOK！あと 確認テストに${ul}つ合格すると進化できる`:'進化できる！「モンスターを育てる」から進化させよう'):M.stg?`次の進化まで あと ${nx-tot} ポイント${ul?`・確認テスト合格 あと${ul}つ`:''}`:'ポイントを1つ振ると生まれる'})()}</span>${nextCond(s,M)}</div>`:`<div class="nx">${nextCond(s,M)||'<span>最後の姿まで育ちました</span>'}${MAXSTG<TH.length-1?'<span>次の進化はまだ決まっていません。ポイントはステータスに振っておけます</span>':''}</div>`}
+ <div class="nx">${nextCond(s,M)||'<span>最後の姿まで育ちました</span>'}${nx&&tot>=nx&&!(M.stg+1>=3&&unitLeft(s,M))?`<p class="ready">${M.stg?'進化できる！':'生まれる！'}「モンスターを育てる」から${M.stg?'進化させよう':'ポイントを振ろう'}</p>`:''}${!nx&&MAXSTG<TH.length-1?'<span class="nxn">ポイントはステータスに振っておけます</span>':''}</div>
  <div class="mini">${STATS.map(([k,n])=>`<span>${icon(k)}${n}<b>${M.alloc[k]}</b></span>`).join('')}</div>
  <div class="ganr"><span>${ganIc}がんばり<b>Lv${gi.lv}</b></span><span>きょう<b>${ganSum(gi.today)}/${GAN_DAY}</b></span><span>れんぞく<b>${gi.streak}日</b></span></div>
  <div class="spb"><span class="pill">育成ポイント<b>${s.sp}</b></span><button class="btn y" data-a="go" data-v="grow">モンスターを育てる</button></div>`;
