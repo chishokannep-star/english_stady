@@ -354,7 +354,7 @@ const cleared=(s,st,d)=>s.stages[st.vf?'vf':d]?.[st.key];
 
 /* ---------- 保存 ---------- */
 const cur=()=>state.students.find(x=>x.id===state.cur)||state.students[0]||null;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}acPush()}
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return v&&v.students?v:null}catch(e){return null}}
 const newStudent=(name,grade,room)=>({id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1e4),created:Date.now(),name,grade,room,prog:{},stages:{},finals:{},range:null,course:grade,dir:'ej',pron:true,sp:0,earned:0,mons:[newMon(1)],mi:0,dex:[],log:[],sess:[]});
 
@@ -663,6 +663,40 @@ const sessTable=(s,n)=>`<div class="scroll"><table class="stack"><thead><tr><th>
 const weakTable=s=>{const w=weak(s);return w?`<div class="scroll"><table class="stack"><thead><tr><th>単語</th><th>答え</th><th>向き</th><th>間違い</th><th>いま</th></tr></thead><tbody>${w}</tbody></table></div>`:'<p class="mut">まだありません</p>'};
 function renderRec(){const s=cur();$('#c-in').innerHTML=`<div><h2>${esc(s.name)}さんの修得状況</h2><p class="mut">コースごとの履修（薄い色）と修得（濃い色）</p></div><div>${courseRows(s)}</div><div><h2>最近の学習</h2>${sessTable(s,12)}</div><div><h2>苦手な単語</h2>${weakTable(s)}</div>`}
 
+/* ---------- QR ログイン（サーバー保存） ----------
+   職員画面で生徒ごとのログイン用 QR（?login=id.合言葉）をつくる。読み取った端末にサーバーの記録が入り、その端末でも続きから学習できる。
+   QR をつくった生徒（s.acct がある生徒）は、記録が変わるたびにサーバーへ送る（/api/acct、Upstash Redis）。
+   ほかの端末で新しい記録があるとき（版の番号 rev が進んでいるとき）は、サーバーの記録を読み込む */
+const AC={on:false,t:null,busy:false};
+const acBody=s=>{const {acct,...d}=s;let j=JSON.stringify(d);while(j.length>850000&&d.log.length>500){d.log=d.log.slice(Math.floor(d.log.length/4));j=JSON.stringify(d)}return j};
+async function acApi(o){try{const r=await fetch('/api/acct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),keepalive:o.keep});return {st:r.status,j:await r.json().catch(()=>({}))}}catch(e){return {st:0,j:{}}}}
+const acTok=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const acUrl=s=>`${location.origin}${location.pathname}?login=${s.id}.${s.acct.tok}`;
+function acReplace(s,data,rev){const i=state.students.indexOf(s);if(i<0||!data)return;state.students[i]={...data,id:s.id,acct:{...s.acct,rev,dirty:0}};if(state.cur===s.id)pend={pow:0,def:0,spd:0,wis:0};try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function acPush(){if(!AC.on||!state)return;const s=cur();if(!s?.acct||s.sample)return;s.acct.dirty=1;clearTimeout(AC.t);AC.t=setTimeout(acFlush,3000)}
+async function acFlush(keep){if(!AC.on||AC.busy)return;AC.busy=true;try{for(const s of state.students.filter(x=>x.acct?.dirty&&!x.sample)){
+ const {st,j}=await acApi({op:'put',id:s.id,tok:s.acct.tok,base:s.acct.rev||0,data:acBody(s),keep});
+ if(j.ok){s.acct.rev=j.rev;s.acct.dirty=0}else if(j.reason==='conflict'&&j.data){acReplace(s,j.data,j.rev);toast('ほかの端末の新しい記録を読み込みました');render()}}
+ try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}finally{AC.busy=false}}
+async function acPull(){if(!AC.on)return;const s=cur();if(!s?.acct||s.sample||s.acct.dirty)return;const {j}=await acApi({op:'rev',id:s.id,tok:s.acct.tok});if(j.ok&&j.rev>(s.acct.rev||0)){const g=await acApi({op:'get',id:s.id,tok:s.acct.tok});if(g.j.ok&&g.j.data){acReplace(s,g.j.data,g.j.rev);toast('ほかの端末の新しい記録を読み込みました');render()}}}
+async function acIssue(s){if(s.acct)return true;const tok=acTok();s.acct={tok,rev:0};const {j}=await acApi({op:'reg',id:s.id,tok,base:0,data:acBody(s)});if(!j.ok){delete s.acct;toast('ログイン用QRをつくれませんでした。通信を確かめてください');return false}s.acct.rev=j.rev;s.acct.dirty=0;save();return true}
+async function acLogin(){const q=new URLSearchParams(location.search),c=q.get('login');if(!c)return;history.replaceState(null,'',location.pathname);const [id,tok]=c.split('.');
+ if(!AC.on){toast('いまはサーバーにつながらないため、ログインできません');return}
+ const {j}=await acApi({op:'get',id,tok});if(!j.ok||!j.data){toast(j.reason==='auth'?'このログイン用QRは使えません。先生に新しいQRをもらってください':'ログインできませんでした。通信を確かめてください');return}
+ let s=state.students.find(x=>x.id===id);
+ if(s){s.acct={...(s.acct||{}),tok};if(!s.acct.dirty&&(j.rev>(s.acct.rev||0)))acReplace(s,j.data,j.rev);else if(!s.acct.rev)s.acct.rev=j.rev}
+ else{state.students.push({...j.data,id,acct:{tok,rev:j.rev,dirty:0}})}
+ state.cur=id;pend={pow:0,def:0,spd:0,wis:0};try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+ const n=state.students.find(x=>x.id===id);$('#dlg').hidden=true;show('home');toast(`${n.name}さんでログインしました`)}
+async function acInit(){try{const r=await fetch('/api/acct',{cache:'no-store'});AC.on=!!(await r.json()).ready}catch(e){AC.on=false}
+ await acLogin();if(!AC.on)return;await acFlush();await acPull();render();
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)acFlush(true);else acPull()});setInterval(acPull,120000)}
+const acLine=()=>{if(!AC.on)return 'サーバー保存：未接続（この端末の中だけに保存）';const a=state.students.filter(x=>x.acct&&!x.sample);return `サーバー保存：QRログインの生徒 ${a.length}人${a.some(x=>x.acct.dirty)?'（送信待ちあり）':'（すべて保存ずみ）'}`};
+let SQR=null;
+function staffQR(){const s=state.students.find(x=>x.id===SQR);if(!s?.acct)return '';const u=acUrl(s);return `<div class="card"><h3>${esc(s.name)}さんのログイン用QR</h3><div class="evq">${evQR(u)}<div style="flex:1;min-width:220px"><p class="mut">生徒の端末（家のスマホ・タブレットなど）で読み取ると、${esc(s.name)}さんの記録で続きから学習できます。人に見せないように渡してください。</p><input readonly value="${esc(u)}" aria-label="ログイン用リンク" onclick="this.select()"><div class="row"><button class="btn sm" data-a="qrprint" data-id="${s.id}">このカードを印刷</button><button class="btn sm g" data-a="qrclose">閉じる</button></div></div></div></div>`}
+function qrPrint(list){const w=window.open('','_blank');if(!w){toast('印刷用の画面を開けませんでした（ポップアップを許可してください）');return}
+ w.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>英単語トレーニング ログイン用QR</title><style>body{font-family:sans-serif;margin:10mm}.g{display:grid;grid-template-columns:repeat(2,1fr);gap:8mm}.c{border:1px dashed #888;border-radius:4mm;padding:6mm;display:flex;gap:5mm;align-items:center;break-inside:avoid}.c svg{width:36mm;height:36mm}h2{margin:0 0 2mm;font-size:16pt}p{margin:1mm 0;font-size:9pt}</style></head><body><div class="g">${list.map(s=>`<div class="c">${evQR(acUrl(s))}<div><p>英単語トレーニング</p><h2>${esc(s.name)}</h2><p>${esc(s.grade)}${s.room?'・'+esc(s.room):''}</p><p>このQRを読み取ると、自分の記録で学習できます。人に見せないでください。</p></div></div>`).join('')}</div><script>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
+
 /* ---------- 職員 ---------- */
 let SOK=false,SDET=null;
 function smet(s){const now=Date.now(),wk=s.log.filter(x=>x.t>now-7*864e5),m=d=>Object.values(s.prog[d]||{}).filter(p=>p.m).length;return {last:s.log.length?Math.max(...s.log.map(x=>x.t)):null,wk:wk.length,rate:wk.length?pct(wk.filter(x=>x.ok).length,wk.length):null,ej:m('ej'),je:m('je'),vf:m('vf'),cl:Object.values(s.stages).reduce((a,o)=>a+Object.keys(o).length,0),gan:ganInfo(s)}}
@@ -676,10 +710,10 @@ function renderStaff(){
   const rs=rangeStages(s),rc=cnt(s,rs,s.dir);
   det=`<div class="card"><h2>${esc(s.name)}（${esc(s.grade)}${s.room?'・'+esc(s.room):''}）</h2><div><h3>7日間の回答数</h3><div class="days">${days.map(x=>`<div><span>${x.n}</span><i style="height:${Math.round(x.n/mx*80)}px"></i><span>${x.d.getMonth()+1}/${x.d.getDate()}</span></div>`).join('')}</div></div>
   <div><h3>モンスター</h3><p>${esc(monList(s))}（育成ポイントの残り ${s.sp}）</p></div><div><h3>がんばり</h3><p>Lv${ganInfo(s).lv}・最近2週間 ${ganInfo(s).g14}・合計 ${ganInfo(s).t}・れんぞく ${ganInfo(s).streak}日・いまの段階になってから ${ganInfo(s).stage}</p></div><div><h3>コースごとの修得</h3>${courseRows(s)}</div>${rs.length?`<div><h3>テスト範囲</h3><p>${rs.map(x=>esc(x.label)).join('、')}</p>${pbar(rc)}<p class="mut">修得 ${rc.m}/${rc.n}（${DIRN[s.dir]}）</p></div>`:''}<div><h3>最近の学習</h3>${sessTable(s,10)}</div><div><h3>苦手な単語</h3>${weakTable(s)}</div></div>`}}
- el.innerHTML=`<div><h2>生徒の学習状況</h2><p class="mut">この一覧は、この端末で学習した生徒です。全員の記録はスプレッドシート「英単語トレーニング 学習ログ」に入ります。</p><p class="mut">${esc(syncLine())}</p></div>
+ el.innerHTML=`<div><h2>生徒の学習状況</h2><p class="mut">この一覧は、この端末で学習した生徒です。全員の記録はスプレッドシート「英単語トレーニング 学習ログ」に入ります。</p><p class="mut">${esc(syncLine())}</p><p class="mut">${esc(acLine())}</p></div>
  <div class="big4"><div><b>${ss.length}</b><span>生徒</span></div><div><b>${today}</b><span>今日学習した生徒</span></div><div><b>${wk}</b><span>7日間の回答数</span></div><div><b>${pct(all.filter(x=>x.ok).length,all.length)}%</b><span>7日間の正答率</span></div></div>
- <div class="scroll"><table class="stack"><thead><tr><th>生徒</th><th>学年・教室</th><th>最後の学習</th><th>7日の回答</th><th>正答率</th><th>修得 英→日／日→英／変化</th><th>クリア</th><th>がんばり</th><th>モンスター</th><th></th></tr></thead><tbody>${ss.map((s,i)=>{const m=ms[i],old=!m.last||now-m.last>3*864e5;return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.grade)}${s.room?'・'+esc(s.room):''}</td><td${old?' style="color:var(--ng);font-weight:800"':''}>${m.last?fmt(m.last):'なし'}</td><td>${m.wk}</td><td>${m.rate===null?'－':m.rate+'%'}</td><td>${m.ej}／${m.je}／${m.vf}</td><td>${m.cl}</td><td>Lv${m.gan.lv}・2週間 ${m.gan.g14}・れんぞく${m.gan.streak}日</td><td>${esc(monList(s))}</td><td><button class="btn sm g" data-a="sdet" data-id="${s.id}">くわしく</button></td></tr>`}).join('')}</tbody></table></div>
- <p class="mut">最後の学習が3日より前の生徒は赤で出しています。</p>${det}
+ <div class="scroll"><table class="stack"><thead><tr><th>生徒</th><th>学年・教室</th><th>最後の学習</th><th>7日の回答</th><th>正答率</th><th>修得 英→日／日→英／変化</th><th>クリア</th><th>がんばり</th><th>モンスター</th><th></th></tr></thead><tbody>${ss.map((s,i)=>{const m=ms[i],old=!m.last||now-m.last>3*864e5;return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.grade)}${s.room?'・'+esc(s.room):''}</td><td${old?' style="color:var(--ng);font-weight:800"':''}>${m.last?fmt(m.last):'なし'}</td><td>${m.wk}</td><td>${m.rate===null?'－':m.rate+'%'}</td><td>${m.ej}／${m.je}／${m.vf}</td><td>${m.cl}</td><td>Lv${m.gan.lv}・2週間 ${m.gan.g14}・れんぞく${m.gan.streak}日</td><td>${esc(monList(s))}</td><td><button class="btn sm g" data-a="sdet" data-id="${s.id}">くわしく</button>${s.sample?'':`<button class="btn sm g" data-a="sqr" data-id="${s.id}">ログインQR</button>`}</td></tr>`}).join('')}</tbody></table></div>
+ <p class="mut">最後の学習が3日より前の生徒は赤で出しています。「ログインQR」で、生徒ごとのログイン用QRカードをつくれます。</p>${AC.on?'<div class="row"><button class="btn g" data-a="qrall">全員のログインQRカードを印刷</button></div>':''}${staffQR()}${det}
  ${staffEv()}
  <div class="card"><h3>記録の書き出し・設定</h3><div class="row"><button class="btn g" data-a="csv1">回答ログをコピー（CSV）</button><button class="btn g" data-a="csv2">生徒一覧をコピー（CSV）</button></div><textarea id="csvbox" hidden rows="6" style="width:100%" aria-label="CSV"></textarea>
  <div class="f2"><label>1問の制限時間<select id="st-timer">${[10,15,20,25].map(v=>`<option value="${v}" ${state.set.timer===v?'selected':''}>${v}秒</option>`).join('')}</select></label><label>修了判定の不合格のあと<select id="st-lock">${[0,24,72].map(v=>`<option value="${v}" ${state.set.lock===v?'selected':''}>${v?v+'時間あける':'すぐ受けられる'}</option>`).join('')}</select></label></div>
@@ -737,11 +771,11 @@ async function syncInit(){try{const r=await fetch('/api/log',{cache:'no-store'})
 function syncLine(){if(!SYNC.on)return 'この端末からスプレッドシートへは送っていません（Vercel の設定が済むと送るようになります）。';const n=unsent();return `スプレッドシートへの送信：${n?`未送信 ${n}件`:'すべて送信ずみ'}${OB.last?`・最後に送れた時刻 ${fmt(OB.last)}`:''}${SYNC.err?`・前回の送信は失敗（${SYNC.err}）`:''}`}
 
 /* ---------- はじめて開いたとき ---------- */
-function openStart(){$('#d-in').innerHTML=`<h2>英単語トレーニングをはじめる</h2>${inAppNote()}<p>名前と学年を入れてください。記録はこの端末に残ります。</p><div class="f2"><input id="n-name" placeholder="名前" aria-label="名前" autocomplete="off"><select id="n-grade" aria-label="学年"><option>中1</option><option selected>中2</option><option>中3</option></select><input id="n-room" placeholder="教室（なくてもよい）" aria-label="教室"></div><div class="row"><button class="btn" data-a="add">はじめる</button></div><p class="mut">職員の方：<button class="lnk" data-a="staffgo">職員画面を開く</button><button class="lnk" data-a="samples">サンプルの生徒で試す</button></p>`;$('#dlg').hidden=false;setTimeout(()=>$('#n-name')?.focus(),0)}
+function openStart(){$('#d-in').innerHTML=`<h2>英単語トレーニングをはじめる</h2>${inAppNote()}<p>名前と学年を入れてください。記録はこの端末に残ります。</p><p class="mut">先生からログイン用QRをもらった人は、カメラでQRを読み取ってください。自分の記録で続きから学習できます。</p><div class="f2"><input id="n-name" placeholder="名前" aria-label="名前" autocomplete="off"><select id="n-grade" aria-label="学年"><option>中1</option><option selected>中2</option><option>中3</option></select><input id="n-room" placeholder="教室（なくてもよい）" aria-label="教室"></div><div class="row"><button class="btn" data-a="add">はじめる</button></div><p class="mut">職員の方：<button class="lnk" data-a="staffgo">職員画面を開く</button><button class="lnk" data-a="samples">サンプルの生徒で試す</button></p>`;$('#dlg').hidden=false;setTimeout(()=>$('#n-name')?.focus(),0)}
 
 /* ---------- 生徒を選ぶ ---------- */
 function openDlg(){const s=cur();$('#d-in').innerHTML=`<h2>生徒を選ぶ</h2><div class="slist">${state.students.map(x=>`<button class="sp" data-a="pick" data-id="${x.id}" aria-current="${x.id===s.id}">${mon(look(x),{thumb:1})}<span><b>${esc(x.name)}</b><small>${esc(x.grade)}${x.room?'・'+esc(x.room):''}・${esc(monName(x))} Lv${sum(MO(x).alloc)}${x.sample?'・サンプル':''}</small></span></button>`).join('')}</div>
- <h3>生徒を追加</h3><div class="f2"><input id="n-name" placeholder="名前" aria-label="名前"><select id="n-grade" aria-label="学年"><option>中1</option><option selected>中2</option><option>中3</option></select><input id="n-room" placeholder="教室（なくてもよい）" aria-label="教室"></div><div class="row"><button class="btn" data-a="add">追加する</button><button class="btn g" data-a="close">閉じる</button></div><p class="mut">試作版では、この端末の中だけで生徒を切りかえます。本番は生徒ごとのログインにします。</p>`;$('#dlg').hidden=false}
+ <h3>生徒を追加</h3><div class="f2"><input id="n-name" placeholder="名前" aria-label="名前"><select id="n-grade" aria-label="学年"><option>中1</option><option selected>中2</option><option>中3</option></select><input id="n-room" placeholder="教室（なくてもよい）" aria-label="教室"></div><div class="row"><button class="btn" data-a="add">追加する</button><button class="btn g" data-a="close">閉じる</button></div><p class="mut">ほかの端末で学習している生徒は、先生からもらったログイン用QRを読み取ると、この端末でも続きから学習できます。</p>`;$('#dlg').hidden=false}
 
 /* ---------- 操作 ---------- */
 document.addEventListener('click',e=>{
@@ -780,6 +814,10 @@ document.addEventListener('click',e=>{
  else if(a==='rdel'){RS.parts.splice(+t.dataset.i,1);renderRange()}
  else if(a==='rsave'&&RTGT==='ev'){const ti=(RS.title||'').trim(),dt=RS.date;if(!ti||!/^\d{4}-\d{2}-\d{2}$/.test(dt||'')){toast('特訓会の名前と日付を入れてください');return}const e=evAdd({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:ti,date:dt,star:RS.star,parts:RS.parts.map(withLv)});SEV=e.id;RTGT='s';show('staff')}
  else if(a==='evnew')openRange(true);
+ else if(a==='sqr'){if(!AC.on){toast('サーバー保存の設定が済むと使えます');return}const x=state.students.find(y=>y.id===t.dataset.id);if(x)acIssue(x).then(ok=>{if(ok){SQR=x.id;renderStaff();setTimeout(()=>$('#s-in .evq')?.scrollIntoView({behavior:'smooth',block:'center'}),0)}})}
+ else if(a==='qrclose'){SQR=null;renderStaff()}
+ else if(a==='qrprint'){const x=state.students.find(y=>y.id===t.dataset.id);if(x?.acct)qrPrint([x])}
+ else if(a==='qrall'){(async()=>{const L=state.students.filter(x=>!x.sample);for(const x of L)await acIssue(x);qrPrint(L.filter(x=>x.acct));renderStaff()})()}
  else if(a==='evqr'){SEV=SEV===t.dataset.id?null:t.dataset.id;renderStaff()}
  else if(a==='evdel'){const e=evGet(t.dataset.id);if(e&&confirm(`特訓会「${e.title}」を削除しますか？（この端末から消えます）`)){state.evs=evsOf().filter(x=>x!==e);save();renderStaff()}}
  else if(a==='evcopy'){const e=evGet(t.dataset.id);if(e)navigator.clipboard?.writeText(evUrl(e)).then(()=>toast('リンクをコピーしました'),()=>toast('コピーできませんでした。リンクを選んでコピーしてください'))}
@@ -814,7 +852,7 @@ async function boot(hot){
  if(state.set.mon!==3){for(const x of state.students){const m=MO(x),st=Math.min(2,stageOf(sum(m.alloc)));if(!(st>=2&&/^s1_/.test(m.form)))m.form=formFor(st,m.alloc);m.stg=st;x.dex=(x.dex||[]).filter(d=>DEX.includes(d));if(st>=1&&!x.dex.includes('s0_base'))x.dex.unshift('s0_base');seenM(x,m)}state.set.mon=3;save()}
  if(state.set.mons!==1){for(const x of state.students)MO(x);state.set.mons=1;save()}
  window.claude?.hot?.snapshot?.(()=>state);
- $('#load').hidden=true;$('#app').hidden=false;evFromUrl();show('home');syncInit();
+ $('#load').hidden=true;$('#app').hidden=false;evFromUrl();show('home');syncInit();acInit();
 }
 const start=d=>boot(d&&d.students?d:null);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
