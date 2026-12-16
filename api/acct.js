@@ -53,8 +53,11 @@ export default async function handler(req, res) {
     }
     if (op === 'rev') return res.status(200).json({ ok: true, rev: Number((await redis(['GET', `rev:${id}`])) || 0) });
     if (op === 'get') {
-      const [cur, r] = await Promise.all([redis(['GET', `stu:${id}`]), redis(['GET', `rev:${id}`])]);
-      return res.status(200).json({ ok: true, rev: Number(r || 0), data: cur ? JSON.parse(cur) : null });
+      const [cur, r, ro] = await Promise.all([redis(['GET', `stu:${id}`]), redis(['GET', `rev:${id}`]), redis(['HGET', 'roster', id])]);
+      // まだ学習データがない名簿の生徒は、名簿の名前・学年・教室を返す（端末で新しくつくる）
+      let prof = null;
+      if (ro) { try { const e = JSON.parse(ro); prof = { name: e.name, grade: e.grade, room: e.room }; } catch {} }
+      return res.status(200).json({ ok: true, rev: Number(r || 0), data: cur ? JSON.parse(cur) : null, prof });
     }
     return res.status(400).json({ ok: false, reason: 'op' });
   } catch {

@@ -80,6 +80,7 @@ button{cursor:pointer}
 .today{margin-top:16px;font-weight:700;color:var(--mut)}
 .evc{background:linear-gradient(135deg,#ff8a3d,#ffc21a);color:#2b1600;border-radius:22px;padding:18px 20px;margin-bottom:16px}.evc h2{margin:2px 0 6px}.evc .mut{color:#5a3300}.evc .bar{background:#fff6}.evsoon{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.evsoon span{background:var(--cd);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700}
 .evl{display:grid;gap:12px}.evi{border:1px solid var(--ln);border-radius:16px;padding:14px}.evi h4{margin:0 0 4px}.evq{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:10px}.evq svg{width:180px;height:180px;background:#fff;border-radius:8px}.evq input{width:100%;font-size:13px}
+.adm{margin-top:14px;border-top:1px solid var(--ln);padding-top:10px}.adm textarea{font-size:15px;border-radius:10px;border:1px solid var(--ln);padding:8px}
 .evf{display:grid;grid-template-columns:1fr 180px;gap:10px;margin:10px 0}.evf input{font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--ln)}@media(max-width:520px){.evf{grid-template-columns:1fr}}
 </style>
 <main id="app" hidden>
@@ -671,7 +672,7 @@ const AC={on:false,t:null,busy:false};
 const acBody=s=>{const {acct,...d}=s;let j=JSON.stringify(d);while(j.length>850000&&d.log.length>500){d.log=d.log.slice(Math.floor(d.log.length/4));j=JSON.stringify(d)}return j};
 async function acApi(o){try{const r=await fetch('/api/acct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),keepalive:o.keep});return {st:r.status,j:await r.json().catch(()=>({}))}}catch(e){return {st:0,j:{}}}}
 const acTok=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const acUrl=s=>`${location.origin}${location.pathname}?login=${s.id}.${s.acct.tok}`;
+const acUrl=s=>`${location.origin}${location.pathname}?login=${s.id}.${s.tok||s.acct.tok}`;
 function acReplace(s,data,rev){const i=state.students.indexOf(s);if(i<0||!data)return;state.students[i]={...data,id:s.id,acct:{...s.acct,rev,dirty:0}};if(state.cur===s.id)pend={pow:0,def:0,spd:0,wis:0};try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function acPush(){if(!AC.on||!state)return;const s=cur();if(!s?.acct||s.sample)return;s.acct.dirty=1;clearTimeout(AC.t);AC.t=setTimeout(acFlush,3000)}
 async function acFlush(keep){if(!AC.on||AC.busy)return;AC.busy=true;try{for(const s of state.students.filter(x=>x.acct?.dirty&&!x.sample)){
@@ -682,7 +683,9 @@ async function acPull(){if(!AC.on)return;const s=cur();if(!s?.acct||s.sample||s.
 async function acIssue(s){if(s.acct)return true;const tok=acTok();s.acct={tok,rev:0};const {j}=await acApi({op:'reg',id:s.id,tok,base:0,data:acBody(s)});if(!j.ok){delete s.acct;toast('ログイン用QRをつくれませんでした。通信を確かめてください');return false}s.acct.rev=j.rev;s.acct.dirty=0;save();return true}
 async function acLogin(){const q=new URLSearchParams(location.search),c=q.get('login');if(!c)return;history.replaceState(null,'',location.pathname);const [id,tok]=c.split('.');
  if(!AC.on){toast('いまはサーバーにつながらないため、ログインできません');return}
- const {j}=await acApi({op:'get',id,tok});if(!j.ok||!j.data){toast(j.reason==='auth'?'このログイン用QRは使えません。先生に新しいQRをもらってください':'ログインできませんでした。通信を確かめてください');return}
+ const {j}=await acApi({op:'get',id,tok});
+ if(j.ok&&!j.data&&j.prof&&!state.students.some(x=>x.id===id)){const n=newStudent(j.prof.name,j.prof.grade,j.prof.room);n.id=id;n.acct={tok,rev:0,dirty:1};state.students.push(n);state.cur=id;pend={pow:0,def:0,spd:0,wis:0};try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}acFlush();$('#dlg').hidden=true;show('home');toast(`${n.name}さんでログインしました`);return}
+ if(!j.ok||!j.data){toast(j.reason==='auth'?'このログイン用QRは使えません。先生に新しいQRをもらってください':'ログインできませんでした。通信を確かめてください');return}
  let s=state.students.find(x=>x.id===id);
  if(s){s.acct={...(s.acct||{}),tok};if(!s.acct.dirty&&(j.rev>(s.acct.rev||0)))acReplace(s,j.data,j.rev);else if(!s.acct.rev)s.acct.rev=j.rev}
  else{state.students.push({...j.data,id,acct:{tok,rev:j.rev,dirty:0}})}
@@ -692,6 +695,29 @@ async function acInit(){try{const r=await fetch('/api/acct',{cache:'no-store'});
  await acLogin();if(!AC.on)return;await acFlush();await acPull();render();
  document.addEventListener('visibilitychange',()=>{if(document.hidden)acFlush(true);else acPull()});setInterval(acPull,120000)}
 const acLine=()=>{if(!AC.on)return 'サーバー保存：未接続（この端末の中だけに保存）';const a=state.students.filter(x=>x.acct&&!x.sample);return `サーバー保存：QRログインの生徒 ${a.length}人${a.some(x=>x.acct.dirty)?'（送信待ちあり）':'（すべて保存ずみ）'}`};
+/* ---------- 生徒名簿（サーバー） ----------
+   管理者（ADMIN_KEY）が名簿を登録し、先生（STAFF_KEY）は生徒を選んでログイン用 QR カードを印刷するだけ。/api/roster */
+let SROLE=null,SKEY='';
+const RO={list:[],loaded:false,busy:false,sel:new Set(),g:'',r:'',q:''};
+async function roApi(o){try{const r=await fetch('/api/roster',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...o,key:SKEY})});return {st:r.status,j:await r.json().catch(()=>({}))}}catch(e){return {st:0,j:{}}}}
+async function roLoad(){RO.busy=true;const {j}=await roApi({op:'list'});RO.busy=false;RO.loaded=true;if(j.ok){RO.list=j.list;const ids=new Set(j.list.map(x=>x.id));for(const id of [...RO.sel])if(!ids.has(id))RO.sel.delete(id)}else toast('名簿を読み込めませんでした');renderStaff()}
+const roShown=()=>RO.list.filter(x=>(!RO.g||x.grade===RO.g)&&(!RO.r||x.room===RO.r)&&(!RO.q||x.name.includes(RO.q)));
+function staffRoster(){
+ if(!SROLE||SROLE==='local')return '';
+ if(!RO.loaded){if(!RO.busy)roLoad();return `<div class="card"><h3>生徒名簿・ログイン用QR</h3><p class="mut">読み込んでいます…</p></div>`}
+ const adm=SROLE==='admin',sh=roShown(),rooms=[...new Set(RO.list.map(x=>x.room).filter(Boolean))].sort(),n=RO.sel.size;
+ const loc=state.students.filter(x=>!x.sample&&!RO.list.some(y=>y.id===x.id));
+ return `<div class="card"><h3>生徒名簿・ログイン用QR</h3><p class="mut">生徒を選んで「QRカードを印刷」を押すと、生徒ごとのログイン用QRカードが出ます。生徒はQRを読み取ると、どの端末でも自分の記録で学習できます。${adm?'':'名簿の登録・変更は管理者が行います。'}</p>
+ <div class="f2"><label>学年<select id="ro-g"><option value="">すべて</option>${['中1','中2','中3','小学校'].map(g=>`<option ${RO.g===g?'selected':''}>${g}</option>`).join('')}</select></label><label>教室<select id="ro-r"><option value="">すべて</option>${rooms.map(r=>`<option ${RO.r===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><input id="ro-q" placeholder="名前でさがす" aria-label="名前でさがす" value="${esc(RO.q)}"></div>
+ <div class="row"><button class="btn sm g" data-a="ro-all">表示中の${sh.length}人を選ぶ</button><button class="btn sm g" data-a="ro-none" ${n?'':'disabled'}>選択をはずす</button><button class="btn" data-a="ro-print" ${n?'':'disabled'}>選んだ${n}人のQRカードを印刷</button></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>選ぶ</th><th>名前</th><th>学年</th><th>教室</th><th>状況</th>${adm?'<th></th>':''}</tr></thead><tbody>${sh.map(x=>`<tr><td><input type="checkbox" class="ro-ck" data-id="${x.id}" ${RO.sel.has(x.id)?'checked':''} aria-label="${esc(x.name)}を選ぶ"></td><td><b>${esc(x.name)}</b></td><td>${esc(x.grade)}</td><td>${esc(x.room||'')}</td><td>${x.rev?'ログインずみ':'まだ'}</td>${adm?`<td><button class="btn sm g" data-a="ro-rot" data-id="${x.id}">QR作り直し</button><button class="btn sm g" data-a="ro-del" data-id="${x.id}">削除</button></td>`:''}</tr>`).join('')||`<tr><td>${RO.list.length?'条件に合う生徒がいません':'まだ名簿に生徒がいません'}</td></tr>`}</tbody></table></div>
+ ${adm?`<details class="adm"><summary><b>名簿に生徒を登録する（管理者）</b></summary><p class="mut">1行に1人、「名前,学年,教室」の順で入れてください（タブ区切りでも可。スプレッドシートから貼り付けられます）。学年は 中1・中2・中3・小学校。</p><textarea id="ro-add" rows="6" style="width:100%" placeholder="山田 花子,中2,佐世保駅前校&#10;佐藤 一郎,中1,日宇校"></textarea><div class="row"><button class="btn" data-a="ro-add">登録する</button></div>
+ ${loc.length?`<p class="mut">この端末で学習している名簿にない生徒：${loc.map(x=>esc(x.name)).join('、')}</p><div class="row"><button class="btn g" data-a="ro-mig">この端末の生徒を、学習記録ごと名簿に入れる（${loc.length}人）</button></div>`:''}</details>`:''}</div>`}
+async function roAddText(){const t=$('#ro-add').value,rows=t.split(/\r?\n/).map(l=>l.split(/[,\t、，]/).map(x=>x.trim())).filter(a=>a[0]).map(([name,grade,room])=>({name,grade:(grade||'').replace(/[１２３]/g,c=>'１２３'.indexOf(c)+1),room:room||''}));
+ if(!rows.length){toast('名前を入れてください');return}const bad=rows.filter(r=>!['中1','中2','中3','小学校'].includes(r.grade));if(bad.length&&!confirm(`学年が読み取れない行が${bad.length}行あります（中1として登録します）。続けますか？`))return;
+ const {j}=await roApi({op:'add',rows});if(j.ok){toast(`${j.added.length}人を登録しました`);roLoad()}else toast('登録できませんでした')}
+async function roMigrate(){const loc=state.students.filter(x=>!x.sample&&!RO.list.some(y=>y.id===x.id));const rows=loc.map(x=>({id:x.id,name:x.name,grade:x.grade,room:x.room||'',tok:x.acct?.tok||acTok(),data:x.acct?undefined:acBody(x)}));
+ const {j}=await roApi({op:'add',rows});if(!j.ok){toast('名簿に入れられませんでした');return}for(const e of j.added){const x=state.students.find(y=>y.id===e.id);if(x){if(!x.acct)x.acct={tok:e.tok,rev:1,dirty:0};else x.acct.tok=e.tok}}save();toast(`${j.added.length}人を名簿に入れました`);roLoad()}
 let SQR=null;
 function staffQR(){const s=state.students.find(x=>x.id===SQR);if(!s?.acct)return '';const u=acUrl(s);return `<div class="card"><h3>${esc(s.name)}さんのログイン用QR</h3><div class="evq">${evQR(u)}<div style="flex:1;min-width:220px"><p class="mut">生徒の端末（家のスマホ・タブレットなど）で読み取ると、${esc(s.name)}さんの記録で続きから学習できます。人に見せないように渡してください。</p><input readonly value="${esc(u)}" aria-label="ログイン用リンク" onclick="this.select()"><div class="row"><button class="btn sm" data-a="qrprint" data-id="${s.id}">このカードを印刷</button><button class="btn sm g" data-a="qrclose">閉じる</button></div></div></div></div>`}
 function qrPrint(list){const w=window.open('','_blank');if(!w){toast('印刷用の画面を開けませんでした（ポップアップを許可してください）');return}
@@ -711,9 +737,10 @@ function renderStaff(){
   det=`<div class="card"><h2>${esc(s.name)}（${esc(s.grade)}${s.room?'・'+esc(s.room):''}）</h2><div><h3>7日間の回答数</h3><div class="days">${days.map(x=>`<div><span>${x.n}</span><i style="height:${Math.round(x.n/mx*80)}px"></i><span>${x.d.getMonth()+1}/${x.d.getDate()}</span></div>`).join('')}</div></div>
   <div><h3>モンスター</h3><p>${esc(monList(s))}（育成ポイントの残り ${s.sp}）</p></div><div><h3>がんばり</h3><p>Lv${ganInfo(s).lv}・最近2週間 ${ganInfo(s).g14}・合計 ${ganInfo(s).t}・れんぞく ${ganInfo(s).streak}日・いまの段階になってから ${ganInfo(s).stage}</p></div><div><h3>コースごとの修得</h3>${courseRows(s)}</div>${rs.length?`<div><h3>テスト範囲</h3><p>${rs.map(x=>esc(x.label)).join('、')}</p>${pbar(rc)}<p class="mut">修得 ${rc.m}/${rc.n}（${DIRN[s.dir]}）</p></div>`:''}<div><h3>最近の学習</h3>${sessTable(s,10)}</div><div><h3>苦手な単語</h3>${weakTable(s)}</div></div>`}}
  el.innerHTML=`<div><h2>生徒の学習状況</h2><p class="mut">この一覧は、この端末で学習した生徒です。全員の記録はスプレッドシート「英単語トレーニング 学習ログ」に入ります。</p><p class="mut">${esc(syncLine())}</p><p class="mut">${esc(acLine())}</p></div>
+ ${staffRoster()}
  <div class="big4"><div><b>${ss.length}</b><span>生徒</span></div><div><b>${today}</b><span>今日学習した生徒</span></div><div><b>${wk}</b><span>7日間の回答数</span></div><div><b>${pct(all.filter(x=>x.ok).length,all.length)}%</b><span>7日間の正答率</span></div></div>
- <div class="scroll"><table class="stack"><thead><tr><th>生徒</th><th>学年・教室</th><th>最後の学習</th><th>7日の回答</th><th>正答率</th><th>修得 英→日／日→英／変化</th><th>クリア</th><th>がんばり</th><th>モンスター</th><th></th></tr></thead><tbody>${ss.map((s,i)=>{const m=ms[i],old=!m.last||now-m.last>3*864e5;return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.grade)}${s.room?'・'+esc(s.room):''}</td><td${old?' style="color:var(--ng);font-weight:800"':''}>${m.last?fmt(m.last):'なし'}</td><td>${m.wk}</td><td>${m.rate===null?'－':m.rate+'%'}</td><td>${m.ej}／${m.je}／${m.vf}</td><td>${m.cl}</td><td>Lv${m.gan.lv}・2週間 ${m.gan.g14}・れんぞく${m.gan.streak}日</td><td>${esc(monList(s))}</td><td><button class="btn sm g" data-a="sdet" data-id="${s.id}">くわしく</button>${s.sample?'':`<button class="btn sm g" data-a="sqr" data-id="${s.id}">ログインQR</button>`}</td></tr>`}).join('')}</tbody></table></div>
- <p class="mut">最後の学習が3日より前の生徒は赤で出しています。「ログインQR」で、生徒ごとのログイン用QRカードをつくれます。</p>${AC.on?'<div class="row"><button class="btn g" data-a="qrall">全員のログインQRカードを印刷</button></div>':''}${staffQR()}${det}
+ <div class="scroll"><table class="stack"><thead><tr><th>生徒</th><th>学年・教室</th><th>最後の学習</th><th>7日の回答</th><th>正答率</th><th>修得 英→日／日→英／変化</th><th>クリア</th><th>がんばり</th><th>モンスター</th><th></th></tr></thead><tbody>${ss.map((s,i)=>{const m=ms[i],old=!m.last||now-m.last>3*864e5;return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.grade)}${s.room?'・'+esc(s.room):''}</td><td${old?' style="color:var(--ng);font-weight:800"':''}>${m.last?fmt(m.last):'なし'}</td><td>${m.wk}</td><td>${m.rate===null?'－':m.rate+'%'}</td><td>${m.ej}／${m.je}／${m.vf}</td><td>${m.cl}</td><td>Lv${m.gan.lv}・2週間 ${m.gan.g14}・れんぞく${m.gan.streak}日</td><td>${esc(monList(s))}</td><td><button class="btn sm g" data-a="sdet" data-id="${s.id}">くわしく</button></td></tr>`}).join('')}</tbody></table></div>
+ <p class="mut">最後の学習が3日より前の生徒は赤で出しています。</p>${det}
  ${staffEv()}
  <div class="card"><h3>記録の書き出し・設定</h3><div class="row"><button class="btn g" data-a="csv1">回答ログをコピー（CSV）</button><button class="btn g" data-a="csv2">生徒一覧をコピー（CSV）</button></div><textarea id="csvbox" hidden rows="6" style="width:100%" aria-label="CSV"></textarea>
  <div class="f2"><label>1問の制限時間<select id="st-timer">${[10,15,20,25].map(v=>`<option value="${v}" ${state.set.timer===v?'selected':''}>${v}秒</option>`).join('')}</select></label><label>修了判定の不合格のあと<select id="st-lock">${[0,24,72].map(v=>`<option value="${v}" ${state.set.lock===v?'selected':''}>${v?v+'時間あける':'すぐ受けられる'}</option>`).join('')}</select></label></div>
@@ -816,13 +843,20 @@ document.addEventListener('click',e=>{
  else if(a==='evnew')openRange(true);
  else if(a==='sqr'){if(!AC.on){toast('サーバー保存の設定が済むと使えます');return}const x=state.students.find(y=>y.id===t.dataset.id);if(x)acIssue(x).then(ok=>{if(ok){SQR=x.id;renderStaff();setTimeout(()=>$('#s-in .evq')?.scrollIntoView({behavior:'smooth',block:'center'}),0)}})}
  else if(a==='qrclose'){SQR=null;renderStaff()}
+ else if(a==='ro-all'){for(const x of roShown())RO.sel.add(x.id);renderStaff()}
+ else if(a==='ro-none'){RO.sel.clear();renderStaff()}
+ else if(a==='ro-print'){qrPrint(RO.list.filter(x=>RO.sel.has(x.id)))}
+ else if(a==='ro-add')roAddText();
+ else if(a==='ro-mig')roMigrate();
+ else if(a==='ro-rot'){const x=RO.list.find(y=>y.id===t.dataset.id);if(x&&confirm(`${x.name}さんのQRを作り直しますか？前のQRは使えなくなります（学習記録はそのまま）。`))roApi({op:'upd',id:x.id,newTok:1}).then(({j})=>{if(j.ok){toast('QRを作り直しました。新しいカードを印刷してください');RO.sel=new Set([x.id]);roLoad()}else toast('作り直せませんでした')})}
+ else if(a==='ro-del'){const x=RO.list.find(y=>y.id===t.dataset.id);if(x&&confirm(`${x.name}さんを名簿から削除しますか？サーバーの学習記録も消えます。`))roApi({op:'del',ids:[x.id]}).then(({j})=>{if(j.ok){toast('削除しました');RO.sel.delete(x.id);roLoad()}else toast('削除できませんでした')})}
  else if(a==='qrprint'){const x=state.students.find(y=>y.id===t.dataset.id);if(x?.acct)qrPrint([x])}
  else if(a==='qrall'){(async()=>{const L=state.students.filter(x=>!x.sample);for(const x of L)await acIssue(x);qrPrint(L.filter(x=>x.acct));renderStaff()})()}
  else if(a==='evqr'){SEV=SEV===t.dataset.id?null:t.dataset.id;renderStaff()}
  else if(a==='evdel'){const e=evGet(t.dataset.id);if(e&&confirm(`特訓会「${e.title}」を削除しますか？（この端末から消えます）`)){state.evs=evsOf().filter(x=>x!==e);save();renderStaff()}}
  else if(a==='evcopy'){const e=evGet(t.dataset.id);if(e)navigator.clipboard?.writeText(evUrl(e)).then(()=>toast('リンクをコピーしました'),()=>toast('コピーできませんでした。リンクを選んでコピーしてください'))}
  else if(a==='rsave'){s.range={star:RS.star,parts:RS.parts.map(withLv)};save();touch(s);MV='R';show('mode')}
- else if(a==='sgo'){if($('#spass').value===STAFF_CODE){SOK=true;renderStaff()}else toast('合言葉が違います')}
+ else if(a==='sgo'){const v=$('#spass').value;(async()=>{SKEY=v;const {st,j}=await roApi({op:'ping'});if(j.ok){SOK=true;SROLE=j.role;RO.loaded=false;renderStaff()}else if((st===503||st===0)&&v===STAFF_CODE){SOK=true;SROLE='local';renderStaff()}else{SKEY='';toast('合言葉が違います')}})()}
  else if(a==='sdet'){SDET=t.dataset.id;renderStaff();setTimeout(()=>$('#s-in .card h2')?.scrollIntoView({behavior:'smooth'}),0)}
  else if(a==='csv1'){const rows=[['日時','生徒','学年','教室','モード','種類','向き','英語','日本語','正誤','秒']];for(const x of state.students)for(const l of x.log){const it=IDMAP.get(l.i);rows.push([fmt(l.t),x.name,x.grade,x.room,l.m==='R'?'テスト範囲':'全範囲',KIND[l.q]||l.q,DIRN[l.d],it?(it.g==='変化'?`${it.vb}（${it.form==='past'?'過去形':'過去分詞'}）`:it.en):l.i,it?(it.g==='変化'?it.ans:it.ja):'',l.ok?'○':'×',(l.ms/1000).toFixed(1)])}copyCsv(rows)}
  else if(a==='csv2'){copyCsv([['生徒','学年','教室','最後の学習','7日の回答','正答率','修得 英→日','修得 日→英','修得 変化形','クリア','がんばり合計','がんばり（最近2週間）','れんぞく日数','モンスター','Lv'],...state.students.map(x=>{const m=smet(x);return [x.name,x.grade,x.room,m.last?fmt(m.last):'',m.wk,m.rate??'',m.ej,m.je,m.vf,m.cl,m.gan.t,m.gan.g14,m.gan.streak,monList(x),sum(MO(x).alloc)]})])}
@@ -834,8 +868,8 @@ document.addEventListener('click',e=>{
  else if(a==='voicetest')say('Hello! Let\'s study English.',true);
  else if(a==='staffgo'){$('#dlg').hidden=true;show('staff')}
 });
-document.addEventListener('input',e=>{const id=e.target.id;if(id==='ev-title')RS.title=e.target.value;else if(id==='ev-date')RS.date=e.target.value});
-document.addEventListener('change',e=>{const id=e.target.id,s=state&&cur();if(id==='pron'){s.pron=e.target.checked;save();render()}else if(id==='voice'){state.set.voice=e.target.checked;save();if(!state.set.voice&&TTS.ok){clearTimeout(TTS.to);speechSynthesis.cancel()}}else if(id==='rstar'){RS.star=e.target.checked;renderRange()}else if(id==='st-timer'){state.set.timer=+e.target.value;save()}else if(id==='st-lock'){state.set.lock=+e.target.value;save()}});
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='ro-q'){RO.q=e.target.value.trim();clearTimeout(RO.qt);RO.qt=setTimeout(()=>{renderStaff();const q=$('#ro-q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},350);return}if(id==='ev-title')RS.title=e.target.value;else if(id==='ev-date')RS.date=e.target.value});
+document.addEventListener('change',e=>{if(e.target.classList?.contains('ro-ck')){const i=e.target.dataset.id;if(e.target.checked)RO.sel.add(i);else RO.sel.delete(i);renderStaff();return}if(e.target.id==='ro-g'||e.target.id==='ro-r'){RO[e.target.id.slice(3)]=e.target.value;renderStaff();return}const id=e.target.id,s=state&&cur();if(id==='pron'){s.pron=e.target.checked;save();render()}else if(id==='voice'){state.set.voice=e.target.checked;save();if(!state.set.voice&&TTS.ok){clearTimeout(TTS.to);speechSynthesis.cancel()}}else if(id==='rstar'){RS.star=e.target.checked;renderRange()}else if(id==='st-timer'){state.set.timer=+e.target.value;save()}else if(id==='st-lock'){state.set.lock=+e.target.value;save()}});
 document.addEventListener('keydown',e=>{if(view!=='quiz'||!Q)return;if(!Q.done&&/^[1-8]$/.test(e.key))answer(+e.key-1);else if(Q.done&&(e.key==='Enter'||e.key===' ')&&!$('#q-fb').hidden){e.preventDefault();clearTimeout(Q.to);Q.idx++;nextQ()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='spass')$('[data-a="sgo"]').click();if(e.key==='Escape'){if(cur())$('#dlg').hidden=true;$('#evo').hidden=true}});
 
