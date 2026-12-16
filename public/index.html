@@ -321,6 +321,7 @@ const seen=s=>seenM(s,MO(s));
 
 /* ---------- データ ---------- */
 let ALL=[],BYG={},BYK={},VF=[],KEYMAP=new Map(),IDMAP=new Map(),state,view='home';
+let CF={};/* 単語のid → 迷いやすい誤答候補のid（scripts/build-confusables.py でつくる） */
 function build(rows){
  for(const r of rows){
   if(r.g==='変化'){for(const f of ['past','pp']){const it={i:r.i+f,g:'変化',vb:r.en,ja:r.ja,lv:r.lv,form:f,ans:r[f],other:r[f==='past'?'pp':'past'],key:`V:${r.en}:${f}`,k:'v'};VF.push(it);IDMAP.set(it.i,it);KEYMAP.set(it.key,it)}continue}
@@ -487,7 +488,8 @@ function makeQ(it,d){
  const f=d==='ej'?'ja':'en',ans=it[f],o=[ans],seen=new Set([nk(ans)]);
  const bad=x=>nk(x.en)===nk(it.en)||nk(x.ja)===nk(it.ja);
  const take=(pool,max)=>{if(o.length>=max||!pool)return;const c=sample(pool,60).filter(x=>!bad(x)&&!seen.has(nk(x[f])));c.sort((a,b)=>Math.abs(a[f].length-ans.length)-Math.abs(b[f].length-ans.length));for(const x of shuffle(c.slice(0,14))){if(o.length>=max)break;if(seen.has(nk(x[f])))continue;seen.add(nk(x[f]));o.push(x[f])}};
- take(it.s?BYG[it.g].filter(x=>x.u===it.u&&x.s===it.s):BYG['基本'].filter(x=>x.c===it.c),4);
+ take((CF[it.i]||[]).map(i=>IDMAP.get(i)).filter(Boolean),4);/* 迷いやすい候補（confuse.json）から3つまで */
+ take(it.s?BYG[it.g].filter(x=>x.u===it.u&&x.s===it.s):BYG['基本'].filter(x=>x.c===it.c),5);
  take(BYK[it.g+it.k],8);take(BYK[it.k],8);take(ALL,8);
  return {it,d,ask:d==='ej'?'意味は？':'英語は？',word:d==='ej'?it.en:it.ja,sub:d==='ej'&&it.p?it.p:'',ans,ch:shuffle(o)};
 }
@@ -880,6 +882,7 @@ async function boot(hot){
   const rd=r.body?.getReader();let txt='';
   if(rd){const dec=new TextDecoder();let got=0;for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;txt+=dec.decode(value,{stream:true});$('#load-t').textContent=`単語データを読み込んでいます… ${Math.round(got/1024)} KB`}txt+=dec.decode()}else txt=await r.text();
   build(JSON.parse(txt));
+  try{const c=await fetch('confuse.json');if(c.ok)CF=await c.json()}catch(e){}
  }catch(e){$('#load-t').textContent='単語データを読み込めませんでした。ページを開き直してください。';return}
  state=hot||load()||{v:1,cur:null,students:[]};state.set=Object.assign({timer:15,lock:24,voice:true},state.set||{});if(state.set.ver!==2){if(state.set.timer<15)state.set.timer=15;state.set.voice=true;state.set.ver=2;save()}
  if(state.set.gan!==1){for(const x of state.students){ganOf(x);for(const P of Object.values(x.prog||{}))for(const p of Object.values(P))if(p.m&&!p.md)p.md=dayKey(p.t||Date.now())}state.set.gan=1;save()}
