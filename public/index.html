@@ -78,12 +78,16 @@ button{cursor:pointer}
 .nums{display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:700}.nums b{font-size:22px;color:var(--co);margin-left:3px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .today{margin-top:16px;font-weight:700;color:var(--mut)}
+.evc{background:linear-gradient(135deg,#ff8a3d,#ffc21a);color:#2b1600;border-radius:22px;padding:18px 20px;margin-bottom:16px}.evc h2{margin:2px 0 6px}.evc .mut{color:#5a3300}.evc .bar{background:#fff6}.evsoon{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.evsoon span{background:var(--cd);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700}
+.evl{display:grid;gap:12px}.evi{border:1px solid var(--ln);border-radius:16px;padding:14px}.evi h4{margin:0 0 4px}.evq{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:10px}.evq svg{width:180px;height:180px;background:#fff;border-radius:8px}.evq input{width:100%;font-size:13px}
+.evf{display:grid;grid-template-columns:1fr 180px;gap:10px;margin:10px 0}.evf input{font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--ln)}@media(max-width:520px){.evf{grid-template-columns:1fr}}
 </style>
 <main id="app" hidden>
 <section id="v-home" class="view">
   <div class="hero band"><div class="wrap hero-in"><div class="stage" id="h-mon"></div><div class="hinfo" id="h-info"></div></div></div>
   <div class="band"><div class="wrap">
     <div class="dirbar" id="h-dir"></div>
+    <div id="h-ev"></div>
     <div class="cards"><article class="card" id="h-full"></article><article class="card" id="h-range"></article></div>
     <p class="today" id="h-today"></p>
   </div></div>
@@ -191,6 +195,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 <div class="toast" id="toast" hidden></div>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="qr.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -270,7 +275,7 @@ function MO(s){if(!s.mons){s.mons=[{id:'m1',alloc:s.alloc||{pow:0,def:0,spd:0,wi
    数えるのは、そのモンスターを育て始めた後（m.t 以降）に合格した、ちがうステージの数。2体目は育て始めてから数え直し。
    合格の記録は s.cps（{k:'向き|ステージ', t:合格した時刻}）。前の記録しかない生徒は s.stages から作る（まとめテスト RA: は数えない） */
 const UNIT_NEED=2;
-function cpsOf(s){if(!s.cps){s.cps=[];for(const [sd,S] of Object.entries(s.stages||{}))for(const [k,r] of Object.entries(S||{}))if(!k.startsWith('RA:')&&r?.t)s.cps.push({k:sd+'|'+k,t:r.t})}return s.cps}
+function cpsOf(s){if(!s.cps){s.cps=[];for(const [sd,S] of Object.entries(s.stages||{}))for(const [k,r] of Object.entries(S||{}))if(!k.startsWith('RA:')&&!k.startsWith('TA:')&&r?.t)s.cps.push({k:sd+'|'+k,t:r.t})}return s.cps}
 const unitPass=(s,m)=>new Set(cpsOf(s).filter(x=>x.t>=(m.t||0)).map(x=>x.k)).size;
 const unitLeft=(s,m)=>Math.max(0,UNIT_NEED-unitPass(s,m));
 /* ポイントで行ける段階に、確認テストの条件をかけた段階 */
@@ -408,7 +413,7 @@ function renderHome(){
  <div class="mini">${STATS.map(([k,n])=>`<span>${icon(k)}${n}<b>${M.alloc[k]}</b></span>`).join('')}</div>
  <div class="ganr"><span>${ganIc}がんばり<b>Lv${gi.lv}</b></span><span>きょう<b>${ganSum(gi.today)}/${GAN_DAY}</b></span><span>れんぞく<b>${gi.streak}日</b></span></div>
  <div class="spb"><span class="pill">育成ポイント<b>${s.sp}</b></span><button class="btn y" data-a="go" data-v="grow">モンスターを育てる</button></div>`;
- $('#h-dir').innerHTML=dirSeg(s);
+ $('#h-dir').innerHTML=dirSeg(s);renderHomeEv(s);
  const rs=rangeStages(s),rc=cnt(s,rs,s.dir),rcl=rs.filter(x=>cleared(s,x,s.dir)).length;
  $('#h-range').innerHTML=`<h2>テスト範囲モード</h2><p class="mut">定期テストの範囲を選んで、全部を修得するまで練習します。</p>
  ${rs.length?`<div class="chips">${rs.map(x=>`<span class="cp">${esc(x.label)}</span>`).join('')}</div>${pbar(rc)}<p class="nums"><span>全<b>${rc.n}</b></span><span>履修<b>${rc.t}</b></span><span>修得<b>${rc.m}</b></span><span>クリア<b>${rcl}/${rs.length}</b></span></p>
@@ -422,20 +427,51 @@ function renderHome(){
  $('#h-today').textContent=`今日の学習　${L.length}問・正答率 ${pct(L.filter(x=>x.ok).length,L.length)}%・新しく修得 ${nm}語`;
 }
 
+/* ---------- 特訓会（1日だけのモード） ----------
+   先生が職員画面で、タイトル・日付・範囲を決めてつくる。範囲は ?ev=コード のリンク（QRコード）にそのまま入れて配る（サーバーなし）。
+   生徒の端末でリンクを開くと state.evs に入り、その日だけホームに出る。記録は mode:'T'、まとめテストは TA:特訓会のid */
+const evEnc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const evDec=c=>{try{const b=atob(c.replace(/-/g,'+').replace(/_/g,'/'));const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,x=>x.charCodeAt(0))));return o&&o.id&&o.date&&Array.isArray(o.parts)?o:null}catch(e){return null}};
+const evsOf=()=>state.evs||(state.evs=[]);
+const evGet=id=>evsOf().find(e=>e.id===id);
+const evStages=e=>(e?.parts||[]).map(p=>partStage(p,e.star)).filter(x=>x.items.length);
+const evUrl=e=>`${location.origin}${location.pathname}?ev=${evEnc({id:e.id,title:e.title,date:e.date,star:e.star?1:0,parts:e.parts})}`;
+const evDay=e=>{const [y,m,d]=e.date.split('-').map(Number);return `${m}月${d}日（${'日月火水木金土'[new Date(y,m-1,d).getDay()]}）`};
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const evToday=e=>e.date===todayISO();
+function evAdd(o){const a=evsOf(),i=a.findIndex(e=>e.id===o.id),e={id:String(o.id).slice(0,16),title:String(o.title||'特訓会').slice(0,40),date:o.date,star:!!o.star,parts:o.parts,t:Date.now()};if(i>=0)a[i]=e;else a.push(e);save();return e}
+function evFromUrl(){const q=new URLSearchParams(location.search),c=q.get('ev');if(!c)return;const o=evDec(c);history.replaceState(null,'',location.pathname);if(!o){toast('特訓会のリンクが読み取れませんでした');return}const e=evAdd(o);toast(`特訓会「${e.title}」（${evDay(e)}）を受け取りました`)}
+function evQR(url){try{const q=qrcode(0,'L');q.addData(url);q.make();return q.createSvgTag({cellSize:3,margin:2,scalable:true})}catch(e){return '<p class="mut">QRコードを作れませんでした（範囲が長すぎます）。リンクで配ってください</p>'}}
+let EVID=null;
+function renderHomeEv(s){
+ const tk=todayISO(),now=evsOf().filter(evToday),soon=evsOf().filter(e=>e.date>tk).sort((a,b)=>a.date<b.date?-1:1).slice(0,3);
+ $('#h-ev').innerHTML=now.map(e=>{const st=evStages(e),c=cnt(s,st,s.dir),cl=st.filter(x=>cleared(s,x,s.dir)).length;return `<div class="evc"><p class="mut"><b>きょうは特訓会！</b>　${evDay(e)}の1日だけ</p><h2>${esc(e.title)}</h2>${pbar(c)}<p class="nums"><span>全<b>${c.n}</b></span><span>修得<b>${c.m}</b></span><span>クリア<b>${cl}/${st.length}</b></span></p><div class="row"><button class="btn" data-a="mode" data-m="T" data-ev="${esc(e.id)}">特訓会を始める</button></div></div>`}).join('')
+ +(soon.length?`<div class="evsoon">${soon.map(e=>`<span>📅 ${evDay(e)} 特訓会「${esc(e.title)}」</span>`).join('')}</div>`:'');
+}
+function staffEv(){
+ const a=[...evsOf()].sort((x,y)=>x.date<y.date?1:-1),tk=todayISO();
+ return `<div class="card"><h3>特訓会</h3><p class="mut">日付と範囲を決めてつくると、QRコードとリンクができます。生徒がそれを開くと、その日だけホームに特訓会が出ます（1日だけ取り組むモード）。</p><div class="row"><button class="btn" data-a="evnew">特訓会をつくる</button></div>
+ <div class="evl">${a.map(e=>{const st=evStages(e),n=uniq(st.flatMap(x=>x.items)).length,url=evUrl(e);return `<div class="evi"><h4>${esc(e.title)}　<small class="mut">${evDay(e)}${e.date===tk?'・きょう':e.date<tk?'・終了':''}</small></h4><p class="mut">${st.map(x=>esc(x.label)).join('、')}${e.star?'（☆だけ）':''}・${n}語</p>
+ <div class="row"><button class="btn sm g" data-a="evqr" data-id="${esc(e.id)}">${SEV===e.id?'QRを閉じる':'QRコードとリンク'}</button><button class="btn sm g" data-a="evdel" data-id="${esc(e.id)}">削除</button></div>
+ ${SEV===e.id?`<div class="evq">${evQR(url)}<div style="flex:1;min-width:220px"><p class="mut">生徒の端末のカメラで読み取るか、リンクを送ってください。</p><input readonly value="${esc(url)}" aria-label="特訓会のリンク" onclick="this.select()"><div class="row"><button class="btn sm" data-a="evcopy" data-id="${esc(e.id)}">リンクをコピー</button></div></div></div>`:''}</div>`}).join('')||'<p class="mut">まだありません</p>'}</div></div>`}
+let SEV=null;
+
 /* ---------- モード（ステージ一覧） ---------- */
 let MV='R';
-const modeStages=s=>MV==='R'?rangeStages(s):courseStages(s.course);
+const modeStages=s=>MV==='R'?rangeStages(s):MV==='T'?evStages(evGet(EVID)):courseStages(s.course);
 const modeDir=s=>MV==='F'&&s.course==='変化'?'vf':s.dir;
 function renderMode(){
  const s=cur(),st=modeStages(s),d=modeDir(s),el=$('#m-in');
- const head=`<button class="back" data-a="go" data-v="home">← ホーム</button><div class="mhead"><div><p class="mut">${MV==='R'?'テスト範囲モード':'全範囲修得モード'}</p><h2>${MV==='R'?'テスト範囲':esc(CN[s.course])+'の全範囲'}</h2></div><div class="dirbar">${d==='vf'?'':dirSeg(s)}</div></div>`;
+ const ev=MV==='T'?evGet(EVID):null;
+ const head=`<button class="back" data-a="go" data-v="home">← ホーム</button><div class="mhead"><div><p class="mut">${MV==='R'?'テスト範囲モード':MV==='T'?`特訓会・${ev?evDay(ev):''}`:'全範囲修得モード'}</p><h2>${MV==='R'?'テスト範囲':MV==='T'?esc(ev?.title||'特訓会'):esc(CN[s.course])+'の全範囲'}</h2></div><div class="dirbar">${d==='vf'?'':dirSeg(s)}</div></div>`;
+ if(MV==='T'&&!(ev&&evToday(ev))){el.innerHTML=head+`<div class="card"><p>特訓会は${ev?evDay(ev):'決められた日'}の1日だけ学習できます。</p><div class="row"><button class="btn" data-a="go" data-v="home">ホームへ</button></div></div>`;return}
  if(!st.length){el.innerHTML=head+`<div class="card"><p>まだ範囲が決まっていません。</p><div class="row"><button class="btn" data-a="range">範囲を選ぶ</button></div></div>`;return}
  const c=cnt(s,st,d),cl=st.filter(x=>cleared(s,x,d)).length;
  const rows=st.map((x,i)=>{const cc=cnt(s,[x],d),clr=cleared(s,x,d),all=cc.n&&cc.m===cc.n;
   const [cls,lab]=clr?['clear','クリア']:all?['ready','確認テストOK']:cc.t?['go','学習中']:['','未学習'];
   return `<div class="srow"><div class="sname"><b>${esc(x.label)}</b><small>${esc(x.sub||'')}${x.vf?'（過去形・過去分詞）':''}</small></div><div class="sprog">${pbar(cc)}<span>履修 ${cc.t}・修得 ${cc.m} / ${cc.n}</span></div><span class="st ${cls}">${lab}</span><div class="sbtn"><button class="btn sm" data-a="train" data-k="${i}">練習する</button><button class="btn sm y" data-a="check" data-k="${i}" ${all?'':'disabled'}>確認テスト</button></div></div>`}).join('');
  let tc='';
- if(MV==='R'){const ok=cl===st.length,rec=s.stages[d]?.['RA:'+st.map(x=>x.key).join('+')];tc=`<div class="tcard"><h3>範囲まとめテスト</h3><p>範囲の全部から30問。9割で合格。${rec?`<b>合格ずみ（${fmt(rec.t)}・${rec.best}点）</b>`:''}</p><div class="row"><button class="btn" data-a="rall" ${ok?'':'disabled'}>まとめテストを受ける</button>${ok?'':'<span class="mut">全部のステージをクリアすると受けられます</span>'}</div></div>`}
+ if(MV==='R'||MV==='T'){const ok=cl===st.length,rec=s.stages[d]?.[MV==='T'?'TA:'+EVID:'RA:'+st.map(x=>x.key).join('+')];tc=`<div class="tcard"><h3>${MV==='T'?'特訓会のまとめテスト':'範囲まとめテスト'}</h3><p>範囲の全部から30問。9割で合格。${rec?`<b>合格ずみ（${fmt(rec.t)}・${rec.best}点）</b>`:''}</p><div class="row"><button class="btn" data-a="rall" ${ok?'':'disabled'}>まとめテストを受ける</button>${ok?'':'<span class="mut">全部のステージをクリアすると受けられます</span>'}</div></div>`}
  else{const F=s.finals[`${s.course}:${d}`],lk=F?.lock>Date.now(),ok=cl===st.length&&!lk;tc=`<div class="tcard"><h3>修了判定テスト</h3><p>コース全体から50問。95点以上で合格、2回続けて合格すると完全修得。不合格のあとは${state.set.lock}時間あけてから受けられます。</p><p><b>${finalInfo(s,s.course,d)}</b></p><div class="row"><button class="btn" data-a="final" ${ok?'':'disabled'}>修了判定テストを受ける</button>${cl<st.length?`<span class="mut">全${st.length}ステージのクリアで受けられます（いま ${cl}）</span>`:''}</div></div>`}
  el.innerHTML=head+`<div class="big4"><div><b>${c.n}</b><span>全部の語</span></div><div><b>${c.t}</b><span>履修（1回以上）</span></div><div><b>${c.m}</b><span>修得</span></div><div><b>${cl}/${st.length}</b><span>クリアしたステージ</span></div></div>${rows}${tc}
  <p class="rule">1つの単語は2回続けて正解すると「修得」。間違えると修得が消えて、また練習に出ます。1回の練習は15問・1問${state.set.timer}秒（句や文は＋5秒）。ステージの単語を全部修得すると確認テスト（20問・9割で合格）が受けられます。</p>`;
@@ -597,7 +633,8 @@ function growEvolve(){const s=cur(),r=evolve(s);if(!r)return;save();touch(s);if(
 
 /* ---------- 範囲を選ぶ ---------- */
 let RS=null,RT='中2';
-function openRange(){const s=cur();RS=JSON.parse(JSON.stringify(s.range||{parts:[],star:false}));RS.blv=RS.parts.find(p=>p.t==='bg'||p.t==='bc')?.lv||[];RS.vlv=RS.parts.find(p=>p.t==='vf')?.lv||[];RT=['中1','中2','中3'].includes(s.grade)?s.grade:'中1';view='range';$$('.tab').forEach(x=>x.removeAttribute('aria-current'));$$('.view').forEach(x=>x.hidden=x.id!=='v-range');window.scrollTo(0,0);renderRange()}
+let RTGT='s';
+function openRange(ev){const s=cur();RTGT=ev?'ev':'s';RS=JSON.parse(JSON.stringify(ev?{parts:[],star:false,title:'',date:todayISO()}:s.range||{parts:[],star:false}));RS.blv=RS.parts.find(p=>p.t==='bg'||p.t==='bc')?.lv||[];RS.vlv=RS.parts.find(p=>p.t==='vf')?.lv||[];RT=s&&['中1','中2','中3'].includes(s.grade)?s.grade:'中1';view='range';$$('.tab').forEach(x=>x.removeAttribute('aria-current'));$$('.view').forEach(x=>x.hidden=x.id!=='v-range');window.scrollTo(0,0);renderRange()}
 const withLv=p=>p.t==='bg'||p.t==='bc'?{...p,lv:RS.blv}:p.t==='vf'?{...p,lv:RS.vlv}:p;
 const has=p=>RS.parts.some(x=>tid(x)===tid(p));
 function togglePart(p){const i=RS.parts.findIndex(x=>tid(x)===tid(p));if(i>=0)RS.parts.splice(i,1);else RS.parts.push(p);renderRange()}
@@ -611,16 +648,17 @@ function renderRange(){
   <div class="unit"><div class="uh"><b>まとまり</b></div><div class="chips">${BGROUPS.map(g=>`<button class="chip" data-a="bg" data-n="${esc(g)}" aria-pressed="${has({t:'bg',n:g})}">${esc(g)}<small>${B.filter(x=>x.gr?.includes(g)).length}語</small></button>`).join('')}</div></div>
   <div class="unit"><div class="uh"><b>分類</b></div><div class="chips">${cats.map(c=>`<button class="chip" data-a="bc" data-n="${esc(c)}" aria-pressed="${has({t:'bc',n:c})}">${esc(c)}<small>${B.filter(x=>x.c===c).length}語</small></button>`).join('')}</div></div>`}
  else{const V=VF.filter(x=>lvOk(x,RS.vlv));body=`<div class="unit"><div class="uh"><b>不規則動詞の変化</b><span class="mut">原形と意味を見て、過去形・過去分詞を8択で選ぶ</span></div><div class="chips"><button class="chip" data-a="vf" aria-pressed="${has({t:'vf'})}">過去形・過去分詞<small>${V.length/2}語・${V.length}問</small></button></div></div><div class="unit"><div class="uh"><b>学年の目安でしぼる</b></div><div class="chips">${lvChips('vlv',['中1','中2'])}</div></div>`}
- $('#p-in').innerHTML=`<div class="mhead"><div><p class="mut">テスト範囲モード</p><h2>範囲を選ぶ</h2></div></div><div class="seg" role="group" aria-label="教材">${[['中1','中1'],['中2','中2'],['中3','中3'],['基本','基本単語'],['変化','不規則動詞']].map(([k,n])=>`<button data-a="rtab" data-t="${k}" aria-pressed="${RT===k}">${n}</button>`).join('')}</div>${body}`;
+ const evh=RTGT==='ev'?`<div class="evf"><input id="ev-title" maxlength="40" placeholder="特訓会の名前（例：冬期 単語特訓会）" aria-label="特訓会の名前" value="${esc(RS.title||'')}"><input id="ev-date" type="date" aria-label="特訓会の日付" value="${esc(RS.date||'')}"></div>`:'';
+ $('#p-in').innerHTML=`<div class="mhead"><div><p class="mut">${RTGT==='ev'?'特訓会':'テスト範囲モード'}</p><h2>${RTGT==='ev'?'特訓会の日付と範囲':'範囲を選ぶ'}</h2></div></div>${evh}<div class="seg" role="group" aria-label="教材">${[['中1','中1'],['中2','中2'],['中3','中3'],['基本','基本単語'],['変化','不規則動詞']].map(([k,n])=>`<button data-a="rtab" data-t="${k}" aria-pressed="${RT===k}">${n}</button>`).join('')}</div>${body}`;
  const st=RS.parts.map(p=>partStage(withLv(p),RS.star)),n=uniq(st.flatMap(x=>x.items)).length;
- $('#p-foot').innerHTML=`<div class="sel">${RS.parts.length?st.map((x,i)=>`<button data-a="rdel" data-i="${i}" aria-label="${esc(x.label)}を外す">${esc(x.label)} ×</button>`).join(''):'<span class="mut">区分を選んでください</span>'}</div><div class="rf2"><label class="chk"><input type="checkbox" id="rstar" ${RS.star?'checked':''}>教科書の☆（よく出る）だけ</label><b>${RS.parts.length}区分・${n}語</b><div class="row"><button class="btn g" data-a="go" data-v="home">やめる</button><button class="btn" data-a="rsave" ${RS.parts.length?'':'disabled'}>この範囲で決める</button></div></div>`;
+ $('#p-foot').innerHTML=`<div class="sel">${RS.parts.length?st.map((x,i)=>`<button data-a="rdel" data-i="${i}" aria-label="${esc(x.label)}を外す">${esc(x.label)} ×</button>`).join(''):'<span class="mut">区分を選んでください</span>'}</div><div class="rf2"><label class="chk"><input type="checkbox" id="rstar" ${RS.star?'checked':''}>教科書の☆（よく出る）だけ</label><b>${RS.parts.length}区分・${n}語</b><div class="row"><button class="btn g" data-a="go" data-v="${RTGT==='ev'?'staff':'home'}">やめる</button><button class="btn" data-a="rsave" ${RS.parts.length?'':'disabled'}>${RTGT==='ev'?'この範囲で特訓会をつくる':'この範囲で決める'}</button></div></div>`;
 }
 
 /* ---------- 記録 ---------- */
 function courseRows(s){return COURSES.map(([c,n])=>{const st=courseStages(c);return (c==='変化'?['vf']:['ej','je']).map(d=>{const x=cnt(s,st,d),cl=st.filter(y=>cleared(s,y,d)).length;return `<div class="crow"><span>${n}<small> ${d==='vf'?'変化形':d==='ej'?'英→日':'日→英'}</small></span>${pbar(x)}<small>修得 ${x.m}/${x.n}・クリア ${cl}/${st.length}</small></div>`}).join('')}).join('')}
 function weak(s,n=10){const a=[];for(const [d,o] of Object.entries(s.prog))for(const [k,p] of Object.entries(o))if(p.w)a.push({d,k,p});a.sort((x,y)=>y.p.w-x.p.w||(y.p.w/y.p.n)-(x.p.w/x.p.n));return a.slice(0,n).map(({d,k,p})=>{const it=KEYMAP.get(k);return `<tr><td>${esc(it?(it.g==='変化'?`${it.vb}の${it.form==='past'?'過去形':'過去分詞'}`:it.en):k)}</td><td>${esc(it?(it.g==='変化'?it.ans:it.ja):'')}</td><td>${DIRN[d]}</td><td>${p.w}回 / ${p.n}回</td><td>${p.m?'修得':'まだ'}</td></tr>`}).join('')}
 const KIND={train:'練習',check:'確認テスト',all:'まとめテスト',final:'修了判定',stop:'途中でやめた'};
-const sessRows=(s,n)=>s.sess.slice(-n).reverse().map(x=>`<tr><td>${fmt(x.t)}</td><td>${x.mode==='R'?'テスト範囲':'全範囲'}・${KIND[x.kind]||''}</td><td>${esc(x.label)}${x.d&&x.d!=='vf'?`（${x.d==='ej'?'英→日':'日→英'}）`:''}</td><td>${x.ok}/${x.n}${x.pass===true?' 合格':x.pass===false?' 不合格':''}</td><td>${x.nm?`＋${x.nm}語`:''}</td></tr>`).join('');
+const sessRows=(s,n)=>s.sess.slice(-n).reverse().map(x=>`<tr><td>${fmt(x.t)}</td><td>${modeName(x.mode)}・${KIND[x.kind]||''}</td><td>${esc(x.label)}${x.d&&x.d!=='vf'?`（${x.d==='ej'?'英→日':'日→英'}）`:''}</td><td>${x.ok}/${x.n}${x.pass===true?' 合格':x.pass===false?' 不合格':''}</td><td>${x.nm?`＋${x.nm}語`:''}</td></tr>`).join('');
 const sessTable=(s,n)=>`<div class="scroll"><table class="stack"><thead><tr><th>日時</th><th>学習</th><th>範囲</th><th>結果</th><th>新しく修得</th></tr></thead><tbody>${sessRows(s,n)||'<tr><td>まだ学習がありません</td></tr>'}</tbody></table></div>`;
 const weakTable=s=>{const w=weak(s);return w?`<div class="scroll"><table class="stack"><thead><tr><th>単語</th><th>答え</th><th>向き</th><th>間違い</th><th>いま</th></tr></thead><tbody>${w}</tbody></table></div>`:'<p class="mut">まだありません</p>'};
 function renderRec(){const s=cur();$('#c-in').innerHTML=`<div><h2>${esc(s.name)}さんの修得状況</h2><p class="mut">コースごとの履修（薄い色）と修得（濃い色）</p></div><div>${courseRows(s)}</div><div><h2>最近の学習</h2>${sessTable(s,12)}</div><div><h2>苦手な単語</h2>${weakTable(s)}</div>`}
@@ -642,6 +680,7 @@ function renderStaff(){
  <div class="big4"><div><b>${ss.length}</b><span>生徒</span></div><div><b>${today}</b><span>今日学習した生徒</span></div><div><b>${wk}</b><span>7日間の回答数</span></div><div><b>${pct(all.filter(x=>x.ok).length,all.length)}%</b><span>7日間の正答率</span></div></div>
  <div class="scroll"><table class="stack"><thead><tr><th>生徒</th><th>学年・教室</th><th>最後の学習</th><th>7日の回答</th><th>正答率</th><th>修得 英→日／日→英／変化</th><th>クリア</th><th>がんばり</th><th>モンスター</th><th></th></tr></thead><tbody>${ss.map((s,i)=>{const m=ms[i],old=!m.last||now-m.last>3*864e5;return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.grade)}${s.room?'・'+esc(s.room):''}</td><td${old?' style="color:var(--ng);font-weight:800"':''}>${m.last?fmt(m.last):'なし'}</td><td>${m.wk}</td><td>${m.rate===null?'－':m.rate+'%'}</td><td>${m.ej}／${m.je}／${m.vf}</td><td>${m.cl}</td><td>Lv${m.gan.lv}・2週間 ${m.gan.g14}・れんぞく${m.gan.streak}日</td><td>${esc(monList(s))}</td><td><button class="btn sm g" data-a="sdet" data-id="${s.id}">くわしく</button></td></tr>`}).join('')}</tbody></table></div>
  <p class="mut">最後の学習が3日より前の生徒は赤で出しています。</p>${det}
+ ${staffEv()}
  <div class="card"><h3>記録の書き出し・設定</h3><div class="row"><button class="btn g" data-a="csv1">回答ログをコピー（CSV）</button><button class="btn g" data-a="csv2">生徒一覧をコピー（CSV）</button></div><textarea id="csvbox" hidden rows="6" style="width:100%" aria-label="CSV"></textarea>
  <div class="f2"><label>1問の制限時間<select id="st-timer">${[10,15,20,25].map(v=>`<option value="${v}" ${state.set.timer===v?'selected':''}>${v}秒</option>`).join('')}</select></label><label>修了判定の不合格のあと<select id="st-lock">${[0,24,72].map(v=>`<option value="${v}" ${state.set.lock===v?'selected':''}>${v?v+'時間あける':'すぐ受けられる'}</option>`).join('')}</select></label></div>
  <div class="row"><button class="btn g" data-a="unlock">待ち時間をいまだけ解除（全員）</button><button class="btn g" data-a="samples">サンプルの生徒を入れる</button><button class="btn g" data-a="unsample">サンプルの生徒を消す</button></div></div>`;
@@ -675,7 +714,7 @@ let OB=(()=>{try{return JSON.parse(localStorage.getItem(OBK)||'null')}catch(e){r
 const obSave=()=>{try{localStorage.setItem(OBK,JSON.stringify(OB))}catch(e){}};
 const SYNC={on:false,busy:false,err:''};
 const who=s=>({sid:s.id,name:s.name,grade:s.grade,room:s.room||''});
-const modeName=m=>m==='R'?'テスト範囲':'全範囲';
+const modeName=m=>m==='R'?'テスト範囲':m==='T'?'特訓会':'全範囲';
 function queueAns(s,q,ok,ms,t){if(s.sample)return;const it=q.it;OB.a.push({...who(s),t,mode:modeName(Q.mode),kind:KIND[Q.kind]||Q.kind,range:Q.label,dir:DIRN[q.d],wid:it.i,en:it.g==='変化'?`${it.vb}（${it.form==='past'?'過去形':'過去分詞'}）`:it.en,ja:it.g==='変化'?it.ans:it.ja,ok:ok?1:0,sec:+(ms/1000).toFixed(1)});OB.u[s.id]=1;if(OB.a.length>8000)OB.a.splice(0,OB.a.length-8000);obSave();if(OB.a.length>=20)flush()}
 function queueSess(s,x){if(s.sample)return;OB.s.push({...who(s),t:x.t,mode:modeName(x.mode),kind:KIND[x.kind]||x.kind,range:x.label,dir:DIRN[x.d]||'',n:x.n,ok:x.ok,avg:x.avg,nm:x.nm,pass:x.pass,gan:x.gan||0});OB.u[s.id]=1;obSave();flush()}
 function touch(s){if(s&&!s.sample){OB.u[s.id]=1;obSave();flush()}}
@@ -711,10 +750,10 @@ document.addEventListener('click',e=>{
  else if(a==='who')openDlg();
  else if(a==='dir'){s.dir=t.dataset.d;save();render()}
  else if(a==='course'){s.course=t.dataset.c;save();render()}
- else if(a==='mode'){MV=t.dataset.m;show('mode')}
+ else if(a==='mode'){MV=t.dataset.m;if(t.dataset.ev)EVID=t.dataset.ev;show('mode')}
  else if(a==='range')openRange();
  else if(a==='train'||a==='check'){const st=modeStages(s)[+t.dataset.k],d=modeDir(s),sd=st.vf?'vf':d;startQuiz({kind:a,items:st.items,d,n:20,label:(MV==='F'?CN[s.course]+' ':'')+st.label,mode:MV,stageKey:st.key,sd})}
- else if(a==='rall'){const st=rangeStages(s);startQuiz({kind:'all',items:uniq(st.flatMap(x=>x.items)),d:s.dir,n:30,label:'テスト範囲のまとめ',mode:'R',stageKey:'RA:'+st.map(x=>x.key).join('+'),sd:s.dir})}
+ else if(a==='rall'){const T=MV==='T',ev=T?evGet(EVID):null,st=T?evStages(ev):rangeStages(s);startQuiz({kind:'all',items:uniq(st.flatMap(x=>x.items)),d:s.dir,n:30,label:T?`特訓会「${ev?.title||''}」のまとめ`:'テスト範囲のまとめ',mode:T?'T':'R',stageKey:T?'TA:'+EVID:'RA:'+st.map(x=>x.key).join('+'),sd:s.dir})}
  else if(a==='final'){const d=modeDir(s);startQuiz({kind:'final',items:courseItems(s.course),d,n:50,label:CN[s.course]+'の修了判定',mode:'F',fk:`${s.course}:${d}`})}
  else if(a==='ch')answer(+t.dataset.i);
  else if(a==='next'){if(Q&&Q.done){clearTimeout(Q.to);Q.idx++;nextQ()}}
@@ -739,6 +778,11 @@ document.addEventListener('click',e=>{
  else if(a==='vf')togglePart({t:'vf'});
  else if(a==='lv'){const w=t.dataset.w,l=t.dataset.l,arr=RS[w];const i=arr.indexOf(l);if(i>=0)arr.splice(i,1);else arr.push(l);renderRange()}
  else if(a==='rdel'){RS.parts.splice(+t.dataset.i,1);renderRange()}
+ else if(a==='rsave'&&RTGT==='ev'){const ti=(RS.title||'').trim(),dt=RS.date;if(!ti||!/^\d{4}-\d{2}-\d{2}$/.test(dt||'')){toast('特訓会の名前と日付を入れてください');return}const e=evAdd({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:ti,date:dt,star:RS.star,parts:RS.parts.map(withLv)});SEV=e.id;RTGT='s';show('staff')}
+ else if(a==='evnew')openRange(true);
+ else if(a==='evqr'){SEV=SEV===t.dataset.id?null:t.dataset.id;renderStaff()}
+ else if(a==='evdel'){const e=evGet(t.dataset.id);if(e&&confirm(`特訓会「${e.title}」を削除しますか？（この端末から消えます）`)){state.evs=evsOf().filter(x=>x!==e);save();renderStaff()}}
+ else if(a==='evcopy'){const e=evGet(t.dataset.id);if(e)navigator.clipboard?.writeText(evUrl(e)).then(()=>toast('リンクをコピーしました'),()=>toast('コピーできませんでした。リンクを選んでコピーしてください'))}
  else if(a==='rsave'){s.range={star:RS.star,parts:RS.parts.map(withLv)};save();touch(s);MV='R';show('mode')}
  else if(a==='sgo'){if($('#spass').value===STAFF_CODE){SOK=true;renderStaff()}else toast('合言葉が違います')}
  else if(a==='sdet'){SDET=t.dataset.id;renderStaff();setTimeout(()=>$('#s-in .card h2')?.scrollIntoView({behavior:'smooth'}),0)}
@@ -752,6 +796,7 @@ document.addEventListener('click',e=>{
  else if(a==='voicetest')say('Hello! Let\'s study English.',true);
  else if(a==='staffgo'){$('#dlg').hidden=true;show('staff')}
 });
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='ev-title')RS.title=e.target.value;else if(id==='ev-date')RS.date=e.target.value});
 document.addEventListener('change',e=>{const id=e.target.id,s=state&&cur();if(id==='pron'){s.pron=e.target.checked;save();render()}else if(id==='voice'){state.set.voice=e.target.checked;save();if(!state.set.voice&&TTS.ok){clearTimeout(TTS.to);speechSynthesis.cancel()}}else if(id==='rstar'){RS.star=e.target.checked;renderRange()}else if(id==='st-timer'){state.set.timer=+e.target.value;save()}else if(id==='st-lock'){state.set.lock=+e.target.value;save()}});
 document.addEventListener('keydown',e=>{if(view!=='quiz'||!Q)return;if(!Q.done&&/^[1-8]$/.test(e.key))answer(+e.key-1);else if(Q.done&&(e.key==='Enter'||e.key===' ')&&!$('#q-fb').hidden){e.preventDefault();clearTimeout(Q.to);Q.idx++;nextQ()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='spass')$('[data-a="sgo"]').click();if(e.key==='Escape'){if(cur())$('#dlg').hidden=true;$('#evo').hidden=true}});
@@ -769,7 +814,7 @@ async function boot(hot){
  if(state.set.mon!==3){for(const x of state.students){const m=MO(x),st=Math.min(2,stageOf(sum(m.alloc)));if(!(st>=2&&/^s1_/.test(m.form)))m.form=formFor(st,m.alloc);m.stg=st;x.dex=(x.dex||[]).filter(d=>DEX.includes(d));if(st>=1&&!x.dex.includes('s0_base'))x.dex.unshift('s0_base');seenM(x,m)}state.set.mon=3;save()}
  if(state.set.mons!==1){for(const x of state.students)MO(x);state.set.mons=1;save()}
  window.claude?.hot?.snapshot?.(()=>state);
- $('#load').hidden=true;$('#app').hidden=false;show('home');syncInit();
+ $('#load').hidden=true;$('#app').hidden=false;evFromUrl();show('home');syncInit();
 }
 const start=d=>boot(d&&d.students?d:null);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
