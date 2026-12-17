@@ -69,7 +69,7 @@ button{cursor:pointer}
 @media(max-width:720px){.hero-in{grid-template-columns:minmax(0,1fr)}.stage{max-width:260px}}
 .dirbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px}
 .seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--cd);border:2px solid var(--ln);border-radius:16px;padding:4px}
-.seg button{border:0;background:none;border-radius:11px;padding:8px 14px;min-height:40px;font-weight:800;color:var(--mut)}.qnrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}.qnrow>span{font-weight:800}
+.seg button{border:0;background:none;border-radius:11px;padding:8px 14px;min-height:40px;font-weight:800;color:var(--mut)}.qnpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.qnpick .btn{min-height:72px;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center}.qnpick small{font-size:12px;font-weight:600;opacity:.8}
 .seg button[aria-pressed=true]{background:var(--co);color:#fff}
 .chk{display:inline-flex;gap:8px;align-items:center;font-weight:700;min-height:44px}.warnbox{background:#fff1ee;border:2px solid #e0715a;border-radius:14px;padding:10px 14px;font-size:14px;margin:8px 0}.vhelp{flex-basis:100%;font-size:14px;color:var(--mut)}.vhelp summary{cursor:pointer;font-weight:700;min-height:32px;display:inline-flex;align-items:center}.vhelp ul{margin:4px 0 0;padding-left:1.3em;display:grid;gap:2px}.chk input{width:22px;height:22px;accent-color:var(--co)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
@@ -476,8 +476,8 @@ function renderMode(){
  let tc='';
  if(MV==='R'||MV==='T'){const ok=cl===st.length,rec=s.stages[d]?.[MV==='T'?'TA:'+EVID:'RA:'+st.map(x=>x.key).join('+')];tc=`<div class="tcard"><h3>${MV==='T'?'特訓会のまとめテスト':'範囲まとめテスト'}</h3><p>範囲の全部から30問。9割で合格。${rec?`<b>合格ずみ（${fmt(rec.t)}・${rec.best}点）</b>`:''}</p><div class="row"><button class="btn" data-a="rall" ${ok?'':'disabled'}>まとめテストを受ける</button>${ok?'':'<span class="mut">全部のステージをクリアすると受けられます</span>'}</div></div>`}
  else{const F=s.finals[`${s.course}:${d}`],lk=F?.lock>Date.now(),ok=cl===st.length&&!lk;tc=`<div class="tcard"><h3>修了判定テスト</h3><p>コース全体から50問。95点以上で合格、2回続けて合格すると完全修得。不合格のあとは${state.set.lock}時間あけてから受けられます。</p><p><b>${finalInfo(s,s.course,d)}</b></p><div class="row"><button class="btn" data-a="final" ${ok?'':'disabled'}>修了判定テストを受ける</button>${cl<st.length?`<span class="mut">全${st.length}ステージのクリアで受けられます（いま ${cl}）</span>`:''}</div></div>`}
- el.innerHTML=head+`<div class="big4"><div><b>${c.n}</b><span>全部の語</span></div><div><b>${c.t}</b><span>履修（1回以上）</span></div><div><b>${c.m}</b><span>修得</span></div><div><b>${cl}/${st.length}</b><span>クリアしたステージ</span></div></div><div class="qnrow"><span>練習の問題数</span><div class="seg" role="group" aria-label="練習の問題数">${[[10,'10問'],[30,'30問'],[0,'全て']].map(([n,l])=>`<button data-a="qn" data-n="${n}" aria-pressed="${qnOf(s)===n}">${l}</button>`).join('')}</div></div>${rows}${tc}
- <p class="rule">1つの単語は2回続けて正解すると「修得」。間違えると修得が消えて、また練習に出ます。1回の練習は${qnOf(s)?qnOf(s)+'問':'ステージの全部の語'}・1問${state.set.timer}秒（句や文は＋5秒）。ステージの単語を全部修得すると確認テスト（20問・9割で合格）が受けられます。</p>`;
+ el.innerHTML=head+`<div class="big4"><div><b>${c.n}</b><span>全部の語</span></div><div><b>${c.t}</b><span>履修（1回以上）</span></div><div><b>${c.m}</b><span>修得</span></div><div><b>${cl}/${st.length}</b><span>クリアしたステージ</span></div></div>${rows}${tc}
+ <p class="rule">1つの単語は2回続けて正解すると「修得」。間違えると修得が消えて、また練習に出ます。練習は「練習する」を押したあとに問題数（10問・30問・全て）を選びます。1問${state.set.timer}秒（句や文は＋5秒）。ステージの単語を全部修得すると確認テスト（20問・9割で合格）が受けられます。</p>`;
 }
 
 /* ---------- 出題 ---------- */
@@ -815,16 +815,18 @@ function openDlg(){const s=cur();$('#d-in').innerHTML=`<h2>生徒を選ぶ</h2><
  <h3>生徒を追加</h3><div class="f2"><input id="n-name" placeholder="名前" aria-label="名前"><select id="n-grade" aria-label="学年"><option>中1</option><option selected>中2</option><option>中3</option></select><input id="n-room" placeholder="教室（なくてもよい）" aria-label="教室"></div><div class="row"><button class="btn" data-a="add">追加する</button><button class="btn g" data-a="close">閉じる</button></div><p class="mut">ほかの端末で学習している生徒は、先生からもらったログイン用QRを読み取ると、この端末でも続きから学習できます。</p>`;$('#dlg').hidden=false}
 
 /* ---------- 操作 ---------- */
+function stStart(s,kind,k){const st=modeStages(s)[+k],d=modeDir(s),sd=st.vf?'vf':d;startQuiz({kind,items:st.items,d,n:20,qn:qnOf(s),label:(MV==='F'?CN[s.course]+' ':'')+st.label,mode:MV,stageKey:st.key,sd})}
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,s=state&&cur();
  if(a==='go'){show(t.dataset.v)}
  else if(a==='who')openDlg();
- else if(a==='qn'){s.qn=+t.dataset.n;save();render()}
+ else if(a==='qn'){s.qn=+t.dataset.n;save();$('#dlg').hidden=true;stStart(s,'train',t.dataset.k)}
  else if(a==='dir'){s.dir=t.dataset.d;save();render()}
  else if(a==='course'){s.course=t.dataset.c;save();render()}
  else if(a==='mode'){MV=t.dataset.m;if(t.dataset.ev)EVID=t.dataset.ev;show('mode')}
  else if(a==='range')openRange();
- else if(a==='train'||a==='check'){const st=modeStages(s)[+t.dataset.k],d=modeDir(s),sd=st.vf?'vf':d;startQuiz({kind:a,items:st.items,d,n:20,qn:qnOf(s),label:(MV==='F'?CN[s.course]+' ':'')+st.label,mode:MV,stageKey:st.key,sd})}
+ else if(a==='train'){const st=modeStages(s)[+t.dataset.k],un=st.items.filter(it=>!s.prog[dd(it,modeDir(s))]?.[it.key]?.m).length;$('#d-in').innerHTML=`<h2>何問練習する？</h2><p class="mut">${esc(st.label)}・全部で${st.items.length}語（まだ修得していない語 ${un}）</p><div class="qnpick">${[[10,'10問'],[30,'30問'],[0,'全て']].map(([n,l])=>`<button class="btn${qnOf(s)===n?'':' g'}" data-a="qn" data-n="${n}" data-k="${t.dataset.k}">${l}${n===0?`<small>${st.items.length}問</small>`:''}</button>`).join('')}</div><div class="row"><button class="btn g" data-a="dclose">やめる</button></div>`;$('#dlg').hidden=false}
+ else if(a==='check')stStart(s,'check',t.dataset.k);
  else if(a==='rall'){const T=MV==='T',ev=T?evGet(EVID):null,st=T?evStages(ev):rangeStages(s);startQuiz({kind:'all',items:uniq(st.flatMap(x=>x.items)),d:s.dir,n:30,label:T?`特訓会「${ev?.title||''}」のまとめ`:'テスト範囲のまとめ',mode:T?'T':'R',stageKey:T?'TA:'+EVID:'RA:'+st.map(x=>x.key).join('+'),sd:s.dir})}
  else if(a==='final'){const d=modeDir(s);startQuiz({kind:'final',items:courseItems(s.course),d,n:50,label:CN[s.course]+'の修了判定',mode:'F',fk:`${s.course}:${d}`})}
  else if(a==='ch')answer(+t.dataset.i);
