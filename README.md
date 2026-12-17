@@ -200,3 +200,8 @@ npm run dev
 - 単語ごとに、迷いやすい誤答候補を最大6つ前もってつくっておき、出題のとき8択のうち3つまでをそこから入れる（残りは今までどおり同じ単元・同じ種類・全体から）。
 - 候補の選び方：つづりが似ている（quiet/quite、desert/dessert）・意味に同じ漢字がある・基本単語の分類が同じ（曜日どうしなど）・同じ単元・熟語は同じ単語を含むもの（look for/look at/look after）。品詞がそろうものだけにし、正解と同じ意味（意味が1つでも重なる、送りがなちがい、同じ英語）は外す。
 - `words.json` を作り直したら `pip install rapidfuzz` のあと `python3 scripts/build-confusables.py` を実行して `confuse.json` もコミットする。
+
+## 今後の案
+
+- 育てたモンスターでボス戦・友達と対戦：`docs/idea-battle.md`（未着手）
+- LINE リッチメニューから AI の学習提案（週2〜3回）：LINE のチャネルと AI の鍵を用意してから着手
