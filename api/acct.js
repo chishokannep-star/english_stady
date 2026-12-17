@@ -51,6 +51,16 @@ export default async function handler(req, res) {
       }
       return res.status(200).json({ ok: true, rev });
     }
+    if (op === 'lcode') {
+      // LINE とつなぐための6けたの番号（10分で消える）。生徒が LINE の公式アカウントに送る（api/line.js）
+      let code = null;
+      for (let i = 0; i < 5 && !code; i++) {
+        const c = String(100000 + Math.floor(Math.random() * 900000));
+        if ((await redis(['SET', `lc:${c}`, id, 'EX', '600', 'NX'])) === 'OK') code = c;
+      }
+      return res.status(200).json({ ok: Boolean(code), code, bot: process.env.LINE_BOT_ID || '', linked: Boolean(await redis(['GET', `lu:${id}`])) });
+    }
+    if (op === 'lstate') return res.status(200).json({ ok: true, ready: Boolean(process.env.LINE_CHANNEL_ACCESS_TOKEN), bot: process.env.LINE_BOT_ID || '', linked: Boolean(await redis(['GET', `lu:${id}`])) });
     if (op === 'rev') return res.status(200).json({ ok: true, rev: Number((await redis(['GET', `rev:${id}`])) || 0) });
     if (op === 'get') {
       const [cur, r, ro] = await Promise.all([redis(['GET', `stu:${id}`]), redis(['GET', `rev:${id}`]), redis(['HGET', 'roster', id])]);

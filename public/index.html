@@ -415,7 +415,7 @@ function renderHome(){
  <div class="mini">${STATS.map(([k,n])=>`<span>${icon(k)}${n}<b>${M.alloc[k]}</b></span>`).join('')}</div>
  <div class="ganr"><span>${ganIc}がんばり<b>Lv${gi.lv}</b></span><span>きょう<b>${ganSum(gi.today)}/${GAN_DAY}</b></span><span>れんぞく<b>${gi.streak}日</b></span></div>
  <div class="spb"><span class="pill">育成ポイント<b>${s.sp}</b></span><button class="btn y" data-a="go" data-v="grow">モンスターを育てる</button></div>`;
- $('#h-dir').innerHTML=dirSeg(s);renderHomeEv(s);
+ $('#h-dir').innerHTML=dirSeg(s)+(AC.on&&s.acct&&!s.sample?`<button class="btn sm g" data-a="lineopen">${AC.line?'LINE：つながっています':'LINEとつなぐ'}</button>`:'');renderHomeEv(s);
  const rs=rangeStages(s),rc=cnt(s,rs,s.dir),rcl=rs.filter(x=>cleared(s,x,s.dir)).length;
  $('#h-range').innerHTML=`<h2>テスト範囲モード</h2><p class="mut">定期テストの範囲を選んで、全部を修得するまで練習します。</p>
  ${rs.length?`<div class="chips">${rs.map(x=>`<span class="cp">${esc(x.label)}</span>`).join('')}</div>${pbar(rc)}<p class="nums"><span>全<b>${rc.n}</b></span><span>履修<b>${rc.t}</b></span><span>修得<b>${rc.m}</b></span><span>クリア<b>${rcl}/${rs.length}</b></span></p>
@@ -694,7 +694,7 @@ async function acLogin(){const q=new URLSearchParams(location.search),c=q.get('l
  state.cur=id;pend={pow:0,def:0,spd:0,wis:0};try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
  const n=state.students.find(x=>x.id===id);$('#dlg').hidden=true;show('home');toast(`${n.name}さんでログインしました`)}
 async function acInit(){try{const r=await fetch('/api/acct',{cache:'no-store'});AC.on=!!(await r.json()).ready}catch(e){AC.on=false}
- await acLogin();if(!AC.on)return;await acFlush();await acPull();render();
+ await acLogin();if(!AC.on)return;await acFlush();await acPull();render();lineState();
  document.addEventListener('visibilitychange',()=>{if(document.hidden)acFlush(true);else acPull()});setInterval(acPull,120000)}
 const acLine=()=>{if(!AC.on)return 'サーバー保存：未接続（この端末の中だけに保存）';const a=state.students.filter(x=>x.acct&&!x.sample);return `サーバー保存：QRログインの生徒 ${a.length}人${a.some(x=>x.acct.dirty)?'（送信待ちあり）':'（すべて保存ずみ）'}`};
 /* ---------- 生徒名簿（サーバー） ----------
@@ -714,12 +714,18 @@ function staffRoster(){
  <div class="row"><button class="btn sm g" data-a="ro-all">表示中の${sh.length}人を選ぶ</button><button class="btn sm g" data-a="ro-none" ${n?'':'disabled'}>選択をはずす</button><button class="btn" data-a="ro-print" ${n?'':'disabled'}>選んだ${n}人のQRカードを印刷</button></div>
  <div class="scroll"><table class="stack"><thead><tr><th>選ぶ</th><th>名前</th><th>学年</th><th>教室</th><th>状況</th>${adm?'<th></th>':''}</tr></thead><tbody>${sh.map(x=>`<tr><td><input type="checkbox" class="ro-ck" data-id="${x.id}" ${RO.sel.has(x.id)?'checked':''} aria-label="${esc(x.name)}を選ぶ"></td><td><b>${esc(x.name)}</b></td><td>${esc(x.grade)}</td><td>${esc(x.room||'')}</td><td>${x.rev?'ログインずみ':'まだ'}</td>${adm?`<td><button class="btn sm g" data-a="ro-rot" data-id="${x.id}">QR作り直し</button><button class="btn sm g" data-a="ro-del" data-id="${x.id}">削除</button></td>`:''}</tr>`).join('')||`<tr><td>${RO.list.length?'条件に合う生徒がいません':'まだ名簿に生徒がいません'}</td></tr>`}</tbody></table></div>
  ${adm?`<details class="adm"><summary><b>名簿に生徒を登録する（管理者）</b></summary><p class="mut">1行に1人、「名前,学年,教室」の順で入れてください（タブ区切りでも可。スプレッドシートから貼り付けられます）。学年は 中1・中2・中3・小学校。</p><textarea id="ro-add" rows="6" style="width:100%" placeholder="山田 花子,中2,佐世保駅前校&#10;佐藤 一郎,中1,日宇校"></textarea><div class="row"><button class="btn" data-a="ro-add">登録する</button></div>
- ${loc.length?`<p class="mut">この端末で学習している名簿にない生徒：${loc.map(x=>esc(x.name)).join('、')}</p><div class="row"><button class="btn g" data-a="ro-mig">この端末の生徒を、学習記録ごと名簿に入れる（${loc.length}人）</button></div>`:''}</details>`:''}</div>`}
+ ${loc.length?`<p class="mut">この端末で学習している名簿にない生徒：${loc.map(x=>esc(x.name)).join('、')}</p><div class="row"><button class="btn g" data-a="ro-mig">この端末の生徒を、学習記録ごと名簿に入れる（${loc.length}人）</button></div>`:''}<h4>LINE</h4><p class="mut">LINEの鍵を設定したあと1回押すと、LINEのトーク画面の下にメニュー（次なにやる？／今週の記録／アプリを開く）が出ます。</p><div class="row"><button class="btn g" data-a="linesetup">LINEのリッチメニューを設定</button></div></details>`:''}</div>`}
 async function roAddText(){const t=$('#ro-add').value,rows=t.split(/\r?\n/).map(l=>l.split(/[,\t、，]/).map(x=>x.trim())).filter(a=>a[0]).map(([name,grade,room])=>({name,grade:(grade||'').replace(/[１２３]/g,c=>'１２３'.indexOf(c)+1),room:room||''}));
  if(!rows.length){toast('名前を入れてください');return}const bad=rows.filter(r=>!['中1','中2','中3','小学校'].includes(r.grade));if(bad.length&&!confirm(`学年が読み取れない行が${bad.length}行あります（中1として登録します）。続けますか？`))return;
  const {j}=await roApi({op:'add',rows});if(j.ok){toast(`${j.added.length}人を登録しました`);roLoad()}else toast('登録できませんでした')}
 async function roMigrate(){const loc=state.students.filter(x=>!x.sample&&!RO.list.some(y=>y.id===x.id));const rows=loc.map(x=>({id:x.id,name:x.name,grade:x.grade,room:x.room||'',tok:x.acct?.tok||acTok(),data:x.acct?undefined:acBody(x)}));
  const {j}=await roApi({op:'add',rows});if(!j.ok){toast('名簿に入れられませんでした');return}for(const e of j.added){const x=state.students.find(y=>y.id===e.id);if(x){if(!x.acct)x.acct={tok:e.tok,rev:1,dirty:0};else x.acct.tok=e.tok}}save();toast(`${j.added.length}人を名簿に入れました`);roLoad()}
+/* ---------- LINE とつなぐ（api/line.js）：6けたの番号を出し、生徒が英単語トレーニングの LINE 公式アカウントに送る ---------- */
+async function lineOpen(){const s=cur();if(!s?.acct)return;const {j}=await acApi({op:'lcode',id:s.id,tok:s.acct.tok});if(!j.ok){toast('番号を出せませんでした。通信を確かめてください');return}
+ const bot=j.bot?`https://line.me/R/ti/p/${encodeURIComponent(j.bot)}`:'';
+ $('#d-in').innerHTML=`<h2>LINEとつなぐ</h2>${j.linked?'<p><b>いまLINEとつながっています。</b>つなぎ直すときは、下の番号を送ってください。</p>':''}<ol><li>英単語トレーニングのLINE公式アカウントを友だち追加する${bot?`<div class="row"><a class="btn sm" href="${esc(bot)}" target="_blank" rel="noopener">友だち追加する</a></div><div class="evq">${evQR(bot)}</div>`:''}</li><li>トークに、この番号を送る（10分で使えなくなります）</li></ol><p style="font-size:44px;font-weight:800;letter-spacing:.2em;text-align:center;margin:8px 0">${j.code}</p><p class="mut">つながると、週に2〜3回「次にやること」が届きます。メニューの「次なにやる？」でも聞けます。LINEには名前と学習の数字だけが届きます。</p><div class="row"><button class="btn" data-a="dclose">閉じる</button></div>`;
+ $('#dlg').hidden=false}
+async function lineState(){const s=cur();if(!AC.on||!s?.acct||s.sample)return;const {j}=await acApi({op:'lstate',id:s.id,tok:s.acct.tok});const v=!!(j.ok&&j.linked);if(v!==!!AC.line){AC.line=v;if(view==='home')renderHome()}}
 let SQR=null;
 function staffQR(){const s=state.students.find(x=>x.id===SQR);if(!s?.acct)return '';const u=acUrl(s);return `<div class="card"><h3>${esc(s.name)}さんのログイン用QR</h3><div class="evq">${evQR(u)}<div style="flex:1;min-width:220px"><p class="mut">生徒の端末（家のスマホ・タブレットなど）で読み取ると、${esc(s.name)}さんの記録で続きから学習できます。人に見せないように渡してください。</p><input readonly value="${esc(u)}" aria-label="ログイン用リンク" onclick="this.select()"><div class="row"><button class="btn sm" data-a="qrprint" data-id="${s.id}">このカードを印刷</button><button class="btn sm g" data-a="qrclose">閉じる</button></div></div></div></div>`}
 function qrPrint(list){const w=window.open('','_blank');if(!w){toast('印刷用の画面を開けませんでした（ポップアップを許可してください）');return}
@@ -845,6 +851,8 @@ document.addEventListener('click',e=>{
  else if(a==='evnew')openRange(true);
  else if(a==='sqr'){if(!AC.on){toast('サーバー保存の設定が済むと使えます');return}const x=state.students.find(y=>y.id===t.dataset.id);if(x)acIssue(x).then(ok=>{if(ok){SQR=x.id;renderStaff();setTimeout(()=>$('#s-in .evq')?.scrollIntoView({behavior:'smooth',block:'center'}),0)}})}
  else if(a==='qrclose'){SQR=null;renderStaff()}
+ else if(a==='lineopen')lineOpen();
+ else if(a==='linesetup'){(async()=>{if(!confirm('LINEのリッチメニューを設定します（前のメニューは消えます）。よろしいですか？'))return;try{const r=await fetch('/api/line-setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:SKEY})});const j=await r.json();toast(j.ok?'リッチメニューを設定しました':'設定できませんでした：'+(j.detail||j.reason||r.status))}catch(e){toast('設定できませんでした')}})()}
  else if(a==='ro-all'){for(const x of roShown())RO.sel.add(x.id);renderStaff()}
  else if(a==='ro-none'){RO.sel.clear();renderStaff()}
  else if(a==='ro-print'){qrPrint(RO.list.filter(x=>RO.sel.has(x.id)))}

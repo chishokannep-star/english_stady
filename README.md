@@ -205,3 +205,11 @@ npm run dev
 
 - 育てたモンスターでボス戦・友達と対戦：`docs/idea-battle.md`（未着手）
 - LINE リッチメニューから AI の学習提案（週2〜3回）：LINE のチャネルと AI の鍵を用意してから着手
+
+## LINE（英単語トレーニングの公式アカウント）
+
+- Webhook：`api/line.js`（URL は `https://english-stady.vercel.app/api/line`）。友だち追加でつなぎ方を返し、生徒がアプリの「LINEとつなぐ」で出る6けたの番号（10分有効、`lc:番号`）を送ると、LINE のユーザーと生徒をつなぐ（`line:ユーザーID` → 生徒id、`lu:生徒id` → ユーザーID）。「解除」と送るとはずれる。
+- リッチメニュー：左から「次なにやる？」（AI の提案を返信）・「今週の記録」・「アプリを開く」。画像は `public/line/richmenu.png`。管理者が職員画面の「LINEのリッチメニューを設定」を1回押すとつくられる（`api/line-setup.js`）。
+- 自動の提案：月・水・金の 18:00（日本時間）に、つないだ生徒全員へ送る（`api/line-cron.js`、`vercel.json` の crons）。送った通数は LINE の料金プランの無料メッセージに入る（無料プランは月200通、ライトプランは5,000通）。返信（メニューを押したときの答え）は通数に入らない。
+- AI：`api/_lib.js` の `suggest`。Claude（`AI_MODEL`、既定 `claude-haiku-5-5`）に、学年・目標・直近7日の問題数と正解率・学習日数・最後の学習からの日数・修得数・学年コースの修得数・まちがいの多い単語だけを渡す。名前は渡さず、こちらで「○○さん、」を付ける。鍵がないときは決まった文で返す。
+- 環境変数：`LINE_CHANNEL_SECRET`・`LINE_CHANNEL_ACCESS_TOKEN`・`LINE_BOT_ID`（@から始まるベーシックID。アプリの友だち追加ボタンに使う）・`ANTHROPIC_API_KEY`・`CRON_SECRET`（自動送信の合言葉。長めの英数字）。
