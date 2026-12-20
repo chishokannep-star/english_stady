@@ -12,13 +12,15 @@ export default async function handler(req, res) {
     // 前につくったメニューは消す
     const old = await lineApi('/v2/bot/richmenu/list', null, 'GET');
     for (const m of (old && old.richmenus) || []) await lineApi(`/v2/bot/richmenu/${m.richMenuId}`, null, 'DELETE');
-    const w = Math.floor(2500 / 3);
+    // 大・4分割（2500×1686）。左上 次なにやる？ / 右上 今週の記録 / 左下 ランキング / 右下 アプリを開く
+    const w = 1250, h = 843;
     const menu = await lineApi('/v2/bot/richmenu', {
-      size: { width: 2500, height: 843 }, selected: true, name: '英単語トレーニング', chatBarText: 'メニュー',
+      size: { width: 2500, height: 1686 }, selected: true, name: '英単語トレーニング', chatBarText: 'メニュー',
       areas: [
-        { bounds: { x: 0, y: 0, width: w, height: 843 }, action: { type: 'postback', data: 'next', displayText: '次なにやる？' } },
-        { bounds: { x: w, y: 0, width: w, height: 843 }, action: { type: 'postback', data: 'week', displayText: '今週の記録' } },
-        { bounds: { x: w * 2, y: 0, width: 2500 - w * 2, height: 843 }, action: { type: 'uri', uri: APP_URL } },
+        { bounds: { x: 0, y: 0, width: w, height: h }, action: { type: 'postback', data: 'next', displayText: '次なにやる？' } },
+        { bounds: { x: w, y: 0, width: w, height: h }, action: { type: 'postback', data: 'week', displayText: '今週の記録' } },
+        { bounds: { x: 0, y: h, width: w, height: h }, action: { type: 'postback', data: 'rank', displayText: 'ランキング' } },
+        { bounds: { x: w, y: h, width: w, height: h }, action: { type: 'uri', uri: APP_URL } },
       ],
     });
     const img = Buffer.from(await (await fetch(`${APP_URL}/line/richmenu.png`)).arrayBuffer());

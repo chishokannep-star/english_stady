@@ -1,8 +1,9 @@
 // 生徒の学習データをサーバー（Upstash Redis）に置いて、QR コードでログインした端末どうしでそろえる。
 // Vercel の環境変数（Marketplace の Upstash for Redis を接続すると自動で入る）:
 //   KV_REST_API_URL / KV_REST_API_TOKEN（または UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN）
-// キー: stu:<id> 生徒データ(JSON) / rev:<id> 版の番号 / tok:<id> ログイン用の合言葉の SHA-256
+// キー: stu:<id> 生徒データ(JSON) / rev:<id> 版の番号 / tok:<id> ログイン用の合言葉の SHA-256 / rk（ハッシュ）ランキング用の要約
 import { createHash } from 'node:crypto';
+import { cleanRank, rankRows } from './_rank.js';
 
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -41,6 +42,8 @@ export default async function handler(req, res) {
       const data = typeof b.data === 'string' ? b.data : JSON.stringify(b.data ?? null);
       if (data.length > MAX) return res.status(413).json({ ok: false, reason: 'too_large' });
       if (b.data == null) {
+        const rk0 = cleanRank(b.rk);
+        if (rk0) await redis(['HSET', 'rk', id, JSON.stringify(rk0)]);
         const rev = Number((await redis(['GET', `rev:${id}`])) || 0);
         return res.status(200).json({ ok: true, rev });
       }
@@ -49,8 +52,11 @@ export default async function handler(req, res) {
         const [cur, r] = await Promise.all([redis(['GET', `stu:${id}`]), redis(['GET', `rev:${id}`])]);
         return res.status(409).json({ ok: false, reason: 'conflict', rev: Number(r || 0), data: cur ? JSON.parse(cur) : null });
       }
+      const rk = cleanRank(b.rk);
+      if (rk) await redis(['HSET', 'rk', id, JSON.stringify(rk)]);
       return res.status(200).json({ ok: true, rev });
     }
+    if (op === 'rank') return res.status(200).json({ ok: true, ...rankRows(await redis(['HGETALL', 'rk']), id) });
     if (op === 'lcode') {
       // LINE とつなぐための6けたの番号（10分で消える）。生徒が LINE の公式アカウントに送る（api/line.js）
       let code = null;

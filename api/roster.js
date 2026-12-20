@@ -92,6 +92,7 @@ export default async function handler(req, res) {
       const ids = (Array.isArray(b.ids) ? b.ids : []).filter((x) => ID.test(x)).slice(0, 500);
       for (const id of ids) {
         await redis(['HDEL', 'roster', id]);
+        await redis(['HDEL', 'rk', id]);
         await redis(['DEL', `tok:${id}`, `stu:${id}`, `rev:${id}`]);
       }
       return res.status(200).json({ ok: true, n: ids.length });

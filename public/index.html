@@ -46,6 +46,7 @@ button{cursor:pointer}
     <button class="tab" data-a="go" data-v="home">ホーム</button>
     <button class="tab" data-a="go" data-v="grow">育成</button>
     <button class="tab" data-a="go" data-v="rec">記録</button>
+    <button class="tab" data-a="go" data-v="rank">ランキング</button>
     <button class="tab" data-a="go" data-v="staff">職員</button>
   </nav>
   <button class="who" id="who" data-a="who">生徒を選ぶ</button>
@@ -69,7 +70,10 @@ button{cursor:pointer}
 @media(max-width:720px){.hero-in{grid-template-columns:minmax(0,1fr)}.stage{max-width:260px}}
 .dirbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px}
 .seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--cd);border:2px solid var(--ln);border-radius:16px;padding:4px}
-.seg button{border:0;background:none;border-radius:11px;padding:8px 14px;min-height:40px;font-weight:800;color:var(--mut)}.qnpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.qnpick .btn{min-height:72px;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center}.qnpick small{font-size:12px;font-weight:600;opacity:.8}
+.seg button{border:0;background:none;border-radius:11px;padding:8px 14px;min-height:40px;font-weight:800;color:var(--mut)}.rk{display:grid;gap:14px}.rkme{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--cd);border:2px solid var(--ln);border-radius:18px;padding:12px 16px}.rkme .mon{width:64px}.rkme b{font-size:18px}
+.rklist{display:grid;gap:6px;margin:0;padding:0;list-style:none}.rklist li{display:grid;grid-template-columns:48px 48px 1fr auto;gap:10px;align-items:center;background:var(--bg);border:2px solid var(--ln);border-radius:14px;padding:6px 12px}.rklist li.me{border-color:var(--co);background:var(--sky)}.rklist .no{font-weight:900;font-size:20px;text-align:center}.rklist li:nth-child(-n+3) .no{color:#c98a00}.rklist .mon{width:44px}.rklist small{display:block;color:var(--mut)}.rklist .v{font-weight:900;font-size:18px;white-space:nowrap}.rkgap{text-align:center;color:var(--mut)}
+.news{display:grid;gap:10px}.news .tag{display:inline-block;background:var(--yel);border-radius:99px;padding:2px 10px;font-weight:800;font-size:13px;width:max-content}
+.qnpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.qnpick .btn{min-height:72px;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center}.qnpick small{font-size:12px;font-weight:600;opacity:.8}
 .seg button[aria-pressed=true]{background:var(--co);color:#fff}
 .chk{display:inline-flex;gap:8px;align-items:center;font-weight:700;min-height:44px}.warnbox{background:#fff1ee;border:2px solid #e0715a;border-radius:14px;padding:10px 14px;font-size:14px;margin:8px 0}.vhelp{flex-basis:100%;font-size:14px;color:var(--mut)}.vhelp summary{cursor:pointer;font-weight:700;min-height:32px;display:inline-flex;align-items:center}.vhelp ul{margin:4px 0 0;padding-left:1.3em;display:grid;gap:2px}.chk input{width:22px;height:22px;accent-color:var(--co)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
@@ -168,6 +172,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}}
 </style>
 <section id="v-rec" class="view band" hidden><div class="wrap rec" id="c-in"></div></section>
+<section id="v-rank" class="view band" hidden><div class="wrap rk" id="k-in"></div></section>
 <section id="v-staff" class="view band" hidden><div class="wrap rec" id="s-in"></div></section>
 
 <style>
@@ -399,7 +404,7 @@ function seedState(){
 
 /* ---------- 画面の切りかえ ---------- */
 function show(v){view=v;document.body.classList.remove('inq');$$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('.tab').forEach(x=>x.dataset.v===v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));window.scrollTo(0,0);render()}
-function render(){const s=cur();$('#who').hidden=!s;if(!s&&view!=='staff'){openStart();return}if(s)$('#who').textContent=s.name+' ▾';({home:renderHome,mode:renderMode,grow:renderGrow,rec:renderRec,staff:renderStaff,range:renderRange}[view]||(()=>{}))()}
+function render(){const s=cur();$('#who').hidden=!s;if(!s&&view!=='staff'){openStart();return}if(s)$('#who').textContent=s.name+' ▾';({home:renderHome,mode:renderMode,grow:renderGrow,rec:renderRec,rank:renderRank,staff:renderStaff,range:renderRange}[view]||(()=>{}))()}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
 const dirSeg=s=>`<div class="seg" role="group" aria-label="出題の向き">${['ej','je'].map(d=>`<button data-a="dir" data-d="${d}" aria-pressed="${s.dir===d}">${DIRN[d]}</button>`).join('')}</div><label class="chk"><input type="checkbox" id="pron" ${s.pron?'checked':''}>発音（カナ）を表示</label>${TTS.ok?`<label class="chk"><input type="checkbox" id="voice" ${state.set.voice?'checked':''}>英語を読み上げる</label><button class="btn sm g" data-a="voicetest">音を試す</button>`:''}${voiceHelp()}`;
 const pbar=(c,cls='')=>`<div class="bar ${cls}"><i class="t" style="width:${pct(c.t,c.n)}%"></i><i class="m" style="width:${pct(c.m,c.n)}%"></i></div>`;
@@ -674,13 +679,48 @@ function renderRec(){const s=cur();$('#c-in').innerHTML=`<div><h2>${esc(s.name)}
    ほかの端末で新しい記録があるとき（版の番号 rev が進んでいるとき）は、サーバーの記録を読み込む */
 const AC={on:false,t:null,busy:false};
 const acBody=s=>{const {acct,...d}=s;let j=JSON.stringify(d);while(j.length>850000&&d.log.length>500){d.log=d.log.slice(Math.floor(d.log.length/4));j=JSON.stringify(d)}return j};
+/* ---------- ランキング（QRでログインしている生徒だけ。名前はニックネーム） ---------- */
+const RKT=[['wn','今週の修得','語'],['tm','累計の修得','語'],['ml','モンスターLv','Lv'],['gl','がんばりLv','Lv']];
+let RK={k:'wn',sc:'g',data:null,at:0,busy:false};
+function wkKey(t=Date.now()){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return dayKey(+d)}
+const nickDef=s=>{let h=0;for(const c of String(s.id))h=(h*31+c.charCodeAt(0))%1000;return `${s.nickBase||'えいたん'}${String(h).padStart(3,'0')}`};
+const nickOf=s=>s.nick||nickDef(s);
+function rkOf(s){if(s.sample)return null;const wk=wkKey();let tm=0,wn=0;for(const P of Object.values(s.prog||{}))for(const p of Object.values(P))if(p.m){tm++;if(p.md&&p.md>=wk)wn++}
+ let best=MO(s);for(const m of s.mons||[])if(sum(m.alloc)>sum(best.alloc))best=m;
+ return {nick:nickOf(s),grade:s.grade,tm,wk,wn,ml:sum(best.alloc),look:lookM(s,best),mname:nameM(s,best),gl:ganInfo(s).lv}}
+async function rkSend(){const s=cur();if(!AC.on||!s?.acct||s.sample)return;await acApi({op:'put',id:s.id,tok:s.acct.tok,data:null,rk:rkOf(s)})}
+async function rkLoad(force){const s=cur();if(!AC.on||!s?.acct||RK.busy)return;if(!force&&RK.data&&RK.id===s.id&&Date.now()-RK.at<60000)return;RK.busy=true;
+ try{await acFlush();await rkSend();const {j}=await acApi({op:'rank',id:s.id,tok:s.acct.tok});if(j.ok){RK.data=j;RK.at=Date.now();RK.id=s.id}}finally{RK.busy=false}if(view==='rank')renderRank()}
+function rkRanked(rows,k){const a=rows.filter(r=>r[k]>0).sort((x,y)=>y[k]-x[k]);let last=null,no=0;return a.map((r,i)=>{if(r[k]!==last){no=i+1;last=r[k]}return {...r,no}})}
+function renderRank(){const s=cur(),el=$('#k-in');
+ const head=`<div><h2>ランキング</h2><p class="mut">QRでログインしている人のランキングです。名前はニックネームで出ます。</p></div>`;
+ if(!s.acct||s.sample){el.innerHTML=head+`<div class="card"><p>ランキングに参加できるのは、先生からもらったQRでログインしている人だけです。</p></div>`;return}
+ if(!AC.on){el.innerHTML=head+`<div class="card"><p>いまはランキングを読み込めません。インターネットにつながっているか確かめてください。</p></div>`;return}
+ if(!RK.data||RK.id!==s.id){el.innerHTML=head+`<p class="mut">読み込んでいます…</p>`;rkLoad();return}
+ const [k,lab,unit]=RKT.find(x=>x[0]===RK.k),rows=RK.data.rows||[],me=rows.find(r=>r.me)||{};
+ const pool=RK.sc==='g'&&s.grade?rows.filter(r=>r.grade===s.grade):rows,list=rkRanked(pool,k),mine=list.find(r=>r.me);
+ const val=r=>unit==='Lv'?`Lv${r[k]}`:`${r[k]}${unit}`;
+ const li=r=>`<li class="${r.me?'me':''}"><span class="no">${r.no}</span>${mon(r.look||'egg',{thumb:1})}<span><b>${esc(r.nick)}${r.me?'（あなた）':''}</b><small>${esc(r.grade||'')}${k==='ml'&&r.mname?'・'+esc(r.mname):''}</small></span><span class="v">${val(r)}</span></li>`;
+ const top=list.slice(0,30),tail=mine&&mine.no>30?`<li class="rkgap">…</li>${li(mine)}`:'';
+ el.innerHTML=head+`<div class="rkme">${mon(look(s),{thumb:1})}<div><small class="mut">あなたのニックネーム</small><br><b>${esc(nickOf(s))}</b></div><button class="btn sm g" data-a="nick">ニックネームを変える</button><span class="mut">${mine?`${lab}：${mine.no}位（${val(mine)}）`:`${lab}：まだ順位がありません`}</span></div>
+ <div class="seg" role="group" aria-label="ランキングの種類">${RKT.map(([x,l])=>`<button data-a="rkk" data-k="${x}" aria-pressed="${RK.k===x}">${l}</button>`).join('')}</div>
+ <div class="seg" role="group" aria-label="範囲">${[['g',`${esc(s.grade||'')}の中`],['a','全員']].map(([x,l])=>`<button data-a="rksc" data-k="${x}" aria-pressed="${RK.sc===x}">${l}</button>`).join('')}</div>
+ ${k==='wn'?`<p class="mut">月曜日から今日までに修得した単語の数です（${esc(RK.data.wk||'')}の週）。</p>`:k==='gl'?'<p class="mut">がんばりLvは最近2週間のがんばりで決まります。</p>':''}
+ ${top.length?`<ol class="rklist">${top.map(li).join('')}${tail}</ol>`:'<p>まだランキングに入っている人がいません。</p>'}
+ <div class="row"><button class="btn g sm" data-a="rkre">最新にする</button><span class="mut">${fmt(RK.at)} の時点</span></div>`;rkLoad()}
+function nickDlg(){const s=cur();$('#d-in').innerHTML=`<h2>ニックネームを変える</h2><p>ランキングに出る名前です。本名や、人がいやな気持ちになる言葉は使わないでください。</p><div class="f2"><input id="nk-in" maxlength="10" value="${esc(nickOf(s))}" aria-label="ニックネーム（10文字まで）"></div><p class="mut">10文字まで</p><div class="row"><button class="btn" data-a="nickok">決める</button><button class="btn g" data-a="dclose">やめる</button></div>`;$('#dlg').hidden=false;$('#nk-in').focus()}
+/* ---------- お知らせ（新しいお知らせを1回だけポップアップで出す） ---------- */
+const NEWS=[{id:'rank-2026-12',title:'ランキングができました！',body:'<p>「今週の修得」「累計の修得」「モンスターLv」「がんばりLv」で、同じ学年の人や全員と順位をくらべられます。</p><p>上の「ランキング」タブか、LINEのメニューの「ランキング」から見られます。名前はニックネームで出るので、好きな名前に変えておこう。</p><p class="mut">ランキングに参加できるのは、先生からもらったQRでログインしている人だけです。</p>',btn:['ランキングを見る','rank']}];
+function newsShow(){const s=cur();if(!s||!$('#dlg').hidden||view==='quiz')return;const seen=state.set.news||[],n=NEWS.find(x=>!seen.includes(x.id));if(!n)return;
+ $('#d-in').innerHTML=`<div class="news"><span class="tag">お知らせ</span><h2>${n.title}</h2>${n.body}<div class="row">${n.btn?`<button class="btn" data-a="newsgo" data-id="${n.id}" data-v="${n.btn[1]}">${n.btn[0]}</button>`:''}<button class="btn g" data-a="newsok" data-id="${n.id}">とじる</button></div></div>`;$('#dlg').hidden=false}
+function newsSeen(id){state.set.news=[...(state.set.news||[]),id].slice(-30);save();$('#dlg').hidden=true}
 async function acApi(o){try{const r=await fetch('/api/acct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),keepalive:o.keep});return {st:r.status,j:await r.json().catch(()=>({}))}}catch(e){return {st:0,j:{}}}}
 const acTok=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const acUrl=s=>`${location.origin}${location.pathname}?login=${s.id}.${s.tok||s.acct.tok}`;
 function acReplace(s,data,rev){const i=state.students.indexOf(s);if(i<0||!data)return;state.students[i]={...data,id:s.id,acct:{...s.acct,rev,dirty:0}};if(state.cur===s.id)pend={pow:0,def:0,spd:0,wis:0};try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function acPush(){if(!AC.on||!state)return;const s=cur();if(!s?.acct||s.sample)return;s.acct.dirty=1;clearTimeout(AC.t);AC.t=setTimeout(acFlush,3000)}
 async function acFlush(keep){if(!AC.on||AC.busy)return;AC.busy=true;try{for(const s of state.students.filter(x=>x.acct?.dirty&&!x.sample)){
- const {st,j}=await acApi({op:'put',id:s.id,tok:s.acct.tok,base:s.acct.rev||0,data:acBody(s),keep});
+ const {st,j}=await acApi({op:'put',id:s.id,tok:s.acct.tok,base:s.acct.rev||0,data:acBody(s),rk:rkOf(s),keep});
  if(j.ok){s.acct.rev=j.rev;s.acct.dirty=0}else if(j.reason==='conflict'&&j.data){acReplace(s,j.data,j.rev);toast('ほかの端末の新しい記録を読み込みました');render()}}
  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}finally{AC.busy=false}}
 async function acPull(){if(!AC.on)return;const s=cur();if(!s?.acct||s.sample||s.acct.dirty)return;const {j}=await acApi({op:'rev',id:s.id,tok:s.acct.tok});if(j.ok&&j.rev>(s.acct.rev||0)){const g=await acApi({op:'get',id:s.id,tok:s.acct.tok});if(g.j.ok&&g.j.data){acReplace(s,g.j.data,g.j.rev);toast('ほかの端末の新しい記録を読み込みました');render()}}}
@@ -696,7 +736,7 @@ async function acLogin(){const q=new URLSearchParams(location.search),c=q.get('l
  state.cur=id;pend={pow:0,def:0,spd:0,wis:0};try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
  const n=state.students.find(x=>x.id===id);$('#dlg').hidden=true;show('home');toast(`${n.name}さんでログインしました`)}
 async function acInit(){try{const r=await fetch('/api/acct',{cache:'no-store'});AC.on=!!(await r.json()).ready}catch(e){AC.on=false}
- await acLogin();if(!AC.on)return;await acFlush();await acPull();render();lineState();
+ await acLogin();if(!AC.on)return;await acFlush();await acPull();rkSend();render();lineState();
  document.addEventListener('visibilitychange',()=>{if(document.hidden)acFlush(true);else acPull()});setInterval(acPull,120000)}
 const acLine=()=>{if(!AC.on)return 'サーバー保存：未接続（この端末の中だけに保存）';const a=state.students.filter(x=>x.acct&&!x.sample);return `サーバー保存：QRログインの生徒 ${a.length}人${a.some(x=>x.acct.dirty)?'（送信待ちあり）':'（すべて保存ずみ）'}`};
 /* ---------- 生徒名簿（サーバー） ----------
@@ -820,6 +860,13 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,s=state&&cur();
  if(a==='go'){show(t.dataset.v)}
  else if(a==='who')openDlg();
+ else if(a==='rkk'){RK.k=t.dataset.k;renderRank()}
+ else if(a==='rksc'){RK.sc=t.dataset.k;renderRank()}
+ else if(a==='rkre')rkLoad(true);
+ else if(a==='nick')nickDlg();
+ else if(a==='nickok'){const v=$('#nk-in').value.replace(/[<>]/g,'').trim().slice(0,10);s.nick=v||undefined;save();$('#dlg').hidden=true;RK.at=0;rkLoad(true);toast('ニックネームを変えました')}
+ else if(a==='newsok')newsSeen(t.dataset.id);
+ else if(a==='newsgo'){newsSeen(t.dataset.id);show(t.dataset.v)}
  else if(a==='qn'){s.qn=+t.dataset.n;save();$('#dlg').hidden=true;stStart(s,'train',t.dataset.k)}
  else if(a==='dir'){s.dir=t.dataset.d;save();render()}
  else if(a==='course'){s.course=t.dataset.c;save();render()}
@@ -902,7 +949,7 @@ async function boot(hot){
  if(state.set.mon!==3){for(const x of state.students){const m=MO(x),st=Math.min(2,stageOf(sum(m.alloc)));if(!(st>=2&&/^s1_/.test(m.form)))m.form=formFor(st,m.alloc);m.stg=st;x.dex=(x.dex||[]).filter(d=>DEX.includes(d));if(st>=1&&!x.dex.includes('s0_base'))x.dex.unshift('s0_base');seenM(x,m)}state.set.mon=3;save()}
  if(state.set.mons!==1){for(const x of state.students)MO(x);state.set.mons=1;save()}
  window.claude?.hot?.snapshot?.(()=>state);
- $('#load').hidden=true;$('#app').hidden=false;evFromUrl();show('home');syncInit();acInit();
+ $('#load').hidden=true;$('#app').hidden=false;evFromUrl();const qv=new URLSearchParams(location.search).get('v');show(qv==='rank'?'rank':'home');if(qv)history.replaceState(null,'',location.pathname);syncInit();acInit().then(newsShow);
 }
 const start=d=>boot(d&&d.students?d:null);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

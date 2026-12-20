@@ -2,8 +2,9 @@
 // Webhook URL: https://english-stady.vercel.app/api/line
 // 環境変数: LINE_CHANNEL_SECRET・LINE_CHANNEL_ACCESS_TOKEN・ANTHROPIC_API_KEY（任意）・Upstash for Redis
 // つなぎ方：アプリの「LINEとつなぐ」で出る6けたの番号を、生徒がこのアカウントに送る → line:<LINEのユーザーID> = 生徒id
-// リッチメニュー：「次なにやる？」(postback next)・「今週の記録」(postback week)・「アプリを開く」(リンク)
+// リッチメニュー：「次なにやる？」「今週の記録」「ランキング」(テキスト)・「アプリを開く」(リンク)
 import { redis, lineSigOk, reply, suggest, summarize, studentOf, storeReady, APP_URL } from './_lib.js';
+import { rankRows, ranked } from './_rank.js';
 
 async function rawBody(req) {
   const chunks = [];
@@ -34,16 +35,18 @@ async function handle(ev) {
       return reply(ev.replyToken, `${s ? s.name + 'さんと' : ''}つながりました！\n週に2〜3回、学習の様子から「次にやること」を届けます。下のメニューの「次なにやる？」でも、いつでも聞けます。`);
     }
     if (/次|なにやる|何やる/.test(t)) cmd = 'next';
+    else if (/ランキング|順位/.test(t)) cmd = 'rank';
     else if (/記録|今週/.test(t)) cmd = 'week';
     else if (/解除|やめる/.test(t)) cmd = 'unlink';
   }
-  if (!cmd) return reply(ev.replyToken, 'メニューの「次なにやる？」「今週の記録」から選んでください。');
+  if (!cmd) return reply(ev.replyToken, 'メニューの「次なにやる？」「今週の記録」「ランキング」から選んでください。');
   const id = await linked(uid);
   if (!id) return reply(ev.replyToken, HOWTO);
   if (cmd === 'unlink') {
     await redis(['DEL', `line:${uid}`, `lu:${id}`]);
     return reply(ev.replyToken, 'つながりを解除しました。またつなぐときは、アプリの「LINEとつなぐ」から番号を送ってください。');
   }
+  if (cmd === 'rank') return reply(ev.replyToken, await rankText(id));
   const s = await studentOf(id);
   if (!s) return reply(ev.replyToken, 'まだ学習の記録がサーバーにありません。アプリで学習してから、もう一度聞いてください。');
   if (cmd === 'week') {
@@ -56,6 +59,22 @@ async function handle(ev) {
   const text = await suggest(s, 'next');
   return reply(ev.replyToken, { type: 'text', text: `${s.name}さん、${text}`, quickReply: { items: [{ type: 'action', action: { type: 'uri', label: 'アプリを開く', uri: APP_URL } }] } });
 }
+
+// LINE で返すランキング：同じ学年の「今週の修得数」上位5人と、自分の順位（今週・累計）
+async function rankText(id) {
+  const { rows } = rankRows(await redis(['HGETALL', 'rk']), id);
+  const me = rows.find((r) => r.me);
+  if (!me) return { type: 'text', text: 'まだランキングに入っていません。アプリで学習すると、次から入ります。', quickReply: openApp('rank') };
+  const g = me.grade ? rows.filter((r) => r.grade === me.grade) : rows;
+  const wk = ranked(g, 'wn'), tm = ranked(g, 'tm');
+  const mine = (a) => { const r = a.find((x) => x.me); return r ? `${r.rank}位` : 'まだ0語'; };
+  const lines = [`【${me.grade || '全員'}のランキング・今週の修得数】`];
+  if (wk.length) for (const r of wk.slice(0, 5)) lines.push(`${r.rank}位 ${r.nick}${r.me ? '（あなた）' : ''} ${r.wn}語`);
+  else lines.push('今週はまだだれも修得していません。一番のりをねらおう！');
+  lines.push('', `あなた（${me.nick}）`, `今週：${mine(wk)}（${me.wn}語）`, `累計：${mine(tm)}（${me.tm}語）`);
+  return { type: 'text', text: lines.join('\n'), quickReply: openApp('rank', 'くわしく見る') };
+}
+const openApp = (v, label = 'アプリを開く') => ({ items: [{ type: 'action', action: { type: 'uri', label, uri: `${APP_URL}/?v=${v}` } }] });
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(200).json({ ok: true, ready: Boolean(process.env.LINE_CHANNEL_SECRET && process.env.LINE_CHANNEL_ACCESS_TOKEN && storeReady()) });
