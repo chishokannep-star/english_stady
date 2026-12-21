@@ -38,8 +38,12 @@ button{cursor:pointer}
 .tkc{background:linear-gradient(135deg,#ff5f6d,#ffc371)}
 
 .ttl{color:var(--yel)!important}.gcb b{margin-left:6px;background:var(--yel);color:#2b1600;border-radius:99px;padding:0 8px}.ttl{margin:8px 0 0;font-weight:800;color:var(--co)}.skl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.skl .gci{color:var(--ink)}
-.gcd{display:grid;gap:12px}.gcd h3{margin:8px 0 0}.gcm{display:grid;place-items:center;min-height:200px;background:var(--cd);border-radius:20px;padding:16px;text-align:center}
-.cap{width:120px;height:120px;border-radius:50%;background:linear-gradient(#ff5c7a 50%,#fff 50%);border:6px solid #2b1600;position:relative}.cap::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;border:6px solid #2b1600;box-sizing:border-box}.cap.spin{animation:shake .25s ease-in-out infinite}@keyframes shake{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+.gcd{display:grid;gap:12px}.tkimg{height:1.4em;width:auto;vertical-align:middle;margin-right:4px}.gctkl{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.gctkl small{width:100%}
+.gcmach{width:min(190px,48vw);height:auto;display:block}.gcmach.shake{animation:gshake .18s ease-in-out infinite}@keyframes gshake{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
+.gcanim{min-height:330px}.gccap{width:min(150px,40vw);height:auto}.gccap.drop{animation:gdrop .9s cubic-bezier(.3,1.6,.5,1) both}.gccap.SR{filter:drop-shadow(0 0 18px #ffd23f) drop-shadow(0 0 36px #ff7ad9);animation:gdrop .9s cubic-bezier(.3,1.6,.5,1) both,gglow 1s ease-in-out .9s infinite}.gccap.R{filter:drop-shadow(0 0 14px #6c8cff)}
+@keyframes gdrop{0%{transform:translateY(-80px) scale(.6);opacity:0}60%{opacity:1}100%{transform:none}}@keyframes gglow{50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.gcmach.shake,.gccap{animation:none!important}}.gcd h3{margin:8px 0 0}.gcm{display:grid;place-items:center;min-height:200px;background:var(--cd);border-radius:20px;padding:16px;text-align:center}
+
 .gcres{display:grid;gap:6px;justify-items:center}.gcres b{font-size:22px}.gcres small{color:var(--mut)}.gcra{font-weight:900;border-radius:99px;padding:2px 12px;background:#dde3f5;color:#2b3150}.gcres.R .gcra{background:#4dc3ff;color:#002a3d}.gcres.SR .gcra{background:linear-gradient(90deg,#ffd23f,#ff7ad9);color:#3d0030}.gcpv{width:170px;margin-top:6px}
 .gcl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gcl h4{width:100%;margin:6px 0 0}.gci{border:2px solid var(--ln);border-radius:99px;padding:4px 12px;background:var(--bg);color:var(--ink);font-weight:700;font-size:14px}.gci.R{border-color:#4dc3ff}.gci.SR{border-color:#ffb800;background:linear-gradient(90deg,#fff7d6,#ffe3f6);color:#3d2400}.gci[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}.gci.off{border-style:dashed}
 .v2c{display:grid;gap:10px}.v2c .btn{display:grid;gap:4px;text-align:left;padding:14px 16px;min-height:auto;height:auto}.v2c small{font-weight:500;opacity:.85}
@@ -436,7 +440,7 @@ function renderHome(){
  <div class="nx">${nextCond(s,M)||'<span>最後の姿まで育ちました</span>'}${nx&&tot>=nx&&!needMore(s,M,M.stg+1)?`<p class="ready">${M.stg?'進化できる！':'生まれる！'}「モンスターを育てる」から${M.stg?'進化させよう':'ポイントを振ろう'}</p>`:''}</div>
  <div class="mini">${STATS.map(([k,n])=>`<span>${icon(k)}${n}<b>${M.alloc[k]}</b></span>`).join('')}</div>
  <div class="ganr"><span>${ganIc}がんばり<b>Lv${gi.lv}</b></span><span>きょう<b>${ganSum(gi.today)}/${GAN_DAY}</b></span><span>れんぞく<b>${gi.streak}日</b></span></div>
- <div class="spb"><span class="pill">育成ポイント<b>${s.sp}</b></span><button class="btn y" data-a="go" data-v="grow">モンスターを育てる</button>${gcOn(s)?`<button class="btn g gcb" data-a="gcopen">ガチャ・持ち物<b>${gcOf(s).tk}</b></button>`:''}</div>${gcTitle(s)?`<p class="ttl">称号「${esc(gcTitle(s))}」</p>`:''}`;
+ <div class="spb"><span class="pill">育成ポイント<b>${s.sp}</b></span><button class="btn y" data-a="go" data-v="grow">モンスターを育てる</button>${gcOn(s)?`<button class="btn g gcb" data-a="gcopen"><img class="tkimg" src="gacha/ticket.webp" alt="">ガチャ・持ち物<b>${gcOf(s).tk}</b></button>`:''}</div>${gcTitle(s)?`<p class="ttl">称号「${esc(gcTitle(s))}」</p>`:''}`;
  $('#h-dir').innerHTML=dirSeg(s)+(AC.on&&s.acct&&!s.sample?`<button class="btn sm g" data-a="lineopen">${AC.line?'LINE：つながっています':'LINEとつなぐ'}</button>`:'');renderHomeEv(s);
  const rs=rangeStages(s),rc=cnt(s,rs,s.dir),rcl=rs.filter(x=>cleared(s,x,s.dir)).length;
  $('#h-range').innerHTML=`<h2>テスト範囲モード</h2><p class="mut">定期テストの範囲を選んで、全部を修得するまで練習します。</p>
@@ -480,8 +484,8 @@ function decoHtml(bg,fx,fr,html){if(!bg&&!fx&&!fr)return html;return `<div class
 function deco(s,html){return decoHtml(gcGet(s,'bg'),gcGet(s,'fx'),gcGet(s,'frame'),html)}
 function gcOpen(res){const s=cur(),g=gcOf(s);if(!gcOn(s)){toast('ガチャは正式版から使えます');return}
  const got=GCI.filter(i=>g.got[i.id]);
- $('#d-in').innerHTML=`<div class="gcd"><h2>ガチャ</h2><p>ガチャ券 <b class="gctk">${g.tk}</b>枚　<small class="mut">正式版で初めて開いた日 1枚・毎日つづけて開くと1枚・確認テスト合格で1枚</small></p>
- <div class="gcm">${res?`<div class="gcres ${res.it.ra}"><span class="gcra">${res.it.ra==='SR'?'スーパーレア':res.it.ra==='R'?'レア':'ノーマル'}</span><b>${GC_TY[res.it.ty]}「${esc(res.it.name)}」</b>${res.it.desc?`<small>${esc(res.it.desc)}</small>`:''}${gcPrev(res.it)}<p>${res.dup?`もう持っていたので、育成ポイント ＋${res.pt}`:'手に入れた！'}</p></div>`:'<div class="cap" aria-hidden="true"></div>'}</div>
+ $('#d-in').innerHTML=`<div class="gcd"><h2>ガチャ</h2><p class="gctkl"><img class="tkimg" src="gacha/ticket.webp" alt="">ガチャ券 <b class="gctk">${g.tk}</b>枚　<small class="mut">正式版で初めて開いた日 1枚・毎日つづけて開くと1枚・確認テスト合格で1枚</small></p>
+ <div class="gcm">${res?`<div class="gcres ${res.it.ra}"><span class="gcra">${res.it.ra==='SR'?'スーパーレア':res.it.ra==='R'?'レア':'ノーマル'}</span><b>${GC_TY[res.it.ty]}「${esc(res.it.name)}」</b>${res.it.desc?`<small>${esc(res.it.desc)}</small>`:''}${gcPrev(res.it)}<p>${res.dup?`もう持っていたので、育成ポイント ＋${res.pt}`:'手に入れた！'}</p></div>`:'<img class="gcmach" src="gacha/machine.webp" alt="ガチャガチャ">'}</div>
  <div class="row"><button class="btn y" data-a="gcdraw" ${g.tk?'':'disabled'}>1回ひく（券1枚）</button><button class="btn g" data-a="dclose">とじる</button></div>
  <h3>持ち物 <small class="mut">${got.length} / ${GCI.length}</small></h3>${Object.keys(GC_TY).map(ty=>{const a=got.filter(i=>i.ty===ty);return `<div class="gcl"><h4>${GC_TY[ty]}</h4>${a.length?a.map(i=>ty==='skill'?`<span class="gci ${i.ra}" title="${esc(i.desc)}">${esc(i.name)}</span>`:`<button class="gci ${i.ra}" data-a="gceq" data-id="${i.id}" aria-pressed="${g.eq[ty]===i.id}">${esc(i.name)}</button>`).join(''):'<span class="mut">まだありません</span>'}${ty!=='skill'&&g.eq[ty]?`<button class="gci off" data-a="gceq" data-id="" data-ty="${ty}">はずす</button>`:''}</div>`}).join('')}
  <p class="mut">技は、モンスターみんなが覚えます（ボス戦・対戦で使えるようになる予定）。称号はランキングで名前の横に出ます。</p></div>`;$('#dlg').hidden=false}
@@ -629,7 +633,7 @@ function renderResult(R){
  ${R.kind==='check'&&R.pass&&MO(s).stg<3&&MAXSTG>=3?`<p class="mut">2だんかいへの進化の条件「確認テストに合格」（いまのモンスターを育て始めてから）：<b>${Math.min(UNIT_NEED,unitPass(s,MO(s)))} / ${UNIT_NEED}</b></p>`:''}
  ${gained||R.newM?`<div class="gain">新しく修得 ${R.newM}語${R.halfN?`（うち${R.halfN}語は0.5ポイント）`:''}${R.bonus?`・ボーナス ${R.bonus}`:''}${gs0?`・がんばり ${gs0}`:''}　→ 育成ポイント ＋${gained}</div>`:''}
  ${(()=>{const gs=ganSum({s:0,r:0,w:0,j:0,...R.gan}),gi=ganInfo(s);return gs?`<div class="gain gn">${ganIc}がんばり ＋${gs}<small>${esc(ganChips(R.gan))}　きょう ${ganSum(gi.today)} / ${GAN_DAY}${ganSum(gi.today)>=GAN_DAY?'（きょうの分はいっぱい。また明日！）':''}</small></div>`:''})()}
- ${R.tkGot?`<div class="gain gc1">🎟 ガチャ券を1枚もらった！（いま ${gcOf(s).tk}枚）<button class="btn sm y" data-a="gcopen">ガチャをひく</button></div>`:''}
+ ${R.tkGot?`<div class="gain gc1"><img class="tkimg" src="gacha/ticket.webp" alt="">ガチャ券を1枚もらった！（いま ${gcOf(s).tk}枚）<button class="btn sm y" data-a="gcopen">ガチャをひく</button></div>`:''}
  ${R.lost?`<p class="mut">修得していた単語のうち ${R.lost}語を間違えたので、練習に戻しました。</p>`:''}
  ${wrong.length?`<h3>間違えた単語</h3><div class="wl">${wrong.map(r=>`<div><b>${esc(r.q.word)}</b>${TTS.ok?`<button class="say" data-a="sayt" data-t="${esc(sayQ(r.q,true))}" aria-label="英語を聞く"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`:''}<small>正解：${esc(r.q.ans)}</small></div>`).join('')}</div>`:'<p class="verdict p">全問正解！</p>'}
  <div class="row"><button class="btn" data-a="again">もう一回</button><button class="btn g" data-a="mode" data-m="${R.mode}">ステージ一覧へ</button>${s.sp?`<button class="btn y" data-a="go" data-v="grow">育てる（${s.sp}ポイント）</button>`:''}</div>`;
@@ -957,7 +961,9 @@ document.addEventListener('click',e=>{
  else if(a==='tkdate'){const v=$('#tk-date').value;if(v)tkSet({date:v})}
  else if(a==='tkg'){TKS.g=t.dataset.g;$('#tk-live').innerHTML=staffTkBody()}
  else if(a==='gcopen')gcOpen();
- else if(a==='gcdraw'){const res=gcDraw(s);if(res){$('#d-in').innerHTML='<div class="gcd"><h2>ガチャ</h2><div class="gcm"><div class="cap spin" aria-hidden="true"></div><p>なにが出るかな…</p></div></div>';setTimeout(()=>{gcOpen(res);render()},1300)}}
+ else if(a==='gcdraw'){const res=gcDraw(s);if(res){const cap={N:'cap_n',R:'cap_r',SR:'cap_sr'}[res.it.ra];$('#d-in').innerHTML=`<div class="gcd"><h2>ガチャ</h2><div class="gcm gcanim"><img class="gcmach shake" src="gacha/machine.webp" alt=""><p>ガチャガチャ…</p></div></div>`;
+  setTimeout(()=>{const m=$('.gcanim');if(m)m.innerHTML=`<img class="gccap drop ${res.it.ra}" src="gacha/${cap}.webp" alt=""><p>${res.it.ra==='SR'?'金色のカプセル！？':res.it.ra==='R'?'キラキラのカプセル！':'カプセルが出た！'}</p>`},1000);
+  setTimeout(()=>{gcOpen(res);render()},res.it.ra==='SR'?2700:2200)}}
  else if(a==='gceq'){const g=gcOf(s),id=t.dataset.id,ty=id?GCM[id]?.ty:t.dataset.ty;if(ty){if(id&&g.eq[ty]!==id)g.eq[ty]=id;else delete g.eq[ty];save();touch(s);gcOpen();render()}}
  else if(a==='v2')v2Confirm(t.dataset.h);
  else if(a==='v2back'){$('#dlg').hidden=true;v2Ask()}
