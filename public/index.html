@@ -480,9 +480,8 @@ function monSwitch(s){MO(s);if(s.mons.length<2)return '';return `<div class="msw
    s.dm={d:日付,done:{id:1},all:1}。数えるのは今日の回答・修得・学習記録。達成したら自動で受け取り */
 const DM=[
  {id:'ans',name:'問題に30問答える',need:30,kk:5,v:(s,k)=>(s.log||[]).filter(x=>dayKey(x.t)===k).length},
- {id:'nm',name:'単語を10語修得する',need:10,kk:10,v:(s,k)=>{let n=0;for(const P of Object.values(s.prog||{}))for(const p of Object.values(P))if(p.m&&p.md===k)n++;return n}},
- {id:'tr',name:'練習を1回さいごまでやる',need:1,kk:5,v:(s,k)=>(s.sess||[]).filter(x=>x.kind==='train'&&dayKey(x.t)===k).length},
- {id:'ck',name:'確認テストに1回合格する',need:1,kk:10,v:(s,k)=>(s.sess||[]).filter(x=>x.kind==='check'&&x.pass&&dayKey(x.t)===k).length}],DM_ALL=10;
+ {id:'nm',name:'単語を10語修得する',need:10,kk:5,v:(s,k)=>{let n=0;for(const P of Object.values(s.prog||{}))for(const p of Object.values(P))if(p.m&&p.md===k)n++;return n}},
+ {id:'tr',name:'練習を1回さいごまでやる',need:1,kk:5,v:(s,k)=>(s.sess||[]).filter(x=>x.kind==='train'&&dayKey(x.t)===k).length}],DM_ALL=5; // 1日に合計20（5＋5＋5＋ぜんぶ達成5）
 function dmOf(s){const k=dayKey(Date.now());if(!s.dm||s.dm.d!==k)s.dm={d:k,done:{}};return s.dm}
 function dmCheck(s,quiet){if(!s||!gcOn(s))return 0;const d=dmOf(s),k=d.d,g=gcOf(s);let got=0,names=[];
  for(const m of DM)if(!d.done[m.id]&&m.v(s,k)>=m.need){d.done[m.id]=1;got+=m.kk;names.push(m.name)}
@@ -968,7 +967,7 @@ function logMerge(base,lg){const o=JSON.parse(JSON.stringify(base));o.prog=o.pro
    APP_VER は公開のたびに変わる（scripts/bump-version.sh が public/version.json と一緒に書きかえる）。
    10分おき・アプリにもどったときに version.json を見て、新しい版があれば「更新」ボタンを目立たせてお知らせを出す。
    押すと、記録を保存・サーバーへ送ってから、キャッシュを使わずに読み直す（とちゅうのテストは「続きから」でもどる） */
-const APP_VER='20261221-214907';
+const APP_VER='20261221-214944';
 const UPD={has:false,at:0,told:false};
 async function updCheck(){if(Date.now()-UPD.at<60000)return;UPD.at=Date.now();try{const j=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();UPD.has=!!j.v&&j.v!==APP_VER}catch(e){return}
  const b=$('#upd');if(b){b.classList.toggle('new',UPD.has);b.textContent=UPD.has?'↻ 更新あり':'↻ 更新'}
