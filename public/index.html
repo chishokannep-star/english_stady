@@ -463,8 +463,8 @@ function renderHome(){
 
 function evQR(url){try{const q=qrcode(0,'L');q.addData(url);q.make();return q.createSvgTag({cellSize:3,margin:2,scalable:true})}catch(e){return '<p class="mut">QRコードを作れませんでした</p>'}}
 
-/* ---------- ガチャ（正式版から）----------
-   券：正式版で初めて開いた日 1枚・連続ログイン（前の日にも開いていたら）1枚・確認テスト合格 1枚。
+/* ---------- ガチャ（試用版から使える。正式版に切りかえても持ち物と券はそのまま）----------
+   券：初めて開いた日 1枚・連続ログイン（前の日にも開いていたら）1枚・確認テスト合格 1枚。
    景品：称号・技・わく・背景・まわりの飾り。同じものが出たら育成ポイント（N5・R15・SR50）。s.gc={tk,n,last,st,got:{id:1},eq:{title,frame,bg,fx}} */
 const GC_RATE=[['N',.70],['R',.25],['SR',.05]],GC_PT={N:5,R:15,SR:50},GC_TY={title:'称号',skill:'技',frame:'わく',bg:'背景',fx:'まわりの飾り'};
 const GCI=[
@@ -478,7 +478,7 @@ const GCM=Object.fromEntries(GCI.map(x=>[x.id,x]));
 const gcOf=s=>s.gc||(s.gc={tk:0,n:0,last:'',st:0,got:{},eq:{}});
 const gcGet=(s,ty)=>{const id=s?.gc?.eq?.[ty];return id&&GCM[id]?id:''};
 const gcTitle=s=>{const id=gcGet(s,'title');return id?GCM[id].name:''};
-const gcOn=s=>s&&!s.sample&&!!s.v2;
+const gcOn=s=>!!s&&!s.sample;
 function gcLogin(s){if(!gcOn(s))return 0;const g=gcOf(s),k=dayKey(Date.now());if(g.last===k)return 0;let add=0;if(!g.last){add=1;g.st=1}else if(g.last===prevKey(k)){add=1;g.st=(g.st||1)+1}else g.st=1;g.last=k;g.tk+=add;save();return add}
 function gcDraw(s){const g=gcOf(s);if(g.tk<1)return null;g.tk--;g.n=(g.n||0)+1;let x=Math.random(),ra='N';for(const [r,p] of GC_RATE){if(x<p){ra=r;break}x-=p}
  const pool=GCI.filter(i=>i.ra===ra),it=pool[Math.floor(Math.random()*pool.length)],dup=!!g.got[it.id];let pt=0;
@@ -488,9 +488,9 @@ function gcDraw(s){const g=gcOf(s);if(g.tk<1)return null;g.tk--;g.n=(g.n||0)+1;l
 const gimg=(id,c)=>`<img class="gl ${c}" src="gacha/${id}.webp" alt="" aria-hidden="true" decoding="async">`;
 function decoHtml(bg,fx,fr,html){if(!bg&&!fx&&!fr)return html;return `<div class="deco${bg?' has-bg':''}${fr?' has-fr':''}${fx?' has-fx':''}">${bg?gimg(bg,'gbg'):''}${fx?gimg(fx,'gfx'):''}<div class="dm">${html}</div>${fr?gimg(fr,'gfr'):''}</div>`}
 function deco(s,html){return decoHtml(gcGet(s,'bg'),gcGet(s,'fx'),gcGet(s,'frame'),html)}
-function gcOpen(res){const s=cur(),g=gcOf(s);if(!gcOn(s)){toast('ガチャは正式版から使えます');return}
+function gcOpen(res){const s=cur(),g=gcOf(s);if(!gcOn(s)){toast('お試しの生徒ではガチャをひけません');return}
  const got=GCI.filter(i=>g.got[i.id]);
- $('#d-in').innerHTML=`<div class="gcd"><h2>ガチャ</h2><p class="gctkl"><img class="tkimg" src="gacha/ticket.webp" alt="">ガチャ券 <b class="gctk">${g.tk}</b>枚　<small class="mut">正式版で初めて開いた日 1枚・毎日つづけて開くと1枚・確認テスト合格で1枚</small></p>
+ $('#d-in').innerHTML=`<div class="gcd"><h2>ガチャ</h2><p class="gctkl"><img class="tkimg" src="gacha/ticket.webp" alt="">ガチャ券 <b class="gctk">${g.tk}</b>枚　<small class="mut">初めて開いた日 1枚・毎日つづけて開くと1枚・確認テスト合格で1枚</small></p>
  <div class="gcm">${res?`<div class="gcres ${res.it.ra}"><span class="gcra">${res.it.ra==='SR'?'スーパーレア':res.it.ra==='R'?'レア':'ノーマル'}</span><b>${GC_TY[res.it.ty]}「${esc(res.it.name)}」</b>${res.it.desc?`<small>${esc(res.it.desc)}</small>`:''}${gcPrev(res.it)}<p>${res.dup?`もう持っていたので、育成ポイント ＋${res.pt}`:'手に入れた！'}</p></div>`:'<img class="gcmach" src="gacha/machine.webp" alt="ガチャガチャ">'}</div>
  <div class="row"><button class="btn y" data-a="gcdraw" ${g.tk?'':'disabled'}>1回ひく（券1枚）</button><button class="btn g" data-a="dclose">とじる</button></div>
  <h3>持ち物 <small class="mut">${got.length} / ${GCI.length}</small></h3>${Object.keys(GC_TY).map(ty=>{const a=got.filter(i=>i.ty===ty);return `<div class="gcl"><h4>${GC_TY[ty]}</h4>${a.length?a.map(i=>ty==='skill'?`<span class="gci ${i.ra}" title="${esc(i.desc)}">${esc(i.name)}</span>`:`<button class="gci ${i.ra}" data-a="gceq" data-id="${i.id}" aria-pressed="${g.eq[ty]===i.id}">${esc(i.name)}</button>`).join(''):'<span class="mut">まだありません</span>'}${ty!=='skill'&&g.eq[ty]?`<button class="gci off" data-a="gceq" data-id="" data-ty="${ty}">はずす</button>`:''}</div>`}).join('')}
@@ -513,7 +513,7 @@ async function v2Apply(h){const s=cur();if(!s||s.v2)return;$('#d-in').innerHTML=
  let n=s;
  if(h==='all'){MO(s);s.monMax=3;s.mons.push(newMon(Math.max(0,...s.mons.map(m=>+String(m.id).slice(1)||0))+1))}
  else if(h==='prog'){Object.assign(s,{mons:[newMon(1)],mi:0,sp:0,earned:0,dex:[],monMax:undefined});delete s.gan}
- else{n=newStudent(s.name,s.grade,s.room);for(const k of ['id','created','acct','nick','dir','pron','course','line'])if(s[k]!==undefined)n[k]=s[k];state.students[state.students.indexOf(s)]=n}
+ else{n=newStudent(s.name,s.grade,s.room);for(const k of ['id','created','acct','nick','dir','pron','course','line','gc'])if(s[k]!==undefined)n[k]=s[k];state.students[state.students.indexOf(s)]=n}
  n.v2={at:Date.now(),how:h};gcOf(n);pend={pow:0,def:0,spd:0,wis:0};save();touch(n);const add=gcLogin(n);
  $('#d-in').innerHTML=`<h2>正式版スタート！</h2><p>${h==='all'?'新しいたまごを1つもらいました。育成画面で育てよう。':h==='prog'?'修得した単語はそのまま。モンスターはたまごからスタートです。':'ゼロからスタート！'}</p>${add?`<p>正式版はじめてのログインで <b>ガチャ券1枚</b> もらいました。</p>`:''}<div class="row"><button class="btn y" data-a="gcopen">ガチャをひく</button><button class="btn g" data-a="dclose">とじる</button></div>`;render()}
 
@@ -806,7 +806,7 @@ function renderProf(){const s=cur(),el=$('#p-in');if(!s)return;const g=gcOf(s),o
   ${gcTitle(s)?`<p class="ttl2">称号「${esc(gcTitle(s))}」</p>`:''}
   ${on?`<button class="btn y" data-a="gcopen"><img class="tkimg" src="gacha/ticket.webp" alt="">ガチャをひく（券 ${g.tk}枚）</button>`:''}</div></div>
  ${on?pick('bg','背景')+pick('frame','わく')+pick('fx','まわりの飾り')+pick('title','称号')+`<div class="card"><h3>技 <small class="mut">${skills.length} / ${GCI.filter(i=>i.ty==='skill').length}</small></h3>${skills.length?`<p class="skl" style="justify-content:flex-start">${skills.map(i=>`<span class="gci ${i.ra}" title="${esc(i.desc)}">${esc(i.name)}</span>`).join('')}</p><p class="mut">技はモンスターみんなが覚えます（ボス戦・対戦で使えるようになる予定）。</p>`:'<p class="mut">まだ覚えていません。</p>'}</div>`
- :`<div class="card"><p>背景・わく・まわりの飾り・称号は、正式版（12/24〜）からガチャで手に入れて、ここでつけかえられます。</p></div>`}`}
+ :`<div class="card"><p>お試しの生徒では、ガチャの飾りは使えません。</p></div>`}`}
 function nickDlg(){const s=cur();$('#d-in').innerHTML=`<h2>ニックネームを変える</h2><p>ランキングに出る名前です。本名や、人がいやな気持ちになる言葉は使わないでください。</p><div class="f2"><input id="nk-in" maxlength="10" value="${esc(nickOf(s))}" aria-label="ニックネーム（10文字まで）"></div><p class="mut">10文字まで</p><div class="row"><button class="btn" data-a="nickok">決める</button><button class="btn g" data-a="dclose">やめる</button></div>`;$('#dlg').hidden=false;$('#nk-in').focus()}
 /* ---------- お知らせ（新しいお知らせを1回だけポップアップで出す） ---------- */
 const NEWS=[{id:'rank-2026-12',title:'ランキングができました！',body:'<p>「今週の修得」「累計の修得」「モンスターLv」「がんばりLv」で、同じ学年の人や全員と順位をくらべられます。</p><p>上の「ランキング」タブか、LINEのメニューの「ランキング」から見られます。名前はニックネームで出るので、好きな名前に変えておこう。</p><p class="mut">ランキングに参加できるのは、先生からもらったQRでログインしている人だけです。</p>',btn:['ランキングを見る','rank']}];
