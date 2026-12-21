@@ -26,6 +26,7 @@ export function cleanRank(rk) {
     wn: n0(rk.wn), // その週の修得数
     ml: n0(rk.ml, 9999), // モンスターLv（いちばん高いモンスター）
     look: LOOK.test(rk.look || '') ? rk.look : 'egg',
+    ic: /^i\d{1,2}$/.test(rk.ic || '') ? rk.ic : '', // ランキングのアイコン（ガチャの景品）
     mname: String(rk.mname || '').slice(0, 20),
     gl: n0(rk.gl, 99), // がんばりLv
     t: Date.now(),
@@ -38,7 +39,7 @@ export function rankRows(all, meId) {
   for (let i = 0; i + 1 < (all || []).length; i += 2) {
     let r;
     try { r = JSON.parse(all[i + 1]); } catch { continue; }
-    rows.push({ nick: r.nick, title: r.title || '', grade: r.grade, tm: r.tm, wn: r.wk === wk ? r.wn : 0, ml: r.ml, look: r.look, mname: r.mname, gl: r.t > old ? r.gl : 0, me: all[i] === meId || undefined });
+    rows.push({ nick: r.nick, title: r.title || '', grade: r.grade, tm: r.tm, wn: r.wk === wk ? r.wn : 0, ml: r.ml, look: r.look, ic: r.ic || '', mname: r.mname, gl: r.t > old ? r.gl : 0, me: all[i] === meId || undefined });
   }
   return { wk, rows };
 }
