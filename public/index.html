@@ -779,7 +779,8 @@ const RKT=[['wn','今週の修得','語'],['tm','累計の修得','語'],['ml','
 let RK={k:'wn',sc:'g',data:null,at:0,busy:false};
 function wkKey(t=Date.now()){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return dayKey(+d)}
 const nickDef=s=>{let h=0;for(const c of String(s.id))h=(h*31+c.charCodeAt(0))%1000;return `${s.nickBase||'えいたん'}${String(h).padStart(3,'0')}`};
-const nickOf=s=>s.nick||nickDef(s);
+// 名簿の生徒（QRログイン）は、ニックネームを決めるまで名簿の名前でランキングに出る
+const nickOf=s=>s.nick||(s.acct&&s.name?String(s.name).slice(0,10):nickDef(s));
 function rkOf(s){if(s.sample)return null;const wk=wkKey();let tm=0,wn=0;for(const P of Object.values(s.prog||{}))for(const p of Object.values(P))if(p.m){tm++;if(p.md&&p.md>=wk)wn++}
  let best=MO(s);for(const m of s.mons||[])if(sum(m.alloc)>sum(best.alloc))best=m;
  return {nick:nickOf(s),title:gcTitle(s),grade:s.grade,tm,wk,wn,ml:sum(best.alloc),look:lookM(s,best),mname:nameM(s,best),gl:ganInfo(s).lv}}
@@ -833,12 +834,12 @@ function renderProf(){const s=cur(),el=$('#p-in');if(!s)return;const g=gcOf(s),o
  el.innerHTML=`<h2>プロフィール</h2>
  <div class="pftop"><div class="stage pfprev">${deco(s,aura(ganInfo(s).lv)+mon(look(s),{hatch:0}))}</div>
  <div class="pfinfo"><p class="mut">${esc(s.name)}（${esc(s.grade||'')}）</p>
-  <label class="pfnk"><b>ニックネーム</b><small class="mut">ランキング・電子黒板に出る名前（10文字まで）。本名や、人がいやな気持ちになる言葉は使わない</small><span class="row"><input id="pf-nick" maxlength="10" value="${esc(nickOf(s))}"><button class="btn" data-a="pfnick">決める</button></span></label>
+  <label class="pfnk"><b>ニックネーム</b><small class="mut">ランキング・電子黒板に出る名前（10文字まで）。最初は名簿の名前です。人がいやな気持ちになる言葉は使わない</small><span class="row"><input id="pf-nick" maxlength="10" value="${esc(nickOf(s))}"><button class="btn" data-a="pfnick">決める</button></span></label>
   ${gcTitle(s)?`<p class="ttl2">称号「${esc(gcTitle(s))}」</p>`:''}
   ${on?`<button class="btn y" data-a="gcopen"><img class="tkimg" src="gacha/ticket.webp" alt="">ガチャをひく（券 ${g.tk}枚）</button><button class="btn g" data-a="gcshop">かけら交換所<span class="kk">かけら <b>${g.kk||0}</b></span></button>`:''}</div></div>${s.tester?tstPanel(s):''}
  ${on?pick('bg','背景')+pick('frame','わく')+pick('fx','まわりの飾り')+pick('title','称号')+`<div class="card"><h3>技 <small class="mut">${skills.length} / ${GCI.filter(i=>i.ty==='skill').length}</small></h3>${skills.length?`<p class="skl" style="justify-content:flex-start">${skills.map(i=>`<span class="gci ${i.ra}" title="${esc(i.desc)}">${esc(i.name)}</span>`).join('')}</p><p class="mut">技はモンスターみんなが覚えます（ボス戦・対戦で使えるようになる予定）。</p>`:'<p class="mut">まだ覚えていません。</p>'}</div>`
  :`<div class="card"><p>お試しの生徒では、ガチャの飾りは使えません。</p></div>`}`}
-function nickDlg(){const s=cur();$('#d-in').innerHTML=`<h2>ニックネームを変える</h2><p>ランキングに出る名前です。本名や、人がいやな気持ちになる言葉は使わないでください。</p><div class="f2"><input id="nk-in" maxlength="10" value="${esc(nickOf(s))}" aria-label="ニックネーム（10文字まで）"></div><p class="mut">10文字まで</p><div class="row"><button class="btn" data-a="nickok">決める</button><button class="btn g" data-a="dclose">やめる</button></div>`;$('#dlg').hidden=false;$('#nk-in').focus()}
+function nickDlg(){const s=cur();$('#d-in').innerHTML=`<h2>ニックネームを変える</h2><p>ランキングに出る名前です。最初は名簿の名前です。人がいやな気持ちになる言葉は使わないでください。</p><div class="f2"><input id="nk-in" maxlength="10" value="${esc(nickOf(s))}" aria-label="ニックネーム（10文字まで）"></div><p class="mut">10文字まで</p><div class="row"><button class="btn" data-a="nickok">決める</button><button class="btn g" data-a="dclose">やめる</button></div>`;$('#dlg').hidden=false;$('#nk-in').focus()}
 /* ---------- お知らせ（新しいお知らせを1回だけポップアップで出す） ---------- */
 const NEWS=[{id:'rank-2026-12',title:'ランキングができました！',body:'<p>「今週の修得」「累計の修得」「モンスターLv」「がんばりLv」で、同じ学年の人や全員と順位をくらべられます。</p><p>上の「ランキング」タブか、LINEのメニューの「ランキング」から見られます。名前はニックネームで出るので、好きな名前に変えておこう。</p><p class="mut">ランキングに参加できるのは、先生からもらったQRでログインしている人だけです。</p>',btn:['ランキングを見る','rank']}];
 function newsShow(){const s=cur();if(!s||!$('#dlg').hidden||view==='quiz')return;const seen=state.set.news||[],n=NEWS.find(x=>!seen.includes(x.id));if(!n)return;
