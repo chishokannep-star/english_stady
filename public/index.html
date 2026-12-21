@@ -650,7 +650,7 @@ function record(q,ok,ms,to){
 function finish(quit){
  const s=cur();if(s)delete s.qs;const n=Q.res.length,ok=Q.res.filter(r=>r.ok).length,rate=n?ok/n:0,avg=n?Q.res.reduce((a,r)=>a+r.ms,0)/n/1000:0;
  let pass=null,bonus=0;cpsOf(s);
- if(!quit&&(Q.kind==='check'||Q.kind==='all')){pass=rate>=.9;if(pass){if(Q.kind==='check'){s.cps.push({k:Q.sd+'|'+Q.stageKey,t:Date.now()});if(s.cps.length>500)s.cps.splice(0,s.cps.length-500)}const S=s.stages[Q.sd]||(s.stages[Q.sd]={});if(!S[Q.stageKey])bonus=Q.kind==='check'?CHK_PT:5;S[Q.stageKey]={t:Date.now(),best:Math.max(S[Q.stageKey]?.best||0,Math.round(rate*100))}}}
+ if(!quit&&(Q.kind==='check'||Q.kind==='all')){pass=rate>=.9;if(pass){if(Q.kind==='check'){s.cps.push({k:Q.sd+'|'+Q.stageKey,t:Date.now()});if(s.cps.length>500)s.cps.splice(0,s.cps.length-500)}const S=s.stages[Q.sd]||(s.stages[Q.sd]={});if(!S[Q.stageKey])bonus=CHK_PT;S[Q.stageKey]={t:Date.now(),best:Math.max(S[Q.stageKey]?.best||0,Math.round(rate*100))}}}
  if(!quit&&Q.kind==='final'){const F=s.finals[Q.fk]||(s.finals[Q.fk]={streak:0,passes:0});pass=rate>=.95;if(pass){if(!F.passes)bonus+=20;F.passes++;F.streak++;if(F.streak>=2&&!F.done){F.done=Date.now();bonus+=50}}else{F.streak=0;F.lock=Date.now()+state.set.lock*36e5}}
  s.sp+=bonus;s.earned+=bonus;if(pass&&(Q.kind==='all'||Q.kind==='final'))acEvent(s,'ex');acCheck(s);
  ganPrune(s);if(n){s.sess.push({t:Date.now(),mode:Q.mode,kind:quit?'stop':Q.kind,label:Q.label,d:Q.d,n,ok,avg:+avg.toFixed(1),nm:Q.newM,sp:Q.pts+bonus+ganSum({s:0,r:0,w:0,j:0,...Q.gan}),pass,gan:ganSum({s:0,r:0,w:0,j:0,...Q.gan})});queueSess(s,s.sess[s.sess.length-1])}if(s.sess.length>400)s.sess.splice(0,s.sess.length-400);
@@ -1081,7 +1081,7 @@ function openDlg(){const s=cur();$('#d-in').innerHTML=`<h2>生徒を選ぶ</h2><
  <h3>生徒を追加</h3><div class="f2"><input id="n-name" placeholder="名前" aria-label="名前"><select id="n-grade" aria-label="学年"><option>中1</option><option selected>中2</option><option>中3</option></select><input id="n-room" placeholder="教室（なくてもよい）" aria-label="教室"></div><div class="row"><button class="btn" data-a="add">追加する</button><button class="btn g" data-a="close">閉じる</button></div><p class="mut">ほかの端末で学習している生徒は、先生からもらったログイン用QRを読み取ると、この端末でも続きから学習できます。</p>`;$('#dlg').hidden=false}
 
 /* ---------- 操作 ---------- */
-/* 確認テストは、ステージ（unit）の単語の90%以上を修得すると受けられる。合格すると（そのステージで初めてのとき）育成ポイント CHK_PT */
+/* 確認テストは、ステージ（unit）の単語の90%以上を修得すると受けられる。合格すると（そのステージ・範囲で初めてのとき）育成ポイント CHK_PT。範囲まとめテストも同じ */
 const CHK_PT=10,CHK_RATE=.9,chkNeed=n=>Math.ceil(n*CHK_RATE),chkOk=cc=>cc.n>0&&cc.m>=chkNeed(cc.n);
 function stStart(s,kind,k){const st=modeStages(s)[+k],d=modeDir(s),sd=st.vf?'vf':d;startQuiz({kind,items:st.items,d,n:20,qn:qnOf(s),label:(MV==='F'?CN[s.course]+' ':'')+st.label,mode:MV,stageKey:st.key,sd})}
 document.addEventListener('click',e=>{
