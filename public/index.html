@@ -67,11 +67,11 @@ button{cursor:pointer}
 /* 正式版：上のタブをかくし、下にアイコンのメニュー */
 body.official .nav{display:none}body.official .top{flex-wrap:nowrap}body.official .brand{flex:1;min-width:0}
 body.official #h-study .wrap{display:flex;flex-direction:column}body.official #h-ev{order:1}body.official #h-study .cards{order:2}body.official #h-dir{order:3;margin-top:16px}body.official #h-today{order:4}
-.tkgo{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#ff8a3d,#ffc21a);color:#2b1600;padding:10px 16px;font-weight:800}.tkgo .btn{min-height:40px}body.official main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.tkgo{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#ff8a3d,#ffc21a);color:#2b1600;padding:10px 16px;font-weight:800}.tkgo .btn{min-height:40px}body.official main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,1fr);background:#fffffff2;backdrop-filter:blur(8px);border-top:1px solid var(--ln);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #0000001a}
 .bnav[hidden],body.inq .bnav{display:none}
-.bnav button{position:relative;border:0;background:none;display:grid;justify-items:center;gap:1px;padding:6px 0 4px;min-height:58px;font-weight:800;font-size:11px;color:var(--mut);border-radius:14px;cursor:pointer}
-.bnav .bi{font-size:24px;line-height:28px;height:28px;width:34px;display:grid;place-items:center}.bnav .bi img,.bnav .bi .mon{width:34px;height:34px;object-fit:contain}.bnav .bi .mon *{max-width:34px;max-height:34px}
+.bnav button{position:relative;border:0;background:none;display:grid;justify-items:center;gap:1px;padding:6px 0 4px;min-height:64px;font-weight:800;font-size:11px;color:var(--mut);border-radius:14px;cursor:pointer}
+.bnav .bi{height:40px;width:44px;display:grid;place-items:center}.bnav .bi img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 1px 1px #0002);transition:transform .15s}.bnav button[aria-current=page] .bi img{transform:scale(1.12) translateY(-2px)}
 .bnav button[aria-current=page]{color:var(--co);background:var(--sky)}.bnav .bdot{position:absolute;top:2px;right:calc(50% - 26px);background:#ff4d4d;color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px}
 @media(min-width:900px){.bnav{left:50%;right:auto;transform:translateX(-50%);width:640px;bottom:12px;border:1px solid var(--ln);border-radius:20px;padding:4px}}
 .sthead{padding-bottom:0}.sthead h2{font-size:28px;margin:0}
@@ -229,12 +229,12 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 </main>
 <!-- 正式版（12/24〜）の下のメニュー。スマホのゲームのように、大事な画面をアイコンで並べる -->
 <nav class="bnav" id="bnav" aria-label="メニュー" hidden>
-  <button data-a="go" data-v="home" data-b="home"><span class="bi">🏠</span><span>ホーム</span></button>
-  <button data-a="go" data-v="study" data-b="study"><span class="bi">📖</span><span>学習</span></button>
-  <button data-a="go" data-v="grow" data-b="grow"><span class="bi" id="bn-mon"></span><span>育成</span></button>
-  <button data-a="gcopen" data-b="gacha"><span class="bi"><img src="gacha/ticket.webp" alt=""></span><span>ガチャ</span><b class="bdot" id="bn-tk" hidden></b></button>
-  <button data-a="go" data-v="rank" data-b="rank"><span class="bi">🏆</span><span>ランキング</span></button>
-  <button data-a="bmenu" data-b="menu"><span class="bi">☰</span><span>メニュー</span></button>
+  <button data-a="go" data-v="home" data-b="home"><span class="bi"><img src="ui/nav_home.webp" alt=""></span><span>ホーム</span></button>
+  <button data-a="go" data-v="study" data-b="study"><span class="bi"><img src="ui/nav_study.webp" alt=""></span><span>学習</span></button>
+  <button data-a="go" data-v="grow" data-b="grow"><span class="bi"><img src="ui/nav_grow.webp" alt=""></span><span>育成</span></button>
+  <button data-a="gcopen" data-b="gacha"><span class="bi"><img src="ui/nav_gacha.webp" alt=""></span><span>ガチャ</span><b class="bdot" id="bn-tk" hidden></b></button>
+  <button data-a="go" data-v="rank" data-b="rank"><span class="bi"><img src="ui/nav_rank.webp" alt=""></span><span>ランキング</span></button>
+  <button data-a="bmenu" data-b="menu"><span class="bi"><img src="ui/nav_menu.webp" alt=""></span><span>メニュー</span></button>
 </nav>
 
 <style>
@@ -460,7 +460,7 @@ function layout(){const on=offLayout(),s=cur(),b=document.body;b.classList.toggl
  const st=$('#h-study'),home=$('#v-home'),sv=$('#v-study');if(!on){const tg=$('#h-tkgo');if(tg)tg.innerHTML=''}if(st){const want=on?sv:home;if(st.parentNode!==want)want.appendChild(st)}
  if(!on||!s)return;const cv={mode:'study',study:'study',home:'home',grow:'grow',rank:'rank'}[view]||(view==='prof'?'menu':'');
  $$('#bnav button').forEach(x=>x.dataset.b===cv?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
- $('#bn-mon').innerHTML=mon(look(s),{thumb:1});const tg=$('#h-tkgo');if(tg)tg.innerHTML=tkActive()?`<div class="tkgo"><span>きょうは${esc(TK.cfg.title)}！</span><button class="btn sm" data-a="go" data-v="study">学習へ</button></div>`:'';const tk=gcOn(s)?gcOf(s).tk:0,d=$('#bn-tk');d.hidden=!tk;d.textContent=tk}
+const tg=$('#h-tkgo');if(tg)tg.innerHTML=tkActive()?`<div class="tkgo"><span>きょうは${esc(TK.cfg.title)}！</span><button class="btn sm" data-a="go" data-v="study">学習へ</button></div>`:'';const tk=gcOn(s)?gcOf(s).tk:0,d=$('#bn-tk');d.hidden=!tk;d.textContent=tk}
 function bMenu(){const s=cur();const it=(a,i,l,sm,v)=>`<button data-a="${a}"${v?` data-v="${v}"`:''}><span class="bi">${i}</span><span>${l}${sm?`<small>${sm}</small>`:''}</span></button>`;
  $('#d-in').innerHTML=`<h2>メニュー</h2><div class="bmenu">${it('go','✎','プロフィール・きせかえ','ニックネーム・アイコン・背景・わく・称号','prof')}${it('go','📊','学習の記録','これまでの学習・苦手な単語','rec')}${it('qrscan','📷','QRでログイン（記録をもどす）','消えた記録・とちゅうのテストをもどす')}${s?.acct?'':it('who','👥','生徒を切りかえる・追加する','この端末で学習する生徒')}${it('appupd','↻','アプリを更新する','新しい版を読み込む')}${it('go','🔑','職員の方はこちら','職員画面（合言葉が必要）','staff')}</div><div class="row"><button class="btn g" data-a="dclose">とじる</button></div>`;$('#dlg').hidden=false}
 function render(){const s=cur();layout();$('#who').hidden=!s;if(!s&&view!=='staff'){openStart();return}if(s)$('#who').textContent=s.name+' ▾';({home:renderHome,study:renderHome,mode:renderMode,grow:renderGrow,rec:renderRec,rank:renderRank,prof:renderProf,staff:renderStaff,range:renderRange}[view]||(()=>{}))()}
@@ -939,7 +939,7 @@ function logMerge(base,lg){const o=JSON.parse(JSON.stringify(base));o.prog=o.pro
    APP_VER は公開のたびに変わる（scripts/bump-version.sh が public/version.json と一緒に書きかえる）。
    10分おき・アプリにもどったときに version.json を見て、新しい版があれば「更新」ボタンを目立たせてお知らせを出す。
    押すと、記録を保存・サーバーへ送ってから、キャッシュを使わずに読み直す（とちゅうのテストは「続きから」でもどる） */
-const APP_VER='20261221-211445';
+const APP_VER='20261221-211938';
 const UPD={has:false,at:0,told:false};
 async function updCheck(){if(Date.now()-UPD.at<60000)return;UPD.at=Date.now();try{const j=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();UPD.has=!!j.v&&j.v!==APP_VER}catch(e){return}
  const b=$('#upd');if(b){b.classList.toggle('new',UPD.has);b.textContent=UPD.has?'↻ 更新あり':'↻ 更新'}
