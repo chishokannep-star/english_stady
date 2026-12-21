@@ -64,6 +64,18 @@ button{cursor:pointer}
 .tab{border:0;background:none;border-radius:99px;padding:8px 14px;min-height:44px;font-weight:800;color:var(--mut);white-space:nowrap;flex:0 0 auto}.tab[aria-current=page]{background:var(--sky);color:var(--co)}
 .who{border:2px solid var(--ln);background:var(--bg);border-radius:99px;padding:6px 14px;min-height:44px;font-weight:700;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:640px){.brand small{display:none}.top{flex-wrap:wrap}.nav{order:3;flex-basis:100%}.tab{padding:8px 10px}}
+/* 正式版：上のタブをかくし、下にアイコンのメニュー */
+body.official .nav{display:none}body.official .top{flex-wrap:nowrap}body.official .brand{flex:1;min-width:0}
+body.official #h-study .wrap{display:flex;flex-direction:column}body.official #h-ev{order:1}body.official #h-study .cards{order:2}body.official #h-dir{order:3;margin-top:16px}body.official #h-today{order:4}
+.tkgo{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#ff8a3d,#ffc21a);color:#2b1600;padding:10px 16px;font-weight:800}.tkgo .btn{min-height:40px}body.official main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,1fr);background:#fffffff2;backdrop-filter:blur(8px);border-top:1px solid var(--ln);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #0000001a}
+.bnav[hidden],body.inq .bnav{display:none}
+.bnav button{position:relative;border:0;background:none;display:grid;justify-items:center;gap:1px;padding:6px 0 4px;min-height:58px;font-weight:800;font-size:11px;color:var(--mut);border-radius:14px;cursor:pointer}
+.bnav .bi{font-size:24px;line-height:28px;height:28px;width:34px;display:grid;place-items:center}.bnav .bi img,.bnav .bi .mon{width:34px;height:34px;object-fit:contain}.bnav .bi .mon *{max-width:34px;max-height:34px}
+.bnav button[aria-current=page]{color:var(--co);background:var(--sky)}.bnav .bdot{position:absolute;top:2px;right:calc(50% - 26px);background:#ff4d4d;color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px}
+@media(min-width:900px){.bnav{left:50%;right:auto;transform:translateX(-50%);width:640px;bottom:12px;border:1px solid var(--ln);border-radius:20px;padding:4px}}
+.sthead{padding-bottom:0}.sthead h2{font-size:28px;margin:0}
+.bmenu{display:grid;gap:8px}.bmenu button{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--ln);background:var(--bg);border-radius:14px;padding:12px 14px;min-height:52px;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer}.bmenu button small{display:block;font-weight:600;color:var(--mut);font-size:12px}.bmenu .bi{font-size:22px;width:28px;text-align:center}
 </style>
 <header class="top">
   <div class="brand">英単語トレーニング<small id="ver">試用版</small></div><button class="upd" data-a="appupd" id="upd" title="アプリを最新にする">↻ 更新</button>
@@ -116,8 +128,9 @@ button{cursor:pointer}
 </style>
 <main id="app" hidden>
 <section id="v-home" class="view">
+  <div id="h-tkgo"></div>
   <div class="hero band"><div class="wrap hero-in"><div class="hmw"><div class="stage" id="h-mon"></div><p class="pfrow"><button class="pfbtn" data-a="go" data-v="prof">✎ プロフィール・きせかえ</button></p></div><div class="hinfo" id="h-info"></div></div></div>
-  <div class="band"><div class="wrap">
+  <div class="band" id="h-study"><div class="wrap">
     <div class="dirbar" id="h-dir"></div>
     <div id="h-ev"></div>
     <div class="cards"><article class="card" id="h-full"></article><article class="card" id="h-range"></article></div>
@@ -139,6 +152,7 @@ button{cursor:pointer}
 .rule{margin-top:16px;font-size:14px;color:var(--mut)}
 </style>
 <section id="v-mode" class="view band" hidden><div class="wrap" id="m-in"></div></section>
+<section id="v-study" class="view" hidden><div class="band sthead"><div class="wrap"><h2>学習</h2><p class="mut">モードを選んで、単語の練習や確認テストをしよう。</p></div></div></section>
 
 <style>
 .quiz .wrap{max-width:900px;display:grid;gap:14px}
@@ -213,6 +227,15 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 </style>
 <section id="v-range" class="view band" hidden><div class="wrap rp" id="p-in"></div><div class="rfoot"><div class="wrap" id="p-foot"></div></div></section>
 </main>
+<!-- 正式版（12/24〜）の下のメニュー。スマホのゲームのように、大事な画面をアイコンで並べる -->
+<nav class="bnav" id="bnav" aria-label="メニュー" hidden>
+  <button data-a="go" data-v="home" data-b="home"><span class="bi">🏠</span><span>ホーム</span></button>
+  <button data-a="go" data-v="study" data-b="study"><span class="bi">📖</span><span>学習</span></button>
+  <button data-a="go" data-v="grow" data-b="grow"><span class="bi" id="bn-mon"></span><span>育成</span></button>
+  <button data-a="gcopen" data-b="gacha"><span class="bi"><img src="gacha/ticket.webp" alt=""></span><span>ガチャ</span><b class="bdot" id="bn-tk" hidden></b></button>
+  <button data-a="go" data-v="rank" data-b="rank"><span class="bi">🏆</span><span>ランキング</span></button>
+  <button data-a="bmenu" data-b="menu"><span class="bi">☰</span><span>メニュー</span></button>
+</nav>
 
 <style>
 .ov{position:fixed;inset:0;z-index:20;background:#0a0e2ad9;display:grid;place-items:center;padding:16px}
@@ -430,8 +453,17 @@ function seedState(){
 }
 
 /* ---------- 画面の切りかえ ---------- */
-function show(v){view=v;document.body.classList.remove('inq');$$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('.tab').forEach(x=>x.dataset.v===v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));window.scrollTo(0,0);render()}
-function render(){const s=cur();$('#who').hidden=!s;if(!s&&view!=='staff'){openStart();return}if(s)$('#who').textContent=s.name+' ▾';({home:renderHome,mode:renderMode,grow:renderGrow,rec:renderRec,rank:renderRank,prof:renderProf,staff:renderStaff,range:renderRange}[view]||(()=>{}))()}
+function show(v){if(v==='study'&&!offLayout())v='home';view=v;document.body.classList.remove('inq');$$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('.tab').forEach(x=>x.dataset.v===v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));window.scrollTo(0,0);render()}
+/* 正式版（12/24〜。職員画面の「正式版を試す」でも）の画面の組み方：ホームはモンスターとステータスだけ、学習は「学習」画面へ、下にアイコンのメニュー */
+const offLayout=()=>offOn();
+function layout(){const on=offLayout(),s=cur(),b=document.body;b.classList.toggle('official',on);const bn=$('#bnav');bn.hidden=!on||!s;
+ const st=$('#h-study'),home=$('#v-home'),sv=$('#v-study');if(!on){const tg=$('#h-tkgo');if(tg)tg.innerHTML=''}if(st){const want=on?sv:home;if(st.parentNode!==want)want.appendChild(st)}
+ if(!on||!s)return;const cv={mode:'study',study:'study',home:'home',grow:'grow',rank:'rank'}[view]||(view==='prof'?'menu':'');
+ $$('#bnav button').forEach(x=>x.dataset.b===cv?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+ $('#bn-mon').innerHTML=mon(look(s),{thumb:1});const tg=$('#h-tkgo');if(tg)tg.innerHTML=tkActive()?`<div class="tkgo"><span>きょうは${esc(TK.cfg.title)}！</span><button class="btn sm" data-a="go" data-v="study">学習へ</button></div>`:'';const tk=gcOn(s)?gcOf(s).tk:0,d=$('#bn-tk');d.hidden=!tk;d.textContent=tk}
+function bMenu(){const s=cur();const it=(a,i,l,sm,v)=>`<button data-a="${a}"${v?` data-v="${v}"`:''}><span class="bi">${i}</span><span>${l}${sm?`<small>${sm}</small>`:''}</span></button>`;
+ $('#d-in').innerHTML=`<h2>メニュー</h2><div class="bmenu">${it('go','✎','プロフィール・きせかえ','ニックネーム・アイコン・背景・わく・称号','prof')}${it('go','📊','学習の記録','これまでの学習・苦手な単語','rec')}${it('qrscan','📷','QRでログイン（記録をもどす）','消えた記録・とちゅうのテストをもどす')}${s?.acct?'':it('who','👥','生徒を切りかえる・追加する','この端末で学習する生徒')}${it('appupd','↻','アプリを更新する','新しい版を読み込む')}${it('go','🔑','職員の方はこちら','職員画面（合言葉が必要）','staff')}</div><div class="row"><button class="btn g" data-a="dclose">とじる</button></div>`;$('#dlg').hidden=false}
+function render(){const s=cur();layout();$('#who').hidden=!s;if(!s&&view!=='staff'){openStart();return}if(s)$('#who').textContent=s.name+' ▾';({home:renderHome,study:renderHome,mode:renderMode,grow:renderGrow,rec:renderRec,rank:renderRank,prof:renderProf,staff:renderStaff,range:renderRange}[view]||(()=>{}))()}
 function toast(t,ms=2200){const e=$('#toast'),w=(toast.until||0)-Date.now();if(toast.keep&&w>0){setTimeout(()=>toast(t,ms),w);return}e.textContent=t;e.hidden=false;toast.keep=ms>2200;toast.until=Date.now()+ms;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true;toast.keep=false},ms)}
 const dirSeg=s=>`<div class="seg" role="group" aria-label="出題の向き">${['ej','je'].map(d=>`<button data-a="dir" data-d="${d}" aria-pressed="${s.dir===d}">${DIRN[d]}</button>`).join('')}</div><label class="chk"><input type="checkbox" id="pron" ${s.pron?'checked':''}>発音（カナ）を表示</label>${TTS.ok?`<label class="chk"><input type="checkbox" id="voice" ${state.set.voice?'checked':''}>英語を読み上げる</label><button class="btn sm g" data-a="voicetest">音を試す</button>`:''}${voiceHelp()}`;
 const pbar=(c,cls='')=>`<div class="bar ${cls}"><i class="t" style="width:${pct(c.t,c.n)}%"></i><i class="m" style="width:${pct(c.m,c.n)}%"></i></div>`;
@@ -571,7 +603,7 @@ const modeStages=s=>MV==='R'?rangeStages(s):MV==='T'?tkStages(s):courseStages(s.
 const modeDir=s=>MV==='F'&&s.course==='変化'?'vf':s.dir;
 function renderMode(){
  const s=cur(),st=modeStages(s),d=modeDir(s),el=$('#m-in');
- const head=`<button class="back" data-a="go" data-v="home">← ホーム</button><div class="mhead"><div><p class="mut">${MV==='R'?'テスト範囲モード':MV==='T'?`特訓会・${dayJa(TK.cfg.date)}・${esc(s.grade)}のunit全部`:'全範囲修得モード'}</p><h2>${MV==='R'?'テスト範囲':MV==='T'?esc(TK.cfg.title):esc(CN[s.course])+'の全範囲'}</h2></div><div class="dirbar">${d==='vf'?'':dirSeg(s)}</div></div>`;
+ const head=`<button class="back" data-a="go" data-v="${offLayout()?'study':'home'}">← ${offLayout()?'学習':'ホーム'}</button><div class="mhead"><div><p class="mut">${MV==='R'?'テスト範囲モード':MV==='T'?`特訓会・${dayJa(TK.cfg.date)}・${esc(s.grade)}のunit全部`:'全範囲修得モード'}</p><h2>${MV==='R'?'テスト範囲':MV==='T'?esc(TK.cfg.title):esc(CN[s.course])+'の全範囲'}</h2></div><div class="dirbar">${d==='vf'?'':dirSeg(s)}</div></div>`;
  if(MV==='T'&&!tkActive()){el.innerHTML=head+`<div class="card"><p>${TK.cfg.ended&&tkToday()?'特訓会は終わりました。おつかれさま！ここからは全範囲修得モード・テスト範囲モードで続けよう。':`特訓会は${dayJa(TK.cfg.date)}に学習できます。`}</p><div class="row"><button class="btn" data-a="go" data-v="home">ホームへ</button></div></div>`;return}
  if(!st.length){el.innerHTML=head+(MV==='R'?tkCard(s,'mode'):'')+`<div class="card"><p>まだ範囲が決まっていません。</p><div class="row"><button class="btn" data-a="range">範囲を選ぶ</button></div></div>`;return}
  const c=cnt(s,st,d),cl=st.filter(x=>cleared(s,x,d)).length;
@@ -907,7 +939,7 @@ function logMerge(base,lg){const o=JSON.parse(JSON.stringify(base));o.prog=o.pro
    APP_VER は公開のたびに変わる（scripts/bump-version.sh が public/version.json と一緒に書きかえる）。
    10分おき・アプリにもどったときに version.json を見て、新しい版があれば「更新」ボタンを目立たせてお知らせを出す。
    押すと、記録を保存・サーバーへ送ってから、キャッシュを使わずに読み直す（とちゅうのテストは「続きから」でもどる） */
-const APP_VER='20261221-211123';
+const APP_VER='20261221-211445';
 const UPD={has:false,at:0,told:false};
 async function updCheck(){if(Date.now()-UPD.at<60000)return;UPD.at=Date.now();try{const j=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();UPD.has=!!j.v&&j.v!==APP_VER}catch(e){return}
  const b=$('#upd');if(b){b.classList.toggle('new',UPD.has);b.textContent=UPD.has?'↻ 更新あり':'↻ 更新'}
@@ -1100,7 +1132,7 @@ const CHK_PT=10,CHK_RATE=.9,chkNeed=n=>Math.ceil(n*CHK_RATE),chkOk=cc=>cc.n>0&&c
 function stStart(s,kind,k){const st=modeStages(s)[+k],d=modeDir(s),sd=st.vf?'vf':d;startQuiz({kind,items:st.items,d,n:20,qn:qnOf(s),label:(MV==='F'?CN[s.course]+' ':'')+st.label,mode:MV,stageKey:st.key,sd})}
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,s=state&&cur();
- if(a==='go'){show(t.dataset.v)}
+ if(a==='go'){if(t.closest('#dlg'))$('#dlg').hidden=true;show(t.dataset.v)}
  else if(a==='who')openDlg();
  else if(a==='tkend'){if(confirm('特訓会を終えますか？生徒の画面から特訓会が消え、電子黒板の順位もここで止まります。'))tkSet({ended:true})}
  else if(a==='tkreopen')tkSet({ended:false});
@@ -1150,7 +1182,8 @@ document.addEventListener('click',e=>{
  else if(a==='mnew'){if(s&&MO(s)&&s.mons.length<(s.monMax||MON_MAX)){$('#d-in').innerHTML=`<h2>新しいモンスターを育てる</h2><p>新しいたまごを育て始めます。いまのモンスターはそのまま残り、育成画面でいつでも切りかえられます。</p><p class="mut">育てられるのは${MON_MAX}体までです。修得した単語や育成ポイントは、全部のモンスターで共通です。</p><div class="row"><button class="btn" data-a="mnewok">たまごを育てる</button><button class="btn g" data-a="dclose">やめる</button></div>`;$('#dlg').hidden=false}}
  else if(a==='mnewok'){if(s&&s.mons.length<(s.monMax||MON_MAX)){s.mons.push(newMon(Math.max(0,...s.mons.map(m=>+String(m.id).slice(1)||0))+1));s.mi=s.mons.length-1;pend={pow:0,def:0,spd:0,wis:0};save();touch(s)}$('#dlg').hidden=true;show('grow')}
  else if(a==='dclose'){$('#dlg').hidden=true;qrStop()}
- else if(a==='qrscan')qrScan();
+ else if(a==='qrscan'){$('#dlg').hidden=true;qrScan()}
+ else if(a==='bmenu')bMenu();
  else if(a==='appupd')appUpd();
  else if(a==='evo-ok'){$('#evo').hidden=true}
  else if(a==='pick'){state.cur=t.dataset.id;pend={pow:0,def:0,spd:0,wis:0};save();$('#dlg').hidden=true;show(view==='staff'?'staff':'home')}
