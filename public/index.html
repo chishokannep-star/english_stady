@@ -31,22 +31,12 @@ button{cursor:pointer}
 </style>
 <style>
 /* 特訓会・ガチャ・正式版 */
+.deco{position:relative;aspect-ratio:1;width:100%;border-radius:22px;overflow:hidden;isolation:isolate}.deco .gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.deco .gbg{object-fit:cover;z-index:0}.deco .gfx{z-index:3}.deco .gfr{z-index:4}
+.deco .dm{position:absolute;inset:0;z-index:2;display:grid;place-items:center}.deco .dm>*{grid-area:1/1}.deco .dm .mon{width:100%;height:auto}
+.deco.has-bg .dm{transform:translateY(7%) scale(.66)}.deco.has-fr:not(.has-bg) .dm,.deco.has-fx:not(.has-bg) .dm{transform:scale(.78)}.deco.has-bg.has-fr .dm{transform:translateY(6%) scale(.6)}
+.stage:has(.deco.has-bg)::before{display:none}
 .tkc{background:linear-gradient(135deg,#ff5f6d,#ffc371)}
-.deco{position:relative;border-radius:28px;padding:4%;isolation:isolate}.deco>.mon{position:relative;z-index:2}
-.bg-b1{background:linear-gradient(#8fd3ff,#e9f7ff)}.bg-b2{background:linear-gradient(#ff9a5a,#ffd39a)}.bg-b3{background:radial-gradient(circle at 70% 20%,#fff 0 1px,transparent 2px),radial-gradient(circle at 20% 40%,#fff 0 1px,transparent 2px),radial-gradient(circle at 50% 70%,#fff 0 1px,transparent 2px),linear-gradient(#0b1440,#2a2f7a)}.bg-b4{background:linear-gradient(#cfe6ff,#fff)}.bg-b5{background:radial-gradient(circle at 30% 30%,#7b5cff55,transparent 40%),radial-gradient(circle at 75% 65%,#ff5ccd44,transparent 40%),#070a1f}.bg-b6{background:linear-gradient(160deg,#0b2a3a,#0f5a5a 40%,#33e0a1 60%,#6b3cff 85%)}
-.fr-f1{border:10px solid #b77b44;box-shadow:inset 0 0 0 3px #8a5630}.fr-f2{border:8px dotted #ffcf3a}.fr-f3{border:10px solid #e8f4ff;box-shadow:0 0 0 3px #9cc9ff,inset 0 0 0 3px #9cc9ff}.fr-f4{border:10px solid;border-image:linear-gradient(90deg,#ff4d4d,#ffb84d,#fff04d,#4dff88,#4dc3ff,#a64dff) 1;border-radius:0}.fr-f5{border:12px solid #e5b400;box-shadow:0 0 0 3px #fff3b0,0 0 24px #ffd23f,inset 0 0 0 3px #fff3b0}.fr-f6{border:10px solid #ff5a1f;box-shadow:0 0 18px #ff7a00,0 0 40px #ff3d00aa,inset 0 0 12px #ffb000}
-.fx{position:absolute;inset:0;pointer-events:none;z-index:3}.fx i{position:absolute;display:block}
-.fx-kira i,.fx-star i{width:14%;aspect-ratio:1;background:#ffe14a;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:tw 1.8s ease-in-out infinite}
-.fx{container-type:inline-size}.fx-heart i,.fx-note i{font-style:normal;font-size:13cqw;line-height:1;animation:fl 3.4s ease-in infinite}.fx-heart i::before{content:'♥';color:#ff5c93}.fx-note i::before{content:'♪';color:#6c5cff}.fx-note i:nth-child(even)::before{content:'♫'}
 
-.fx-snow i{width:6%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 6px #9cc9ff;animation:fall 4s linear infinite}
-.fx-aura{border-radius:50%;inset:8% 10% 4%;background:radial-gradient(closest-side,#5ad1ffaa,#3b7bff55 60%,transparent);animation:pul 2s ease-in-out infinite;z-index:1}.fx-aura i{display:none}
-.fx-rainbow{border-radius:50%;inset:4% 6% 0;background:conic-gradient(#ff4d4d99,#ffb84d99,#fff04d99,#4dff8899,#4dc3ff99,#a64dff99,#ff4d4d99);filter:blur(14px);animation:spinr 6s linear infinite;z-index:1}.fx-rainbow i{display:none}
-.fx-star{animation:spinr 10s linear infinite}
-.fx i:nth-child(1){left:6%;top:12%;animation-delay:0s}.fx i:nth-child(2){left:82%;top:8%;animation-delay:.4s}.fx i:nth-child(3){left:88%;top:52%;animation-delay:.8s}.fx i:nth-child(4){left:2%;top:58%;animation-delay:1.2s}.fx i:nth-child(5){left:44%;top:-2%;animation-delay:1.6s}.fx i:nth-child(6){left:22%;top:84%;animation-delay:2s}.fx i:nth-child(7){left:70%;top:86%;animation-delay:2.4s}.fx i:nth-child(8){left:30%;top:30%;animation-delay:.6s}.fx i:nth-child(9){left:62%;top:26%;animation-delay:1.4s}.fx i:nth-child(10){left:52%;top:62%;animation-delay:2.2s}
-.fx-snow i{top:-6%!important}
-@keyframes tw{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1);opacity:1}}@keyframes fl{0%{translate:0 0;opacity:0}15%{opacity:1}100%{translate:0 -300%;opacity:0}}@keyframes fall{0%{translate:0 0}100%{translate:0 1600%}}@keyframes pul{0%,100%{transform:scale(.94);opacity:.7}50%{transform:scale(1.04);opacity:1}}@keyframes spinr{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.fx,.fx i{animation:none!important}}
 .ttl{color:var(--yel)!important}.gcb b{margin-left:6px;background:var(--yel);color:#2b1600;border-radius:99px;padding:0 8px}.ttl{margin:8px 0 0;font-weight:800;color:var(--co)}.skl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.skl .gci{color:var(--ink)}
 .gcd{display:grid;gap:12px}.gcd h3{margin:8px 0 0}.gcm{display:grid;place-items:center;min-height:200px;background:var(--cd);border-radius:20px;padding:16px;text-align:center}
 .cap{width:120px;height:120px;border-radius:50%;background:linear-gradient(#ff5c7a 50%,#fff 50%);border:6px solid #2b1600;position:relative}.cap::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;border:6px solid #2b1600;box-sizing:border-box}.cap.spin{animation:shake .25s ease-in-out infinite}@keyframes shake{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
@@ -87,7 +77,6 @@ button{cursor:pointer}
 .stage{position:relative;max-width:360px;width:100%;margin:0 auto}.stage::before{content:"";position:absolute;left:8%;right:8%;bottom:2%;height:22%;border-radius:50%;background:#5d82ff}
 .stage .mon{position:relative}
 .aura{position:absolute;inset:-4% -2% 0;width:104%;height:104%;pointer-events:none;overflow:visible}.aura .tw{animation:tw 2.4s ease-in-out infinite}.aura .tw:nth-of-type(2n){animation-delay:-1.2s}.aura .rot{transform-origin:120px 112px;animation:rot 24s linear infinite}
-@keyframes tw{50%{opacity:.35}}@keyframes rot{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.aura .tw,.aura .rot{animation:none}}
 .ganr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-weight:700}.ganr span{flex:1 1 auto;white-space:nowrap;text-align:center;background:#ffd23f2e;border:1px solid #ffd23f80;border-radius:99px;padding:4px 10px}.ganr b{margin-left:4px;color:var(--yel)}@media(max-width:430px){.ganr{font-size:14px;gap:5px}.ganr span{padding:4px 6px}.ganr b{margin-left:3px}}
 .hinfo .tag{font-weight:700;opacity:.9}.smp{display:inline-block;margin-left:8px;font-size:13px;background:#ffffff2e;border-radius:99px;padding:1px 10px}
 .hinfo h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:6px 0 4px}.lv{font-weight:800;opacity:.9}
@@ -471,9 +460,9 @@ const GC_RATE=[['N',.70],['R',.25],['SR',.05]],GC_PT={N:5,R:15,SR:50},GC_TY={tit
 const GCI=[
  ['t1','title','N','がんばり屋'],['t2','title','N','単語ハンター'],['t3','title','N','こつこつ名人'],['t4','title','N','はやおき英語'],['t5','title','R','100語チャレンジャー'],['t6','title','R','スペルの達人'],['t7','title','R','特訓会の勇者'],['t8','title','R','冬休みの星'],['t9','title','R','記憶の魔術師'],['t10','title','SR','英単語マスター'],['t11','title','SR','伝説のボキャブラー'],['t12','title','SR','智翔館の星'],
  ['k1','skill','N','スペルパンチ','つづりを正しくたたきこむ一撃'],['k2','skill','N','ボキャブラキック','覚えた単語の数だけ強くなるキック'],['k3','skill','N','ABCシールド','アルファベットのたてで守る'],['k4','skill','N','フォニックスダッシュ','音のリズムですばやく動く'],['k5','skill','R','グラマーブレイク','文法の力で守りをくだく'],['k6','skill','R','イディオムストーム','熟語のうずまきで相手をまどわす'],['k7','skill','R','リスニングウェーブ','聞こえた音を波にして返す'],['k8','skill','R','アクセントアロー','強く読むところをねらいうつ'],['k9','skill','SR','パーフェクトスペル','全問正解の光で大ダメージ'],['k10','skill','SR','ワードメテオ','修得した単語が流れ星になってふりそそぐ'],['k11','skill','SR','ボキャブラリーノヴァ','すべての単語の力を一度にはなつ'],['k12','skill','SR','レキシコンバースト','辞書まるごとの力でたたかう'],
- ['f1','frame','N','木のわく'],['f2','frame','N','星のわく'],['f3','frame','R','雪のわく'],['f4','frame','R','虹のわく'],['f5','frame','SR','金のわく'],['f6','frame','SR','ほのおのわく'],
- ['b1','bg','N','青空'],['b2','bg','N','夕やけ'],['b3','bg','R','夜空'],['b4','bg','R','雪げしき'],['b5','bg','SR','宇宙'],['b6','bg','SR','オーロラ'],
- ['x1','fx','N','キラキラ'],['x2','fx','N','ハート'],['x3','fx','N','音ぷ'],['x4','fx','R','青いオーラ'],['x5','fx','R','まわる星'],['x6','fx','R','ふる雪'],['x7','fx','SR','虹のオーラ'],
+ ['f1','frame','N','えんぴつとノートのわく'],['f2','frame','N','桜のわく'],['f3','frame','R','雪の結晶のわく'],['f4','frame','R','ほのおのわく'],['f5','frame','R','水とあわのわく'],['f6','frame','SR','金と宝石のわく'],['f7','frame','SR','智翔館エンブレムのわく'],
+ ['b1','bg','N','春の桜並木'],['b2','bg','N','夏の海と入道雲'],['b3','bg','N','秋の紅葉'],['b4','bg','R','黒板の教室'],['b5','bg','R','夜の図書館'],['b6','bg','R','炎の火山'],['b7','bg','SR','オーロラの氷晶ステージ'],['b8','bg','SR','智翔館の朝日'],
+ ['x1','fx','N','キラキラ'],['x2','fx','N','アルファベットが舞う'],['x3','fx','N','桜ふぶき'],['x4','fx','R','ハートとキラキラ'],['x5','fx','R','いなずま'],['x6','fx','R','木の葉のつむじ風'],['x7','fx','R','雪の結晶'],['x8','fx','SR','虹の光の帯'],
 ].map(([id,ty,ra,name,desc])=>({id,ty,ra,name,desc}));
 const GCM=Object.fromEntries(GCI.map(x=>[x.id,x]));
 const gcOf=s=>s.gc||(s.gc={tk:0,n:0,last:'',st:0,got:{},eq:{}});
@@ -485,9 +474,10 @@ function gcDraw(s){const g=gcOf(s);if(g.tk<1)return null;g.tk--;g.n=(g.n||0)+1;l
  const pool=GCI.filter(i=>i.ra===ra),it=pool[Math.floor(Math.random()*pool.length)],dup=!!g.got[it.id];let pt=0;
  if(dup){pt=GC_PT[ra];s.sp+=pt;s.earned+=pt}else{g.got[it.id]=Date.now();if(it.ty!=='skill'&&!g.eq[it.ty])g.eq[it.ty]=it.id}
  save();touch(s);if(ra==='SR')tkPing(true,[{type:'sr',label:`${GC_TY[it.ty]}「${it.name}」`}]);return {it,dup,pt}}
-const FX_N={x1:'kira',x2:'heart',x3:'note',x4:'aura',x5:'star',x6:'snow',x7:'rainbow'};
-function deco(s,html){const fx=gcGet(s,'fx'),fr=gcGet(s,'frame'),bg=gcGet(s,'bg');if(!fx&&!fr&&!bg)return html;
- return `<div class="deco ${fr?'fr-'+fr:''} ${bg?'bg-'+bg:''}">${fx?`<div class="fx fx-${FX_N[fx]}" aria-hidden="true">${'<i></i>'.repeat(10)}</div>`:''}${html}</div>`}
+/* 見た目：背景（台座つきの一枚絵）・まわりの飾り・わく は public/gacha/<id>.webp を重ねる（ChatGPTで作成。art/gacha が元画像） */
+const gimg=(id,c)=>`<img class="gl ${c}" src="gacha/${id}.webp" alt="" aria-hidden="true" decoding="async">`;
+function decoHtml(bg,fx,fr,html){if(!bg&&!fx&&!fr)return html;return `<div class="deco${bg?' has-bg':''}${fr?' has-fr':''}${fx?' has-fx':''}">${bg?gimg(bg,'gbg'):''}<div class="dm">${html}</div>${fx?gimg(fx,'gfx'):''}${fr?gimg(fr,'gfr'):''}</div>`}
+function deco(s,html){return decoHtml(gcGet(s,'bg'),gcGet(s,'fx'),gcGet(s,'frame'),html)}
 function gcOpen(res){const s=cur(),g=gcOf(s);if(!gcOn(s)){toast('ガチャは正式版から使えます');return}
  const got=GCI.filter(i=>g.got[i.id]);
  $('#d-in').innerHTML=`<div class="gcd"><h2>ガチャ</h2><p>ガチャ券 <b class="gctk">${g.tk}</b>枚　<small class="mut">正式版で初めて開いた日 1枚・毎日つづけて開くと1枚・確認テスト合格で1枚</small></p>
@@ -495,7 +485,7 @@ function gcOpen(res){const s=cur(),g=gcOf(s);if(!gcOn(s)){toast('ガチャは正
  <div class="row"><button class="btn y" data-a="gcdraw" ${g.tk?'':'disabled'}>1回ひく（券1枚）</button><button class="btn g" data-a="dclose">とじる</button></div>
  <h3>持ち物 <small class="mut">${got.length} / ${GCI.length}</small></h3>${Object.keys(GC_TY).map(ty=>{const a=got.filter(i=>i.ty===ty);return `<div class="gcl"><h4>${GC_TY[ty]}</h4>${a.length?a.map(i=>ty==='skill'?`<span class="gci ${i.ra}" title="${esc(i.desc)}">${esc(i.name)}</span>`:`<button class="gci ${i.ra}" data-a="gceq" data-id="${i.id}" aria-pressed="${g.eq[ty]===i.id}">${esc(i.name)}</button>`).join(''):'<span class="mut">まだありません</span>'}${ty!=='skill'&&g.eq[ty]?`<button class="gci off" data-a="gceq" data-id="" data-ty="${ty}">はずす</button>`:''}</div>`}).join('')}
  <p class="mut">技は、モンスターみんなが覚えます（ボス戦・対戦で使えるようになる予定）。称号はランキングで名前の横に出ます。</p></div>`;$('#dlg').hidden=false}
-const gcPrev=it=>it.ty==='fx'||it.ty==='frame'||it.ty==='bg'?`<div class="gcpv deco ${it.ty==='frame'?'fr-'+it.id:''} ${it.ty==='bg'?'bg-'+it.id:''}">${it.ty==='fx'?`<div class="fx fx-${FX_N[it.id]}" aria-hidden="true">${'<i></i>'.repeat(10)}</div>`:''}${mon(look(cur()),{thumb:1})}</div>`:'';
+const gcPrev=it=>it.ty==='fx'||it.ty==='frame'||it.ty==='bg'?`<div class="gcpv">${decoHtml(it.ty==='bg'?it.id:'',it.ty==='fx'?it.id:'',it.ty==='frame'?it.id:'',mon(look(cur()),{thumb:1}))}</div>`:'';
 
 /* ---------- 正式版への切りかえ（12/24〜）----------
    正式版の日より前からいる生徒には、1回だけ「修得もモンスターも」「修得だけ」「最初から」を選んでもらう。
