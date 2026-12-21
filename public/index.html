@@ -575,14 +575,14 @@ function renderMode(){
  if(MV==='T'&&!tkActive()){el.innerHTML=head+`<div class="card"><p>${TK.cfg.ended&&tkToday()?'特訓会は終わりました。おつかれさま！ここからは全範囲修得モード・テスト範囲モードで続けよう。':`特訓会は${dayJa(TK.cfg.date)}に学習できます。`}</p><div class="row"><button class="btn" data-a="go" data-v="home">ホームへ</button></div></div>`;return}
  if(!st.length){el.innerHTML=head+(MV==='R'?tkCard(s,'mode'):'')+`<div class="card"><p>まだ範囲が決まっていません。</p><div class="row"><button class="btn" data-a="range">範囲を選ぶ</button></div></div>`;return}
  const c=cnt(s,st,d),cl=st.filter(x=>cleared(s,x,d)).length;
- const rows=st.map((x,i)=>{const cc=cnt(s,[x],d),clr=cleared(s,x,d),all=cc.n&&cc.m===cc.n;
+ const rows=st.map((x,i)=>{const cc=cnt(s,[x],d),clr=cleared(s,x,d),all=chkOk(cc);
   const [cls,lab]=clr?['clear','クリア']:all?['ready','確認テストOK']:cc.t?['go','学習中']:['','未学習'];
-  return `<div class="srow"><div class="sname"><b>${esc(x.label)}</b><small>${esc(x.sub||'')}${x.vf?'（過去形・過去分詞）':''}</small></div><div class="sprog">${pbar(cc)}<span>履修 ${cc.t}・修得 ${cc.m} / ${cc.n}</span></div><span class="st ${cls}">${lab}</span><div class="sbtn"><button class="btn sm" data-a="train" data-k="${i}">練習する</button><button class="btn sm y" data-a="check" data-k="${i}" ${all?'':'disabled'}>確認テスト</button></div></div>`}).join('');
+  return `<div class="srow"><div class="sname"><b>${esc(x.label)}</b><small>${esc(x.sub||'')}${x.vf?'（過去形・過去分詞）':''}</small></div><div class="sprog">${pbar(cc)}<span>履修 ${cc.t}・修得 ${cc.m} / ${cc.n}${!clr&&!all&&cc.n?`・確認テストまで あと${chkNeed(cc.n)-cc.m}語`:''}</span></div><span class="st ${cls}">${lab}</span><div class="sbtn"><button class="btn sm" data-a="train" data-k="${i}">練習する</button><button class="btn sm y" data-a="check" data-k="${i}" ${all?'':'disabled'}>確認テスト</button></div></div>`}).join('');
  let tc='';
  if(MV==='R'||MV==='T'){const ok=cl===st.length,rec=s.stages[d]?.[MV==='T'?'TA:'+TK.cfg.id:'RA:'+st.map(x=>x.key).join('+')];tc=`<div class="tcard"><h3>${MV==='T'?'特訓会のまとめテスト':'範囲まとめテスト'}</h3><p>${MV==='T'?'学年のunit全部':'範囲の全部'}から30問。9割で合格。${rec?`<b>合格ずみ（${fmt(rec.t)}・${rec.best}点）</b>`:''}</p><div class="row"><button class="btn" data-a="rall" ${ok?'':'disabled'}>まとめテストを受ける</button>${ok?'':'<span class="mut">全部のステージをクリアすると受けられます</span>'}</div></div>`}
  else{const F=s.finals[`${s.course}:${d}`],lk=F?.lock>Date.now(),ok=cl===st.length&&!lk;tc=`<div class="tcard"><h3>修了判定テスト</h3><p>コース全体から50問。95点以上で合格、2回続けて合格すると完全修得。不合格のあとは${state.set.lock}時間あけてから受けられます。</p><p><b>${finalInfo(s,s.course,d)}</b></p><div class="row"><button class="btn" data-a="final" ${ok?'':'disabled'}>修了判定テストを受ける</button>${cl<st.length?`<span class="mut">全${st.length}ステージのクリアで受けられます（いま ${cl}）</span>`:''}</div></div>`}
  el.innerHTML=head+(MV==='R'?tkCard(s,'mode'):'')+`<div class="big4"><div><b>${c.n}</b><span>全部の語</span></div><div><b>${c.t}</b><span>履修（1回以上）</span></div><div><b>${c.m}</b><span>修得</span></div><div><b>${cl}/${st.length}</b><span>クリアしたステージ</span></div></div>${rows}${tc}
- <p class="rule">1つの単語は2回続けて正解すると「修得」。間違えると修得が消えて、また練習に出ます。練習は「練習する」を押したあとに問題数（10問・30問・全て）を選びます。1問${state.set.timer}秒（句や文は＋5秒）。ステージの単語を全部修得すると確認テスト（20問・9割で合格）が受けられます。</p>`;
+ <p class="rule">1つの単語は2回続けて正解すると「修得」。間違えると修得が消えて、また練習に出ます。練習は「練習する」を押したあとに問題数（10問・30問・全て）を選びます。1問${state.set.timer}秒（句や文は＋5秒）。ステージの単語の95%以上を修得すると確認テスト（20問・9割で合格）が受けられます。</p>`;
 }
 
 /* ---------- 出題 ---------- */
@@ -1081,6 +1081,8 @@ function openDlg(){const s=cur();$('#d-in').innerHTML=`<h2>生徒を選ぶ</h2><
  <h3>生徒を追加</h3><div class="f2"><input id="n-name" placeholder="名前" aria-label="名前"><select id="n-grade" aria-label="学年"><option>中1</option><option selected>中2</option><option>中3</option></select><input id="n-room" placeholder="教室（なくてもよい）" aria-label="教室"></div><div class="row"><button class="btn" data-a="add">追加する</button><button class="btn g" data-a="close">閉じる</button></div><p class="mut">ほかの端末で学習している生徒は、先生からもらったログイン用QRを読み取ると、この端末でも続きから学習できます。</p>`;$('#dlg').hidden=false}
 
 /* ---------- 操作 ---------- */
+/* 確認テストは、ステージ（unit）の単語の95%以上を修得すると受けられる */
+const CHK_RATE=.95,chkNeed=n=>Math.ceil(n*CHK_RATE),chkOk=cc=>cc.n>0&&cc.m>=chkNeed(cc.n);
 function stStart(s,kind,k){const st=modeStages(s)[+k],d=modeDir(s),sd=st.vf?'vf':d;startQuiz({kind,items:st.items,d,n:20,qn:qnOf(s),label:(MV==='F'?CN[s.course]+' ':'')+st.label,mode:MV,stageKey:st.key,sd})}
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,s=state&&cur();
@@ -1117,7 +1119,7 @@ document.addEventListener('click',e=>{
  else if(a==='mode'){MV=t.dataset.m;show('mode');if(MV==='T')tkPing(true)}
  else if(a==='range')openRange();
  else if(a==='train'){const st=modeStages(s)[+t.dataset.k],un=st.items.filter(it=>!s.prog[dd(it,modeDir(s))]?.[it.key]?.m).length;$('#d-in').innerHTML=`<h2>何問練習する？</h2><p class="mut">${esc(st.label)}・全部で${st.items.length}語（まだ修得していない語 ${un}）</p><div class="qnpick">${[[10,'10問'],[30,'30問'],[0,'全て']].map(([n,l])=>`<button class="btn${qnOf(s)===n?'':' g'}" data-a="qn" data-n="${n}" data-k="${t.dataset.k}">${l}${n===0?`<small>${st.items.length}問</small>`:''}</button>`).join('')}</div><div class="row"><button class="btn g" data-a="dclose">やめる</button></div>`;$('#dlg').hidden=false}
- else if(a==='check')stStart(s,'check',t.dataset.k);
+ else if(a==='check'){const st=modeStages(s)[+t.dataset.k];if(st&&chkOk(cnt(s,[st],modeDir(s))))stStart(s,'check',t.dataset.k)}
  else if(a==='rall'){const T=MV==='T',st=T?tkStages(s):rangeStages(s);startQuiz({kind:'all',items:uniq(st.flatMap(x=>x.items)),d:s.dir,n:30,label:T?`${TK.cfg.title}のまとめ`:'テスト範囲のまとめ',mode:T?'T':'R',stageKey:T?'TA:'+TK.cfg.id:'RA:'+st.map(x=>x.key).join('+'),sd:s.dir})}
  else if(a==='final'){const d=modeDir(s);startQuiz({kind:'final',items:courseItems(s.course),d,n:50,label:CN[s.course]+'の修了判定',mode:'F',fk:`${s.course}:${d}`})}
  else if(a==='ch')answer(+t.dataset.i);
