@@ -65,7 +65,7 @@ export default async function handler(req, res) {
         // すでに名簿にある id は上書きしない（配ったQRが使えなくなるため）
         if (r.id && (await redis(['HGET', 'roster', id]))) { skipped.push({ id, name }); continue; }
         const tok = TOK.test(r.tok || '') ? r.tok : newTok();
-        const e = { id, name, grade, room, tok, t: Date.now() };
+        const e = { id, name, grade, room, tok, t: Date.now(), ...(r.tester ? { tester: true } : {}) };
         await redis(['HSET', 'roster', id, JSON.stringify(e)]);
         await redis(['SET', `tok:${id}`, sha(tok)]);
         if (r.data && typeof r.data === 'string' && r.data.length < 900 * 1024 && !(await redis(['EXISTS', `stu:${id}`]))) {
@@ -85,6 +85,7 @@ export default async function handler(req, res) {
       if (b.name != null) e.name = clean(b.name, 30) || e.name;
       if (GRADES.includes(b.grade)) e.grade = b.grade;
       if (b.room != null) e.room = clean(b.room, 30);
+      if (b.tester != null) { if (b.tester) e.tester = true; else delete e.tester; if (e.tester) await redis(['HDEL', 'rk', b.id]); } // テスト用（ランキング・電子黒板に出さない）
       if (b.newTok) { e.tok = newTok(); await redis(['SET', `tok:${b.id}`, sha(e.tok)]); } // QR の作り直し（前の QR は使えなくなる）
       await redis(['HSET', 'roster', b.id, JSON.stringify(e)]);
       return res.status(200).json({ ok: true, e });

@@ -25,6 +25,9 @@ function doPost(e) {
   const token = PropertiesService.getScriptProperties().getProperty('TOKEN');
   if (!token || body.token !== token) return json_({ ok: false, reason: 'invalid_token' });
 
+  // QRで別の端末からログインしたとき、この生徒の記録を読み出して返す（api/restore.js から。書き込みはしない）
+  if (body.op === 'restore') return json_(restore_(String(body.sid || '')));
+
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(25000)) return json_({ ok: false, reason: 'busy' });
   try {
@@ -68,6 +71,29 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// 回答ログ・学習記録から、生徒IDが同じ行だけ取り出す（時刻はミリ秒の数にする）
+function restore_(sid) {
+  if (!/^[a-z0-9]{6,40}$/i.test(sid)) return { ok: false, reason: 'bad_sid' };
+  const ss = SpreadsheetApp.getActive();
+  const ms = function (v) { return v instanceof Date ? v.getTime() : Number(v) || 0; };
+  const rowsOf = function (name, width) {
+    const sh = ss.getSheetByName(name), last = sh ? nextRow_(sh) - 1 : 1;
+    if (last < 2) return [];
+    return sh.getRange(2, 1, last - 1, width).getValues().filter(function (r) { return String(r[2]) === sid; });
+  };
+  // 回答ログ：B 時刻, G モード, H 種類, I 範囲, J 方向, K 単語ID, N ○×, O 秒
+  const answers = rowsOf(TAB_ANSWERS, 15).map(function (r) { return [ms(r[1]), r[6], r[7], r[8], r[9], String(r[10]), r[13] === '○' ? 1 : 0, Number(r[14]) || 0]; });
+  // 学習記録：B 時刻, G モード, H 種類, I 範囲, J 方向, K 問題数, L 正解数, N 平均秒, O 新しく修得, P 合否, Q がんばり
+  const sessions = rowsOf(TAB_SESSIONS, 17).map(function (r) { return [ms(r[1]), r[6], r[7], r[8], r[9], Number(r[10]) || 0, Number(r[11]) || 0, Number(r[13]) || 0, Number(r[14]) || 0, String(r[15] || ''), Number(r[16]) || 0]; });
+  let student = null;
+  const stu = ss.getSheetByName(TAB_STUDENTS), sl = stu ? nextRow_(stu) - 1 : 1;
+  if (sl >= 2) {
+    const v = stu.getRange(2, 1, sl - 1, 6).getValues().filter(function (r) { return String(r[0]) === sid; })[0];
+    if (v) student = { name: String(v[1]), grade: String(v[2]), room: String(v[3]), created: ms(v[4]) };
+  }
+  return { ok: true, answers: answers, sessions: sessions, student: student };
 }
 
 // 生徒1人につき1行。生徒IDが同じ行を上書きし、なければ末尾に足す（Q・R列は見出しの式、S〜U列はがんばり）

@@ -11,6 +11,9 @@ const MAX = 900 * 1024; // 1件の上限（Upstash は 1MB まで）
 const ID = /^[a-z0-9]{6,40}$/i;
 const TOK = /^[A-Za-z0-9_-]{20,64}$/;
 const sha = (t) => createHash('sha256').update(String(t)).digest('hex');
+// 名簿でテスト用にした生徒（安藤テストなど）はランキングに出さない
+const isTester = async (id) => { try { return Boolean(JSON.parse((await redis(['HGET', 'roster', id])) || '{}').tester); } catch { return false; } };
+async function putRank(id, rk) { if (!rk) return; if (await isTester(id)) { await redis(['HDEL', 'rk', id]); return; } await redis(['HSET', 'rk', id, JSON.stringify(rk)]); }
 
 async function redis(cmd) {
   const r = await fetch(URL_, { method: 'POST', headers: { Authorization: `Bearer ${TOKEN}` }, body: JSON.stringify(cmd) });
@@ -42,8 +45,7 @@ export default async function handler(req, res) {
       const data = typeof b.data === 'string' ? b.data : JSON.stringify(b.data ?? null);
       if (data.length > MAX) return res.status(413).json({ ok: false, reason: 'too_large' });
       if (b.data == null) {
-        const rk0 = cleanRank(b.rk);
-        if (rk0) await redis(['HSET', 'rk', id, JSON.stringify(rk0)]);
+        await putRank(id, cleanRank(b.rk));
         const rev = Number((await redis(['GET', `rev:${id}`])) || 0);
         return res.status(200).json({ ok: true, rev });
       }
@@ -52,8 +54,7 @@ export default async function handler(req, res) {
         const [cur, r] = await Promise.all([redis(['GET', `stu:${id}`]), redis(['GET', `rev:${id}`])]);
         return res.status(409).json({ ok: false, reason: 'conflict', rev: Number(r || 0), data: cur ? JSON.parse(cur) : null });
       }
-      const rk = cleanRank(b.rk);
-      if (rk) await redis(['HSET', 'rk', id, JSON.stringify(rk)]);
+      await putRank(id, cleanRank(b.rk));
       return res.status(200).json({ ok: true, rev });
     }
     if (op === 'rank') return res.status(200).json({ ok: true, ...rankRows(await redis(['HGETALL', 'rk']), id) });
@@ -67,12 +68,13 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: Boolean(code), code, bot: process.env.LINE_BOT_ID || '', linked: Boolean(await redis(['GET', `lu:${id}`])) });
     }
     if (op === 'lstate') return res.status(200).json({ ok: true, ready: Boolean(process.env.LINE_CHANNEL_ACCESS_TOKEN), bot: process.env.LINE_BOT_ID || '', linked: Boolean(await redis(['GET', `lu:${id}`])) });
+    if (op === 'prof') { let prof = null; try { const e = JSON.parse((await redis(['HGET', 'roster', id])) || 'null'); if (e) prof = { name: e.name, grade: e.grade, room: e.room, tester: Boolean(e.tester) }; } catch {} return res.status(200).json({ ok: true, prof }); }
     if (op === 'rev') return res.status(200).json({ ok: true, rev: Number((await redis(['GET', `rev:${id}`])) || 0) });
     if (op === 'get') {
       const [cur, r, ro] = await Promise.all([redis(['GET', `stu:${id}`]), redis(['GET', `rev:${id}`]), redis(['HGET', 'roster', id])]);
       // まだ学習データがない名簿の生徒は、名簿の名前・学年・教室を返す（端末で新しくつくる）
       let prof = null;
-      if (ro) { try { const e = JSON.parse(ro); prof = { name: e.name, grade: e.grade, room: e.room }; } catch {} }
+      if (ro) { try { const e = JSON.parse(ro); prof = { name: e.name, grade: e.grade, room: e.room, tester: Boolean(e.tester) }; } catch {} }
       return res.status(200).json({ ok: true, rev: Number(r || 0), data: cur ? JSON.parse(cur) : null, prof });
     }
     return res.status(400).json({ ok: false, reason: 'op' });

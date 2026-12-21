@@ -42,7 +42,7 @@ button{cursor:pointer}
 .pf{display:grid;gap:16px}.pftop{display:grid;grid-template-columns:minmax(200px,320px) 1fr;gap:20px;align-items:center}@media(max-width:640px){.pftop{grid-template-columns:1fr}}.pfprev{min-height:0}.pfinfo{display:grid;gap:12px}.pfnk{display:grid;gap:4px}.pfnk input{font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid var(--ln);min-width:0;flex:1}.ttl2{font-weight:800;color:var(--co);margin:0}
 .pfl{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.pfc{border:3px solid var(--ln);border-radius:14px;background:var(--bg);padding:6px;display:grid;gap:4px;cursor:pointer;color:var(--ink);font-weight:700}.pfc small{font-size:12px;line-height:1.3}.pfc[aria-pressed=true]{border-color:var(--co);box-shadow:0 0 0 3px #ffcf3a}.pfc.R{border-color:#4dc3ff}.pfc.SR{border-color:#ffb800;background:linear-gradient(#fff7d6,#ffe3f6)}.pfc.R[aria-pressed=true],.pfc.SR[aria-pressed=true]{border-color:var(--co)}
 .pfth{position:relative;display:block;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#3a64ff}.pfth .gl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pfth.none{display:grid;place-items:center;background:var(--cd);color:var(--mut)}.pfl:has(.pft){grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.pft{padding:10px}
-.gcd{display:grid;gap:12px}.tkimg{height:1.4em;width:auto;vertical-align:middle;margin-right:4px}.gctkl{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.gctkl small{width:100%}
+.tstb{display:inline-block;font-size:12px;font-weight:800;background:#ffe9a8;color:#5a3b00;border-radius:99px;padding:1px 8px;vertical-align:middle}.tst{border:2px dashed #e0a800}.tstt th{text-align:left;padding:4px 12px 4px 0;white-space:nowrap;color:var(--mut)}.tstt td{padding:4px 0}.row.wrap{flex-wrap:wrap}.gcd{display:grid;gap:12px}.kk{font-weight:800;background:linear-gradient(90deg,#e9e2ff,#d8f4ff);border-radius:99px;padding:2px 12px;margin-left:8px}.kk::before{content:'◆ ';color:#7a5cff}.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}.card.shopt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px}.shopt .tkimg{height:2em}.shopt .btn{margin-left:auto}.gci small{opacity:.7;margin-left:4px}.gctkbig{width:180px;max-width:60%}.tkimg{height:1.4em;width:auto;vertical-align:middle;margin-right:4px}.gctkl{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.gctkl small{width:100%}
 .gcmach{width:min(190px,48vw);height:auto;display:block}.gcmach.shake{animation:gshake .18s ease-in-out infinite}@keyframes gshake{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
 .gcanim{min-height:330px}.gccap{width:min(150px,40vw);height:auto}.gccap.drop{animation:gdrop .9s cubic-bezier(.3,1.6,.5,1) both}.gccap.SR{filter:drop-shadow(0 0 18px #ffd23f) drop-shadow(0 0 36px #ff7ad9);animation:gdrop .9s cubic-bezier(.3,1.6,.5,1) both,gglow 1s ease-in-out .9s infinite}.gccap.R{filter:drop-shadow(0 0 14px #6c8cff)}
 @keyframes gdrop{0%{transform:translateY(-80px) scale(.6);opacity:0}60%{opacity:1}100%{transform:none}}@keyframes gglow{50%{transform:scale(1.08)}}
@@ -431,7 +431,7 @@ function seedState(){
 /* ---------- 画面の切りかえ ---------- */
 function show(v){view=v;document.body.classList.remove('inq');$$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('.tab').forEach(x=>x.dataset.v===v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));window.scrollTo(0,0);render()}
 function render(){const s=cur();$('#who').hidden=!s;if(!s&&view!=='staff'){openStart();return}if(s)$('#who').textContent=s.name+' ▾';({home:renderHome,mode:renderMode,grow:renderGrow,rec:renderRec,rank:renderRank,prof:renderProf,staff:renderStaff,range:renderRange}[view]||(()=>{}))()}
-function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
+function toast(t,ms=2200){const e=$('#toast'),w=(toast.until||0)-Date.now();if(toast.keep&&w>0){setTimeout(()=>toast(t,ms),w);return}e.textContent=t;e.hidden=false;toast.keep=ms>2200;toast.until=Date.now()+ms;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true;toast.keep=false},ms)}
 const dirSeg=s=>`<div class="seg" role="group" aria-label="出題の向き">${['ej','je'].map(d=>`<button data-a="dir" data-d="${d}" aria-pressed="${s.dir===d}">${DIRN[d]}</button>`).join('')}</div><label class="chk"><input type="checkbox" id="pron" ${s.pron?'checked':''}>発音（カナ）を表示</label>${TTS.ok?`<label class="chk"><input type="checkbox" id="voice" ${state.set.voice?'checked':''}>英語を読み上げる</label><button class="btn sm g" data-a="voicetest">音を試す</button>`:''}${voiceHelp()}`;
 const pbar=(c,cls='')=>`<div class="bar ${cls}"><i class="t" style="width:${pct(c.t,c.n)}%"></i><i class="m" style="width:${pct(c.m,c.n)}%"></i></div>`;
 function finalInfo(s,c,d){const F=s.finals[`${c}:${d}`];if(!F)return '修了判定：まだ受けていません';if(F.done)return '修了判定：完全修得！';const lk=F.lock>Date.now()?`（${fmt(F.lock)}から受けられます）`:'';return `修了判定：合格 ${F.passes}回${F.streak===1?'・あと1回続けて合格で完全修得':''}${lk}`}
@@ -465,8 +465,9 @@ function evQR(url){try{const q=qrcode(0,'L');q.addData(url);q.make();return q.cr
 
 /* ---------- ガチャ（試用版から使える。正式版に切りかえても持ち物と券はそのまま）----------
    券：初めて開いた日 1枚・連続ログイン（前の日にも開いていたら）1枚・確認テスト合格 1枚。
-   景品：称号・技・わく・背景・まわりの飾り。同じものが出たら育成ポイント（N5・R15・SR50）。s.gc={tk,n,last,st,got:{id:1},eq:{title,frame,bg,fx}} */
-const GC_RATE=[['N',.70],['R',.25],['SR',.05]],GC_PT={N:5,R:15,SR:50},GC_TY={title:'称号',skill:'技',frame:'わく',bg:'背景',fx:'まわりの飾り'};
+   景品：称号・技・わく・背景・まわりの飾り。同じものが出たら「かけら」（N5・R15・SR50）。育成ポイントは単語の学習からだけ。
+   かけらは交換所でガチャ券（30）や、まだ持っていない景品（N40・R100・SR250）と交換できる。s.gc={tk,n,kk,last,st,got:{id:1},eq:{title,frame,bg,fx}} */
+const GC_RATE=[['N',.70],['R',.25],['SR',.05]],GC_KK={N:5,R:15,SR:50},KK_TK=30,KK_IT={N:40,R:100,SR:250},GC_TY={title:'称号',skill:'技',frame:'わく',bg:'背景',fx:'まわりの飾り'};
 const GCI=[
  ['t1','title','N','がんばり屋'],['t2','title','N','単語ハンター'],['t3','title','N','こつこつ名人'],['t4','title','N','はやおき英語'],['t5','title','R','100語チャレンジャー'],['t6','title','R','スペルの達人'],['t7','title','R','特訓会の勇者'],['t8','title','R','冬休みの星'],['t9','title','R','記憶の魔術師'],['t10','title','SR','英単語マスター'],['t11','title','SR','伝説のボキャブラー'],['t12','title','SR','智翔館の星'],
  ['k1','skill','N','スペルパンチ','つづりを正しくたたきこむ一撃'],['k2','skill','N','ボキャブラキック','覚えた単語の数だけ強くなるキック'],['k3','skill','N','ABCシールド','アルファベットのたてで守る'],['k4','skill','N','フォニックスダッシュ','音のリズムですばやく動く'],['k5','skill','R','グラマーブレイク','文法の力で守りをくだく'],['k6','skill','R','イディオムストーム','熟語のうずまきで相手をまどわす'],['k7','skill','R','リスニングウェーブ','聞こえた音を波にして返す'],['k8','skill','R','アクセントアロー','強く読むところをねらいうつ'],['k9','skill','SR','パーフェクトスペル','全問正解の光で大ダメージ'],['k10','skill','SR','ワードメテオ','修得した単語が流れ星になってふりそそぐ'],['k11','skill','SR','ボキャブラリーノヴァ','すべての単語の力を一度にはなつ'],['k12','skill','SR','レキシコンバースト','辞書まるごとの力でたたかう'],
@@ -475,14 +476,14 @@ const GCI=[
  ['x1','fx','N','キラキラ'],['x2','fx','N','アルファベットが舞う'],['x3','fx','N','桜ふぶき'],['x4','fx','R','ハートとキラキラ'],['x5','fx','R','いなずま'],['x6','fx','R','木の葉のつむじ風'],['x7','fx','R','雪の結晶'],['x8','fx','SR','虹の光の帯'],
 ].map(([id,ty,ra,name,desc])=>({id,ty,ra,name,desc}));
 const GCM=Object.fromEntries(GCI.map(x=>[x.id,x]));
-const gcOf=s=>s.gc||(s.gc={tk:0,n:0,last:'',st:0,got:{},eq:{}});
+const gcOf=s=>s.gc||(s.gc={tk:0,n:0,kk:0,last:'',st:0,got:{},eq:{}});
 const gcGet=(s,ty)=>{const id=s?.gc?.eq?.[ty];return id&&GCM[id]?id:''};
 const gcTitle=s=>{const id=gcGet(s,'title');return id?GCM[id].name:''};
 const gcOn=s=>!!s&&!s.sample;
 function gcLogin(s){if(!gcOn(s))return 0;const g=gcOf(s),k=dayKey(Date.now());if(g.last===k)return 0;let add=0;if(!g.last){add=1;g.st=1}else if(g.last===prevKey(k)){add=1;g.st=(g.st||1)+1}else g.st=1;g.last=k;g.tk+=add;save();return add}
 function gcDraw(s){const g=gcOf(s);if(g.tk<1)return null;g.tk--;g.n=(g.n||0)+1;let x=Math.random(),ra='N';for(const [r,p] of GC_RATE){if(x<p){ra=r;break}x-=p}
  const pool=GCI.filter(i=>i.ra===ra),it=pool[Math.floor(Math.random()*pool.length)],dup=!!g.got[it.id];let pt=0;
- if(dup){pt=GC_PT[ra];s.sp+=pt;s.earned+=pt}else{g.got[it.id]=Date.now();if(it.ty!=='skill'&&!g.eq[it.ty])g.eq[it.ty]=it.id}
+ if(dup){pt=GC_KK[ra];g.kk=(g.kk||0)+pt}else{g.got[it.id]=Date.now();if(it.ty!=='skill'&&!g.eq[it.ty])g.eq[it.ty]=it.id}
  save();touch(s);if(ra==='SR')tkPing(true,[{type:'sr',label:`${GC_TY[it.ty]}「${it.name}」`}]);return {it,dup,pt}}
 /* 見た目：背景（台座つきの一枚絵）→まわりの飾り（モンスターの後ろ）→モンスター→わく の順に重ねる。背景・飾り・わく は public/gacha/<id>.webp を重ねる（ChatGPTで作成。art/gacha が元画像） */
 const gimg=(id,c)=>`<img class="gl ${c}" src="gacha/${id}.webp" alt="" aria-hidden="true" decoding="async">`;
@@ -490,11 +491,21 @@ function decoHtml(bg,fx,fr,html){if(!bg&&!fx&&!fr)return html;return `<div class
 function deco(s,html){return decoHtml(gcGet(s,'bg'),gcGet(s,'fx'),gcGet(s,'frame'),html)}
 function gcOpen(res){const s=cur(),g=gcOf(s);if(!gcOn(s)){toast('お試しの生徒ではガチャをひけません');return}
  const got=GCI.filter(i=>g.got[i.id]);
- $('#d-in').innerHTML=`<div class="gcd"><h2>ガチャ</h2><p class="gctkl"><img class="tkimg" src="gacha/ticket.webp" alt="">ガチャ券 <b class="gctk">${g.tk}</b>枚　<small class="mut">初めて開いた日 1枚・毎日つづけて開くと1枚・確認テスト合格で1枚</small></p>
- <div class="gcm">${res?`<div class="gcres ${res.it.ra}"><span class="gcra">${res.it.ra==='SR'?'スーパーレア':res.it.ra==='R'?'レア':'ノーマル'}</span><b>${GC_TY[res.it.ty]}「${esc(res.it.name)}」</b>${res.it.desc?`<small>${esc(res.it.desc)}</small>`:''}${gcPrev(res.it)}<p>${res.dup?`もう持っていたので、育成ポイント ＋${res.pt}`:'手に入れた！'}</p></div>`:'<img class="gcmach" src="gacha/machine.webp" alt="ガチャガチャ">'}</div>
+ $('#d-in').innerHTML=`<div class="gcd"><h2>ガチャ</h2><p class="gctkl"><img class="tkimg" src="gacha/ticket.webp" alt="">ガチャ券 <b class="gctk">${g.tk}</b>枚　<span class="kk">かけら <b>${g.kk||0}</b></span><button class="btn g sm" data-a="gcshop">かけら交換所</button><small class="mut">初めて開いた日 1枚・毎日つづけて開くと1枚・確認テスト合格で1枚</small></p>
+ <div class="gcm">${res?`<div class="gcres ${res.it.ra}"><span class="gcra">${res.it.ra==='SR'?'スーパーレア':res.it.ra==='R'?'レア':'ノーマル'}</span><b>${GC_TY[res.it.ty]}「${esc(res.it.name)}」</b>${res.it.desc?`<small>${esc(res.it.desc)}</small>`:''}${gcPrev(res.it)}<p>${res.dup?`もう持っていたので、かけら ＋${res.pt}`:'手に入れた！'}</p></div>`:'<img class="gcmach" src="gacha/machine.webp" alt="ガチャガチャ">'}</div>
  <div class="row"><button class="btn y" data-a="gcdraw" ${g.tk?'':'disabled'}>1回ひく（券1枚）</button><button class="btn g" data-a="dclose">とじる</button></div>
  <h3>持ち物 <small class="mut">${got.length} / ${GCI.length}</small></h3>${Object.keys(GC_TY).map(ty=>{const a=got.filter(i=>i.ty===ty);return `<div class="gcl"><h4>${GC_TY[ty]}</h4>${a.length?a.map(i=>ty==='skill'?`<span class="gci ${i.ra}" title="${esc(i.desc)}">${esc(i.name)}</span>`:`<button class="gci ${i.ra}" data-a="gceq" data-id="${i.id}" aria-pressed="${g.eq[ty]===i.id}">${esc(i.name)}</button>`).join(''):'<span class="mut">まだありません</span>'}${ty!=='skill'&&g.eq[ty]?`<button class="gci off" data-a="gceq" data-id="" data-ty="${ty}">はずす</button>`:''}</div>`}).join('')}
  <p class="mut">技は、モンスターみんなが覚えます（ボス戦・対戦で使えるようになる予定）。称号はランキングで名前の横に出ます。</p></div>`;$('#dlg').hidden=false}
+function gcShop(sel){const s=cur(),g=gcOf(s),kk=g.kk||0;
+ if(sel){const it=sel==='tk'?null:GCM[sel],cost=it?KK_IT[it.ra]:KK_TK,name=it?`${GC_TY[it.ty]}「${it.name}」`:'ガチャ券1枚';
+  $('#d-in').innerHTML=`<div class="gcd"><h2>かけら交換所</h2><div class="gcm">${it?`<div class="gcres ${it.ra}"><b>${esc(name)}</b>${it.desc?`<small>${esc(it.desc)}</small>`:''}${gcPrev(it)}</div>`:'<img class="gctkbig" src="gacha/ticket.webp" alt="ガチャ券">'}</div><p>かけら <b>${cost}</b> を使って <b>${esc(name)}</b> と交換しますか？（いま ${kk}）</p><div class="row"><button class="btn y" data-a="gcbuy" data-id="${sel}" ${kk<cost?'disabled':''}>交換する</button><button class="btn g" data-a="gcshop">もどる</button></div></div>`;$('#dlg').hidden=false;return}
+ const left=GCI.filter(i=>!g.got[i.id]);
+ $('#d-in').innerHTML=`<div class="gcd"><h2>かけら交換所</h2><p class="gctkl"><span class="kk">かけら <b>${kk}</b></span><small class="mut">ガチャで同じものが出ると、かけらがもらえます（ノーマル5・レア15・スーパーレア50）</small></p>
+ <div class="card shopt"><img class="tkimg" src="gacha/ticket.webp" alt=""><b>ガチャ券1枚</b><span class="mut">かけら ${KK_TK}</span><button class="btn y sm" data-a="gcshop" data-id="tk" ${kk<KK_TK?'disabled':''}>交換</button></div>
+ <h3>まだ持っていない景品 <small class="mut">${left.length}</small></h3>${left.length?Object.keys(GC_TY).map(ty=>{const a=left.filter(i=>i.ty===ty);return a.length?`<div class="gcl"><h4>${GC_TY[ty]}</h4>${a.map(i=>`<button class="gci ${i.ra}" data-a="gcshop" data-id="${i.id}" title="${esc(i.desc||'')}">${esc(i.name)} <small>${KK_IT[i.ra]}</small></button>`).join('')}</div>`:''}).join(''):'<p>ぜんぶそろっています！</p>'}
+ <div class="row"><button class="btn g" data-a="gcopen">ガチャにもどる</button><button class="btn g" data-a="dclose">とじる</button></div></div>`;$('#dlg').hidden=false}
+function gcBuy(id){const s=cur(),g=gcOf(s),it=id==='tk'?null:GCM[id];if(!id||(id!=='tk'&&!it))return;const cost=it?KK_IT[it.ra]:KK_TK;if((g.kk||0)<cost||(it&&g.got[it.id]))return toast('かけらが足りません');
+ g.kk-=cost;if(it){g.got[it.id]=Date.now();if(it.ty!=='skill'&&!g.eq[it.ty])g.eq[it.ty]=it.id}else g.tk++;save();touch(s);toast(it?`${GC_TY[it.ty]}「${it.name}」を手に入れた！`:'ガチャ券を1枚手に入れた！');render();gcShop()}
 const gcPrev=it=>it.ty==='fx'||it.ty==='frame'||it.ty==='bg'?`<div class="gcpv">${decoHtml(it.ty==='bg'?it.id:'',it.ty==='fx'?it.id:'',it.ty==='frame'?it.id:'',mon(look(cur()),{thumb:1}))}</div>`:'';
 
 /* ---------- 正式版への切りかえ（12/24〜）----------
@@ -793,6 +804,26 @@ function renderRank(){const s=cur(),el=$('#k-in');
  ${top.length?`<ol class="rklist">${top.map(li).join('')}${tail}</ol>`:'<p>まだランキングに入っている人がいません。</p>'}
  <div class="row"><button class="btn g sm" data-a="rkre">最新にする</button><span class="mut">${fmt(RK.at)} の時点</span></div>`;rkLoad()}
 /* ---------- プロフィール（ニックネーム・称号・背景・わく・まわりの飾り）---------- */
+/* ---------- テスト用アカウント（名簿で「テスト用」にした生徒。ランキング・電子黒板には出ない）---------- */
+function tstPanel(s){const g=gcOf(s),got=GCI.filter(i=>g.got[i.id]).length,gi=ganInfo(s),tk=TK.cfg;
+ const row=(k,v)=>`<tr><th>${k}</th><td>${v}</td></tr>`;
+ return `<div class="card tst"><h3>テスト用アカウント <span class="tstb">ランキング・電子黒板に出ません</span></h3>
+ <div class="scroll"><table class="tstt"><tbody>${[
+  row('ガチャ券',`${g.tk}枚（ひいた回数 ${g.n||0}）`),row('かけら',g.kk||0),row('持ち物',`${got} / ${GCI.length}`),
+  row('ログインボーナス',`最後に受け取った日 ${g.last||'まだ'}・れんぞく ${g.st||0}日`),
+  row('修得',`${mCnt(s)}語`),row('育成ポイント',`${s.sp}（これまで ${s.earned}）`),row('がんばり',`Lv${gi.lv}・きょう ${ganSum(gi.today)} / ${GAN_DAY}`),
+  row('モンスター',`${(s.mons||[]).length}体（上限 ${s.monMax||MON_MAX}）`),
+  row('正式版',s.v2?`切りかえずみ（${({all:'修得もモンスターも',prog:'修得だけ',new:'最初から',new0:'新しい生徒'})[s.v2.how]||s.v2.how}）`:offOn()?'まだ選んでいない':'試用版'),
+  row('特訓会',`${tk.date}${tk.ended?'・終了':''}${tkActive()?'（開催中）':''}`),
+  row('サーバー保存',s.acct?`版 ${s.acct.rev||0}${s.acct.dirty?'・送信待ち':'・保存ずみ'}`:'QRログインしていない'),
+  row('生徒ID',`<code>${esc(s.id)}</code>`)].join('')}</tbody></table></div>
+ <div class="row wrap"><button class="btn sm y" data-a="tst" data-k="tk">券 ＋10</button><button class="btn sm y" data-a="tst" data-k="kk">かけら ＋300</button><button class="btn sm g" data-a="tst" data-k="all">景品をぜんぶ持つ</button><button class="btn sm g" data-a="tst" data-k="bonus">ログインボーナスをもう一度</button><button class="btn sm g" data-a="tst" data-k="reset">ガチャをリセット</button><button class="btn sm g" data-a="tst" data-k="v2">${s.v2?'正式版の切りかえをやり直す':'正式版の切りかえを試す'}</button></div></div>`}
+function tstDo(k){const s=cur();if(!s?.tester)return;const g=gcOf(s);
+ if(k==='tk')g.tk+=10;else if(k==='kk')g.kk=(g.kk||0)+300;else if(k==='all'){for(const i of GCI)g.got[i.id]=g.got[i.id]||Date.now()}
+ else if(k==='bonus'){g.last=prevKey(dayKey(Date.now()));save();toast(gcLogin(s)?'ログインボーナス：ガチャ券を1枚もらった！':'もらえませんでした')}
+ else if(k==='reset'){s.gc={tk:0,n:0,kk:0,last:'',st:0,got:{},eq:{}}}
+ else if(k==='v2'){delete s.v2;sessionStorage.setItem('eitan-v2test','1');save();touch(s);render();v2Ask();return}
+ save();touch(s);render()}
 function renderProf(){const s=cur(),el=$('#p-in');if(!s)return;const g=gcOf(s),on=gcOn(s),got=GCI.filter(i=>g.got?.[i.id]);
  const pick=(ty,label)=>{const a=got.filter(i=>i.ty===ty),all=GCI.filter(i=>i.ty===ty).length,cur0=g.eq?.[ty]||'';
   const cell=i=>ty==='title'?`<button class="pfc pft ${i.ra}" data-a="pfeq" data-ty="${ty}" data-id="${i.id}" aria-pressed="${cur0===i.id}">${esc(i.name)}</button>`
@@ -804,7 +835,7 @@ function renderProf(){const s=cur(),el=$('#p-in');if(!s)return;const g=gcOf(s),o
  <div class="pfinfo"><p class="mut">${esc(s.name)}（${esc(s.grade||'')}）</p>
   <label class="pfnk"><b>ニックネーム</b><small class="mut">ランキング・電子黒板に出る名前（10文字まで）。本名や、人がいやな気持ちになる言葉は使わない</small><span class="row"><input id="pf-nick" maxlength="10" value="${esc(nickOf(s))}"><button class="btn" data-a="pfnick">決める</button></span></label>
   ${gcTitle(s)?`<p class="ttl2">称号「${esc(gcTitle(s))}」</p>`:''}
-  ${on?`<button class="btn y" data-a="gcopen"><img class="tkimg" src="gacha/ticket.webp" alt="">ガチャをひく（券 ${g.tk}枚）</button>`:''}</div></div>
+  ${on?`<button class="btn y" data-a="gcopen"><img class="tkimg" src="gacha/ticket.webp" alt="">ガチャをひく（券 ${g.tk}枚）</button><button class="btn g" data-a="gcshop">かけら交換所<span class="kk">かけら <b>${g.kk||0}</b></span></button>`:''}</div></div>${s.tester?tstPanel(s):''}
  ${on?pick('bg','背景')+pick('frame','わく')+pick('fx','まわりの飾り')+pick('title','称号')+`<div class="card"><h3>技 <small class="mut">${skills.length} / ${GCI.filter(i=>i.ty==='skill').length}</small></h3>${skills.length?`<p class="skl" style="justify-content:flex-start">${skills.map(i=>`<span class="gci ${i.ra}" title="${esc(i.desc)}">${esc(i.name)}</span>`).join('')}</p><p class="mut">技はモンスターみんなが覚えます（ボス戦・対戦で使えるようになる予定）。</p>`:'<p class="mut">まだ覚えていません。</p>'}</div>`
  :`<div class="card"><p>お試しの生徒では、ガチャの飾りは使えません。</p></div>`}`}
 function nickDlg(){const s=cur();$('#d-in').innerHTML=`<h2>ニックネームを変える</h2><p>ランキングに出る名前です。本名や、人がいやな気持ちになる言葉は使わないでください。</p><div class="f2"><input id="nk-in" maxlength="10" value="${esc(nickOf(s))}" aria-label="ニックネーム（10文字まで）"></div><p class="mut">10文字まで</p><div class="row"><button class="btn" data-a="nickok">決める</button><button class="btn g" data-a="dclose">やめる</button></div>`;$('#dlg').hidden=false;$('#nk-in').focus()}
@@ -824,19 +855,57 @@ async function acFlush(keep){if(!AC.on||AC.busy)return;AC.busy=true;try{for(cons
  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}finally{AC.busy=false}}
 async function acPull(){if(!AC.on)return;const s=cur();if(!s?.acct||s.sample||s.acct.dirty)return;const {j}=await acApi({op:'rev',id:s.id,tok:s.acct.tok});if(j.ok&&j.rev>(s.acct.rev||0)){const g=await acApi({op:'get',id:s.id,tok:s.acct.tok});if(g.j.ok&&g.j.data){acReplace(s,g.j.data,g.j.rev);toast('ほかの端末の新しい記録を読み込みました');render()}}}
 async function acIssue(s){if(s.acct)return true;const tok=acTok();s.acct={tok,rev:0};const {j}=await acApi({op:'reg',id:s.id,tok,base:0,data:acBody(s)});if(!j.ok){delete s.acct;toast('ログイン用QRをつくれませんでした。通信を確かめてください');return false}s.acct.rev=j.rev;s.acct.dirty=0;save();return true}
+/* ---------- QRログイン・記録の復元 ----------
+   QRを読むと、①サーバーの記録 ②この端末の記録（試用版）③学習ログ（スプレッドシート）の記録 をくらべ、修得がいちばん多いものを使う。
+   別の端末・ブラウザの記録が消えたときも、QRを読めば ① か ③ からもどる。③ は1人1回（rsChk）だけ見に行く */
+const mCnt=s=>{let n=0;for(const d in s?.prog||{})for(const k in s.prog[d])if(s.prog[d][k].m)n++;return n};
+async function logFetch(id,tok){try{const r=await fetch('/api/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,tok})});const j=await r.json();return j.ok?j:null}catch(e){return null}}
+let STGL=null;
+function stgFind(label,ids){if(!STGL){STGL=[];for(const [c,n] of COURSES)for(const st of courseStages(c))STGL.push({...st,label:n+' '+st.label});
+  for(const g in BYG){if(g==='基本'||g==='変化')continue;const seen=new Set();for(const x of BYG[g]){const k=x.u+'|'+x.s;if(x.s==null||seen.has(k))continue;seen.add(k);for(const star of [false,true]){const st=partStage({t:'sec',g,u:x.u,s:x.s},star);if(st.items.length)STGL.push(st)}}}}
+ let best=null,bs=0;for(const st of STGL){if(st.label!==label)continue;const set=new Set(st.items.map(x=>String(x.i)));let h=0;for(const w of ids)if(set.has(w))h++;const sc=h/Math.max(1,st.items.length)+(h?1:0);if(!best||sc>bs){best=st;bs=sc}}return best}
+function logBuild(id,L,prof){const S=L.student||{},s=newStudent(prof?.name||S.name||'',prof?.grade||S.grade||'中1',prof?.room??S.room??'');s.id=id;
+ const DI=Object.fromEntries(Object.entries(DIRN).map(([k,v])=>[v,k])),KI=Object.fromEntries(Object.entries(KIND).map(([k,v])=>[v,k])),MI={'テスト範囲':'R','特訓会':'T','全範囲':'F'};
+ const A=(L.answers||[]).filter(a=>a[0]).sort((a,b)=>a[0]-b[0]);
+ for(const [tm,mode,kind,range,dir,wid,ok,sec] of A){const d=DI[dir],it=IDMAP.get(wid)??IDMAP.get(+wid);if(!d||!it)continue;
+  const P=s.prog[d]||(s.prog[d]={}),p=P[it.key]||(P[it.key]={c:0,m:0,n:0,w:0,t:0});p.n++;p.t=tm;
+  if(ok){p.c++;if(!p.m&&p.c>=2){p.m=1;p.md=dayKey(tm);if(!p.e){p.e=1;const g=givePt(s,it);s.sp+=g.pt;s.earned+=g.pt}}}else{p.c=0;p.w++;p.m=0}
+  s.log.push({t:tm,i:it.i,d,ok:ok?1:0,ms:Math.round(sec*1000),m:MI[mode]||'F',q:KI[kind]||'train'})}
+ if(s.log.length>6000)s.log.splice(0,s.log.length-6000);
+ for(const [tm,mode,kind,range,dir,n,ok,avg,nm,pass,gan] of (L.sessions||[]).filter(x=>x[0]).sort((a,b)=>a[0]-b[0])){const q=KI[kind]||'train',d=DI[dir]||s.dir,ps=pass==='合格'?true:pass==='不合格'?false:null;
+  let bonus=0;if(ps&&q==='check'){const ids=A.filter(a=>a[0]<=tm&&a[0]>tm-36e5&&a[2]===kind&&a[3]===range).map(a=>String(a[5]));const st=stgFind(range,ids);if(st){const sd=st.vf?'vf':d,S2=s.stages[sd]||(s.stages[sd]={});if(!S2[st.key])bonus=5;S2[st.key]={t:tm,best:Math.max(S2[st.key]?.best||0,n?Math.round(ok/n*100):90)};cpsOf(s);s.cps.push({k:sd+'|'+st.key,t:tm})}}
+  s.sp+=bonus+(gan||0);s.earned+=bonus+(gan||0);s.sess.push({t:tm,mode:MI[mode]||'F',kind:q,label:range,d,n,ok,avg,nm,sp:(nm||0)+bonus+(gan||0),pass:ps,gan:gan||0})}
+ if(s.sess.length>400)s.sess.splice(0,s.sess.length-400);
+ const t0=Math.min(S.created||Infinity,A[0]?.[0]||Infinity);if(isFinite(t0))s.created=t0;return s}
+// 学習ログの記録をサーバー（または端末）の記録に足す：修得・クリアを足し、ふえた分の育成ポイントを加える。モンスター・ガチャはそのまま
+function logMerge(base,lg){const o=JSON.parse(JSON.stringify(base));o.prog=o.prog||{};o.stages=o.stages||{};
+ for(const d in lg.prog){const P=o.prog[d]||(o.prog[d]={});for(const k in lg.prog[d]){const a=P[k],b=lg.prog[d][k];if(!a||(b.m&&!a.m)||(b.e&&!a.e))P[k]={...a,...b}}}
+ for(const d in lg.stages){const S=o.stages[d]||(o.stages[d]={});for(const k in lg.stages[d])if(!S[k])S[k]=lg.stages[d][k]}
+ const add=Math.max(0,(lg.earned||0)-(o.earned||0));o.sp=(o.sp||0)+add;o.earned=(o.earned||0)+add;
+ const t0=Math.min(...(o.sess||[]).map(x=>x.t),Infinity);o.sess=[...lg.sess.filter(x=>x.t<t0),...(o.sess||[])].slice(-400);
+ const l0=Math.min(...(o.log||[]).map(x=>x.t),Infinity);o.log=[...lg.log.filter(x=>x.t<l0),...(o.log||[])].slice(-6000);
+ if(lg.created&&(!o.created||lg.created<o.created))o.created=lg.created;return o}
 async function acLogin(){const q=new URLSearchParams(location.search),c=q.get('login');if(!c)return;history.replaceState(null,'',location.pathname);const [id,tok]=c.split('.');
  if(!AC.on){toast('いまはサーバーにつながらないため、ログインできません');return}
  const {j}=await acApi({op:'get',id,tok});
- if(j.ok&&!j.data&&j.prof&&state.students.some(x=>x.id===id&&!x.sample)){const s=state.students.find(x=>x.id===id);Object.assign(s,{name:j.prof.name,grade:j.prof.grade,room:j.prof.room||s.room});s.acct={tok,rev:0,dirty:1};state.cur=id;pend={pow:0,def:0,spd:0,wis:0};save();acFlush();$('#dlg').hidden=true;show('home');toast(`${s.name}さんでログインしました（この端末の記録を引き継ぎました）`);return}
- if(j.ok&&!j.data&&j.prof&&!state.students.some(x=>x.id===id)){const n=newStudent(j.prof.name,j.prof.grade,j.prof.room);n.id=id;n.acct={tok,rev:0,dirty:1};state.students.push(n);state.cur=id;pend={pow:0,def:0,spd:0,wis:0};try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}acFlush();$('#dlg').hidden=true;show('home');toast(`${n.name}さんでログインしました`);return}
- if(!j.ok||!j.data){toast(j.reason==='auth'?'このログイン用QRは使えません。先生に新しいQRをもらってください':'ログインできませんでした。通信を確かめてください');return}
- let s=state.students.find(x=>x.id===id);
- if(s){s.acct={...(s.acct||{}),tok};if(!s.acct.dirty&&(j.rev>(s.acct.rev||0)))acReplace(s,j.data,j.rev);else if(!s.acct.rev)s.acct.rev=j.rev}
- else{state.students.push({...j.data,id,acct:{tok,rev:j.rev,dirty:0}})}
- state.cur=id;pend={pow:0,def:0,spd:0,wis:0};try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
- const n=state.students.find(x=>x.id===id);$('#dlg').hidden=true;show('home');toast(`${n.name}さんでログインしました`)}
+ if(!j.ok||(!j.data&&!j.prof)){toast(j.reason==='auth'?'このログイン用QRは使えません。先生に新しいQRをもらってください':'ログインできませんでした。通信を確かめてください');return}
+ const prof=j.prof,loc=state.students.find(x=>x.id===id&&!x.sample);let note='';
+ const fin=(s,acct)=>{if(prof){Object.assign(s,{name:prof.name||s.name,grade:prof.grade||s.grade,room:prof.room??s.room});s.tester=prof.tester||undefined}s.acct=acct;const i=state.students.findIndex(x=>x.id===id);if(i>=0)state.students[i]=s;else state.students.push(s);state.cur=id;pend={pow:0,def:0,spd:0,wis:0};try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}if(acct.dirty)acFlush();$('#dlg').hidden=true;show('home');toast(`${s.name}さんでログインしました${note}`,note?4500:2500)};
+ // この端末でQRログインずみ：いままでどおり、新しいほうを使う
+ if(loc?.acct){loc.acct.tok=tok;if(j.data&&!loc.acct.dirty&&j.rev>(loc.acct.rev||0)){acReplace(loc,j.data,j.rev);return fin(state.students.find(x=>x.id===id),state.students.find(x=>x.id===id).acct)}if(!loc.acct.rev)loc.acct.rev=j.rev;return fin(loc,loc.acct)}
+ // この端末に試用版の記録がある：サーバーの記録と修得をくらべて多いほう（サーバーが空のときは端末）
+ if(loc){if(!j.data||mCnt(loc)>=mCnt(j.data)){note='（この端末の記録を引き継ぎました）';loc.rsChk=1;return fin(loc,{tok,rev:j.rev,dirty:1})}
+  note='（サーバーの記録を読み込みました）';return fin({...j.data,id},{tok,rev:j.rev,dirty:0})}
+ // この端末に記録がない：サーバーの記録、まだ見ていなければ学習ログの記録もくらべる
+ let s=j.data?{...j.data,id}:null,dirty=0;
+ if(!s?.rsChk){toast('記録をさがしています…');const L=await logFetch(id,tok);
+  if(L&&(L.answers||[]).length){const lg=logBuild(id,L,prof);if(!s){s=lg;note=`（学習ログから記録を復元しました：修得 ${mCnt(lg)}語）`}else if(mCnt(lg)>mCnt(s)){s=logMerge(s,lg);note=`（学習ログから記録を復元しました：修得 ${mCnt(s)}語）`}}
+  if(L||!s){s=s||Object.assign(newStudent(prof.name,prof.grade,prof.room),{id});s.rsChk=1;dirty=1}}
+ if(j.data&&!dirty)note=note||'（サーバーの記録を読み込みました）';
+ return fin(s,{tok,rev:j.rev,dirty})}
+async function acProf(){const s=cur();if(!s?.acct||s.sample)return;const {j}=await acApi({op:'prof',id:s.id,tok:s.acct.tok});if(j.ok&&j.prof){const v=j.prof.tester||undefined;if(s.tester!==v){s.tester=v;save()}}}
 async function acInit(){try{const r=await fetch('/api/acct',{cache:'no-store'});AC.on=!!(await r.json()).ready}catch(e){AC.on=false}
- await acLogin();await tkCfg();setInterval(tkCfg,60000);if(!AC.on){gcLogin(cur());v2Ask();render();return}await acFlush();await acPull();rkSend();gcLogin(cur());render();lineState();v2Ask();tkPing(true);
+ await acLogin();await tkCfg();setInterval(tkCfg,60000);if(!AC.on){gcLogin(cur());v2Ask();render();return}await acFlush();await acPull();await acProf();rkSend();gcLogin(cur());render();lineState();v2Ask();tkPing(true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)acFlush(true);else acPull()});setInterval(acPull,120000)}
 const acLine=()=>{if(!AC.on)return 'サーバー保存：未接続（この端末の中だけに保存）';const a=state.students.filter(x=>x.acct&&!x.sample);return `サーバー保存：QRログインの生徒 ${a.length}人${a.some(x=>x.acct.dirty)?'（送信待ちあり）':'（すべて保存ずみ）'}`};
 /* ---------- 生徒名簿（サーバー） ----------
@@ -854,10 +923,10 @@ function staffRoster(){
  return `<div class="card"><h3>生徒名簿・ログイン用QR</h3><p class="mut">生徒を選んで「QRカードを印刷」を押すと、生徒ごとのログイン用QRカードが出ます。生徒はQRを読み取ると、どの端末でも自分の記録で学習できます。${adm?'':'名簿の登録・変更は管理者が行います。'}</p>
  <div class="f2"><label>学年<select id="ro-g"><option value="">すべて</option>${['中1','中2','中3','小学校'].map(g=>`<option ${RO.g===g?'selected':''}>${g}</option>`).join('')}</select></label><label>教室<select id="ro-r"><option value="">すべて</option>${rooms.map(r=>`<option ${RO.r===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><input id="ro-q" placeholder="名前でさがす" aria-label="名前でさがす" value="${esc(RO.q)}"></div>
  <div class="row"><button class="btn sm g" data-a="ro-all">表示中の${sh.length}人を選ぶ</button><button class="btn sm g" data-a="ro-none" ${n?'':'disabled'}>選択をはずす</button><button class="btn" data-a="ro-print" ${n?'':'disabled'}>選んだ${n}人のQRカードを印刷</button></div>
- <div class="scroll"><table class="stack"><thead><tr><th>選ぶ</th><th>名前</th><th>学年</th><th>教室</th><th>状況</th>${adm?'<th></th>':''}</tr></thead><tbody>${sh.map(x=>`<tr><td><input type="checkbox" class="ro-ck" data-id="${x.id}" ${RO.sel.has(x.id)?'checked':''} aria-label="${esc(x.name)}を選ぶ"></td><td><b>${esc(x.name)}</b></td><td>${esc(x.grade)}</td><td>${esc(x.room||'')}</td><td>${x.rev?'ログインずみ':'まだ'}</td>${adm?`<td><button class="btn sm g" data-a="ro-rot" data-id="${x.id}">QR作り直し</button><button class="btn sm g" data-a="ro-del" data-id="${x.id}">削除</button><button class="btn sm g" data-a="ro-bak" data-id="${x.id}">切りかえ前に戻す</button></td>`:''}</tr>`).join('')||`<tr><td>${RO.list.length?'条件に合う生徒がいません':'まだ名簿に生徒がいません'}</td></tr>`}</tbody></table></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>選ぶ</th><th>名前</th><th>学年</th><th>教室</th><th>状況</th>${adm?'<th></th>':''}</tr></thead><tbody>${sh.map(x=>`<tr><td><input type="checkbox" class="ro-ck" data-id="${x.id}" ${RO.sel.has(x.id)?'checked':''} aria-label="${esc(x.name)}を選ぶ"></td><td><b>${esc(x.name)}</b>${x.tester?' <span class="tstb">テスト用</span>':''}</td><td>${esc(x.grade)}</td><td>${esc(x.room||'')}</td><td>${x.rev?'ログインずみ':'まだ'}</td>${adm?`<td><button class="btn sm g" data-a="ro-rot" data-id="${x.id}">QR作り直し</button><button class="btn sm g" data-a="ro-tst" data-id="${x.id}">${x.tester?'テスト用をやめる':'テスト用にする'}</button><button class="btn sm g" data-a="ro-del" data-id="${x.id}">削除</button><button class="btn sm g" data-a="ro-bak" data-id="${x.id}">切りかえ前に戻す</button></td>`:''}</tr>`).join('')||`<tr><td>${RO.list.length?'条件に合う生徒がいません':'まだ名簿に生徒がいません'}</td></tr>`}</tbody></table></div>
  ${adm?`<details class="adm"><summary><b>名簿に生徒を登録する（管理者）</b></summary><p class="mut">1行に1人、「名前,学年,教室」の順で入れてください（タブ区切りでも可。スプレッドシートから貼り付けられます）。学年は 中1・中2・中3・小学校。<br>試用版の記録を引き継ぐときは、4つ目に生徒ID（学習ログの「生徒登録用」タブのJ列をそのまま貼る）。その生徒が、記録の入っている端末でQRを読むと、記録が引き継がれます。</p><textarea id="ro-add" rows="6" style="width:100%" placeholder="山田 花子,中2,佐世保駅前校&#10;佐藤 一郎,中1,日宇校"></textarea><div class="row"><button class="btn" data-a="ro-add">登録する</button></div>
  ${loc.length?`<p class="mut">この端末で学習している名簿にない生徒：${loc.map(x=>esc(x.name)).join('、')}</p><div class="row"><button class="btn g" data-a="ro-mig">この端末の生徒を、学習記録ごと名簿に入れる（${loc.length}人）</button></div>`:''}<h4>LINE</h4><p class="mut">LINEの鍵を設定したあと1回押すと、LINEのトーク画面の下にメニュー（次なにやる？／今週の記録／アプリを開く）が出ます。</p><div class="row"><button class="btn g" data-a="linesetup">LINEのリッチメニューを設定</button></div></details>`:''}</div>`}
-async function roAddText(){const t=$('#ro-add').value,rows=t.split(/\r?\n/).map(l=>l.split(/[,\t、，]/).map(x=>x.trim())).filter(a=>a[0]).map(([name,grade,room,id])=>({name,grade:(grade||'').replace(/[１２３]/g,c=>'１２３'.indexOf(c)+1),room:room||'',...(/^[a-z0-9]{6,40}$/i.test(id||'')?{id}:{})}));
+async function roAddText(){const t=$('#ro-add').value,rows=t.split(/\r?\n/).map(l=>l.split(/[,\t、，]/).map(x=>x.trim())).filter(a=>a[0]).map(([name,grade,room,id,ts])=>({name,...(/テスト|test/i.test(ts||'')?{tester:1}:{}),grade:(grade||'').replace(/[１２３]/g,c=>'１２３'.indexOf(c)+1),room:room||'',...(/^[a-z0-9]{6,40}$/i.test(id||'')?{id}:{})}));
  if(!rows.length){toast('名前を入れてください');return}const bad=rows.filter(r=>!['中1','中2','中3','小学校'].includes(r.grade));if(bad.length&&!confirm(`学年が読み取れない行が${bad.length}行あります（中1として登録します）。続けますか？`))return;
  const {j}=await roApi({op:'add',rows});if(j.ok){toast(`${j.added.length}人を登録しました${j.skipped?.length?`（${j.skipped.length}人はすでに名簿にあるので飛ばしました）`:''}`);roLoad()}else toast('登録できませんでした')}
 async function roMigrate(){const loc=state.students.filter(x=>!x.sample&&!RO.list.some(y=>y.id===x.id));const rows=loc.map(x=>({id:x.id,name:x.name,grade:x.grade,room:x.room||'',tok:x.acct?.tok||acTok(),data:x.acct?undefined:acBody(x)}));
@@ -983,6 +1052,9 @@ document.addEventListener('click',e=>{
  else if(a==='tkdate'){const v=$('#tk-date').value;if(v)tkSet({date:v})}
  else if(a==='tkg'){TKS.g=t.dataset.g;$('#tk-live').innerHTML=staffTkBody()}
  else if(a==='gcopen')gcOpen();
+ else if(a==='tst')tstDo(t.dataset.k);
+ else if(a==='gcshop')gcShop(t.dataset.id||'');
+ else if(a==='gcbuy')gcBuy(t.dataset.id);
  else if(a==='gcdraw'){const res=gcDraw(s);if(res){const cap={N:'cap_n',R:'cap_r',SR:'cap_sr'}[res.it.ra];$('#d-in').innerHTML=`<div class="gcd"><h2>ガチャ</h2><div class="gcm gcanim"><img class="gcmach shake" src="gacha/machine.webp" alt=""><p>ガチャガチャ…</p></div></div>`;
   setTimeout(()=>{const m=$('.gcanim');if(m)m.innerHTML=`<img class="gccap drop ${res.it.ra}" src="gacha/${cap}.webp" alt=""><p>${res.it.ra==='SR'?'金色のカプセル！？':res.it.ra==='R'?'キラキラのカプセル！':'カプセルが出た！'}</p>`},1000);
   setTimeout(()=>{gcOpen(res);render()},res.it.ra==='SR'?2700:2200)}}
@@ -1041,6 +1113,7 @@ document.addEventListener('click',e=>{
  else if(a==='ro-print'){qrPrint(RO.list.filter(x=>RO.sel.has(x.id)))}
  else if(a==='ro-add')roAddText();
  else if(a==='ro-mig')roMigrate();
+ else if(a==='ro-tst'){const x=RO.list.find(y=>y.id===t.dataset.id);if(x)roApi({op:'upd',id:x.id,tester:x.tester?0:1}).then(({j})=>{if(j.ok){toast(x.tester?'テスト用をやめました':'テスト用にしました（ランキング・電子黒板に出ません）');roLoad()}else toast('変えられませんでした')})}
  else if(a==='ro-rot'){const x=RO.list.find(y=>y.id===t.dataset.id);if(x&&confirm(`${x.name}さんのQRを作り直しますか？前のQRは使えなくなります（学習記録はそのまま）。`))roApi({op:'upd',id:x.id,newTok:1}).then(({j})=>{if(j.ok){toast('QRを作り直しました。新しいカードを印刷してください');RO.sel=new Set([x.id]);roLoad()}else toast('作り直せませんでした')})}
  else if(a==='ro-bak'){const x=RO.list.find(y=>y.id===t.dataset.id);if(x&&confirm(`${x.name}さんの記録を、正式版に切りかえる前（7日以内）に戻しますか？いまの記録は消えます。`))roApi({op:'restore',id:x.id}).then(({j})=>toast(j.ok?'戻しました。生徒の端末でアプリを開き直すと反映されます':j.reason==='no_backup'?'切りかえ前の記録がありません（7日を過ぎたか、まだ切りかえていません）':'戻せませんでした'))}
  else if(a==='ro-del'){const x=RO.list.find(y=>y.id===t.dataset.id);if(x&&confirm(`${x.name}さんを名簿から削除しますか？サーバーの学習記録も消えます。`))roApi({op:'del',ids:[x.id]}).then(({j})=>{if(j.ok){toast('削除しました');RO.sel.delete(x.id);roLoad()}else toast('削除できませんでした')})}

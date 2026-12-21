@@ -68,9 +68,11 @@ export default async function handler(req, res) {
       }
       if (cfg.ended || cfg.date !== today()) return res.status(200).json({ ok: true, live: false, cfg });
       const sum = cleanSum(b.sum);
+      let tester = false; try { tester = Boolean(JSON.parse((await redis(['HGET', 'roster', b.id])) || '{}').tester); } catch {}
+      if (sum && tester) sum.tester = 1; // テスト用は職員画面にだけ出し、電子黒板には出さない
       if (sum) await redis(['HSET', `tk:${cfg.id}:live`, b.id, JSON.stringify(sum)]);
       const feed = (Array.isArray(b.feed) ? b.feed : []).slice(0, 5);
-      for (const f of feed) {
+      for (const f of tester ? [] : feed) {
         const item = { type: ['pass', 'all', 'sr'].includes(f.type) ? f.type : 'pass', label: str(f.label, 40), nick: sum?.nick || 'ななし', grade: sum?.grade || '', look: sum?.look || 'egg', t: Date.now() };
         await redis(['LPUSH', `tk:${cfg.id}:feed`, JSON.stringify(item)]);
       }
@@ -97,7 +99,7 @@ export default async function handler(req, res) {
     }
     if (b.op === 'board') {
       const feed = ((await redis(['LRANGE', `tk:${cfg.id}:feed`, '0', '29'])) || []).map((x) => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean);
-      const rows = live.map(({ nick, title, grade, wm, gm, gn, look, fx, pass }) => ({ nick, title, grade, wm, gm, gn, look, fx, pass }));
+      const rows = live.filter((r) => !r.tester).map(({ nick, title, grade, wm, gm, gn, look, fx, pass }) => ({ nick, title, grade, wm, gm, gn, look, fx, pass }));
       return res.status(200).json({ ok: true, cfg, today: today(), now: Date.now(), rows, feed });
     }
     return res.status(400).json({ ok: false, reason: 'op' });
