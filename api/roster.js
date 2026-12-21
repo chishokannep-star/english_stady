@@ -57,11 +57,13 @@ export default async function handler(req, res) {
     if (b.op === 'add') {
       // rows: [{name, grade, room}]。この端末の生徒を名簿に入れるときは id・tok・data も来る（学習データごと移す）
       const rows = Array.isArray(b.rows) ? b.rows.slice(0, 500) : [];
-      const added = [];
+      const added = [], skipped = [];
       for (const r of rows) {
         const name = clean(r.name, 30), grade = GRADES.includes(r.grade) ? r.grade : '中1', room = clean(r.room, 30);
         if (!name) continue;
         const id = ID.test(r.id || '') ? r.id : newId();
+        // すでに名簿にある id は上書きしない（配ったQRが使えなくなるため）
+        if (r.id && (await redis(['HGET', 'roster', id]))) { skipped.push({ id, name }); continue; }
         const tok = TOK.test(r.tok || '') ? r.tok : newTok();
         const e = { id, name, grade, room, tok, t: Date.now() };
         await redis(['HSET', 'roster', id, JSON.stringify(e)]);
@@ -72,7 +74,7 @@ export default async function handler(req, res) {
         }
         added.push(e);
       }
-      return res.status(200).json({ ok: true, added });
+      return res.status(200).json({ ok: true, added, skipped });
     }
 
     if (b.op === 'upd') {

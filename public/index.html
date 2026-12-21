@@ -38,6 +38,10 @@ button{cursor:pointer}
 .tkc{background:linear-gradient(135deg,#ff5f6d,#ffc371)}
 
 .ttl{color:var(--yel)!important}.gcb b{margin-left:6px;background:var(--yel);color:#2b1600;border-radius:99px;padding:0 8px}.ttl{margin:8px 0 0;font-weight:800;color:var(--co)}.skl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.skl .gci{color:var(--ink)}
+.pfbtn{position:absolute;right:6px;bottom:6px;z-index:6;border:0;border-radius:99px;padding:6px 12px;font-weight:800;background:rgba(255,255,255,.92);color:#1d2b6b;box-shadow:0 2px 8px #0003;cursor:pointer}#h-mon{position:relative}
+.pf{display:grid;gap:16px}.pftop{display:grid;grid-template-columns:minmax(200px,320px) 1fr;gap:20px;align-items:center}@media(max-width:640px){.pftop{grid-template-columns:1fr}}.pfprev{min-height:0}.pfinfo{display:grid;gap:12px}.pfnk{display:grid;gap:4px}.pfnk input{font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid var(--ln);min-width:0;flex:1}.ttl2{font-weight:800;color:var(--co);margin:0}
+.pfl{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.pfc{border:3px solid var(--ln);border-radius:14px;background:var(--bg);padding:6px;display:grid;gap:4px;cursor:pointer;color:var(--ink);font-weight:700}.pfc small{font-size:12px;line-height:1.3}.pfc[aria-pressed=true]{border-color:var(--co);box-shadow:0 0 0 3px #ffcf3a}.pfc.R{border-color:#4dc3ff}.pfc.SR{border-color:#ffb800;background:linear-gradient(#fff7d6,#ffe3f6)}.pfc.R[aria-pressed=true],.pfc.SR[aria-pressed=true]{border-color:var(--co)}
+.pfth{position:relative;display:block;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#3a64ff}.pfth .gl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pfth.none{display:grid;place-items:center;background:var(--cd);color:var(--mut)}.pfl:has(.pft){grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.pft{padding:10px}
 .gcd{display:grid;gap:12px}.tkimg{height:1.4em;width:auto;vertical-align:middle;margin-right:4px}.gctkl{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.gctkl small{width:100%}
 .gcmach{width:min(190px,48vw);height:auto;display:block}.gcmach.shake{animation:gshake .18s ease-in-out infinite}@keyframes gshake{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-2px)}}
 .gcanim{min-height:330px}.gccap{width:min(150px,40vw);height:auto}.gccap.drop{animation:gdrop .9s cubic-bezier(.3,1.6,.5,1) both}.gccap.SR{filter:drop-shadow(0 0 18px #ffd23f) drop-shadow(0 0 36px #ff7ad9);animation:gdrop .9s cubic-bezier(.3,1.6,.5,1) both,gglow 1s ease-in-out .9s infinite}.gccap.R{filter:drop-shadow(0 0 14px #6c8cff)}
@@ -57,9 +61,9 @@ button{cursor:pointer}
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:8px max(4vw,16px);background:var(--bg);border-bottom:1px solid var(--ln)}
 .brand{font-weight:800;font-size:18px;white-space:nowrap}.brand small{font-size:13px;color:var(--mut);font-weight:700;margin-left:6px}
 .nav{display:flex;gap:4px;overflow-x:auto;flex:1}
-.tab{border:0;background:none;border-radius:99px;padding:8px 14px;min-height:44px;font-weight:800;color:var(--mut);white-space:nowrap}.tab[aria-current=page]{background:var(--sky);color:var(--co)}
+.tab{border:0;background:none;border-radius:99px;padding:8px 14px;min-height:44px;font-weight:800;color:var(--mut);white-space:nowrap;flex:0 0 auto}.tab[aria-current=page]{background:var(--sky);color:var(--co)}
 .who{border:2px solid var(--ln);background:var(--bg);border-radius:99px;padding:6px 14px;min-height:44px;font-weight:700;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:640px){.brand small{display:none}.top{flex-wrap:wrap}.nav{order:3;flex-basis:100%}}
+@media(max-width:640px){.brand small{display:none}.top{flex-wrap:wrap}.nav{order:3;flex-basis:100%}.tab{padding:8px 10px}}
 </style>
 <header class="top">
   <div class="brand">英単語トレーニング<small id="ver">試用版</small></div>
@@ -68,6 +72,7 @@ button{cursor:pointer}
     <button class="tab" data-a="go" data-v="grow">育成</button>
     <button class="tab" data-a="go" data-v="rec">記録</button>
     <button class="tab" data-a="go" data-v="rank">ランキング</button>
+    <button class="tab" data-a="go" data-v="prof">プロフィール</button>
     <button class="tab" data-a="go" data-v="staff">職員</button>
   </nav>
   <button class="who" id="who" data-a="who">生徒を選ぶ</button>
@@ -193,6 +198,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 </style>
 <section id="v-rec" class="view band" hidden><div class="wrap rec" id="c-in"></div></section>
 <section id="v-rank" class="view band" hidden><div class="wrap rk" id="k-in"></div></section>
+<section id="v-prof" class="view band" hidden><div class="wrap pf" id="p-in"></div></section>
 <section id="v-staff" class="view band" hidden><div class="wrap rec" id="s-in"></div></section>
 
 <style>
@@ -424,7 +430,7 @@ function seedState(){
 
 /* ---------- 画面の切りかえ ---------- */
 function show(v){view=v;document.body.classList.remove('inq');$$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('.tab').forEach(x=>x.dataset.v===v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));window.scrollTo(0,0);render()}
-function render(){const s=cur();$('#who').hidden=!s;if(!s&&view!=='staff'){openStart();return}if(s)$('#who').textContent=s.name+' ▾';({home:renderHome,mode:renderMode,grow:renderGrow,rec:renderRec,rank:renderRank,staff:renderStaff,range:renderRange}[view]||(()=>{}))()}
+function render(){const s=cur();$('#who').hidden=!s;if(!s&&view!=='staff'){openStart();return}if(s)$('#who').textContent=s.name+' ▾';({home:renderHome,mode:renderMode,grow:renderGrow,rec:renderRec,rank:renderRank,prof:renderProf,staff:renderStaff,range:renderRange}[view]||(()=>{}))()}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
 const dirSeg=s=>`<div class="seg" role="group" aria-label="出題の向き">${['ej','je'].map(d=>`<button data-a="dir" data-d="${d}" aria-pressed="${s.dir===d}">${DIRN[d]}</button>`).join('')}</div><label class="chk"><input type="checkbox" id="pron" ${s.pron?'checked':''}>発音（カナ）を表示</label>${TTS.ok?`<label class="chk"><input type="checkbox" id="voice" ${state.set.voice?'checked':''}>英語を読み上げる</label><button class="btn sm g" data-a="voicetest">音を試す</button>`:''}${voiceHelp()}`;
 const pbar=(c,cls='')=>`<div class="bar ${cls}"><i class="t" style="width:${pct(c.t,c.n)}%"></i><i class="m" style="width:${pct(c.m,c.n)}%"></i></div>`;
@@ -435,7 +441,7 @@ function finalInfo(s,c,d){const F=s.finals[`${c}:${d}`];if(!F)return '修了判�
 function monSwitch(s){MO(s);if(s.mons.length<2)return '';return `<div class="msw" role="group" aria-label="ホームに出すモンスター">${s.mons.map((m,i)=>`<button data-a="msel" data-i="${i}" aria-pressed="${i===s.mi}" aria-label="${esc(nameM(s,m))}にする">${mon(lookM(s,m),{thumb:1})}</button>`).join('')}</div>`}
 function renderHome(){
  $('#ver').textContent=offOn()?'':'試用版';const s=cur();acCheck(s);setTimeout(()=>{if(gcLogin(s)&&view==='home')toast('ログインボーナス：ガチャ券を1枚もらった！');v2Ask()},0);const M=MO(s),tot=sum(M.alloc),nx=M.stg<MAXSTG?TH[M.stg+1]:null,pv=TH[M.stg],F=FORM[M.form]||FORM.egg;seen(s);
- const gi=ganInfo(s);$('#h-mon').innerHTML=deco(s,aura(gi.lv)+mon(look(s),{hatch:(tot+s.sp)/10}));
+ const gi=ganInfo(s);$('#h-mon').innerHTML=deco(s,aura(gi.lv)+mon(look(s),{hatch:(tot+s.sp)/10}))+`<button class="pfbtn" data-a="go" data-v="prof" aria-label="プロフィール設定">✎ プロフィール</button>`;
  $('#h-info').innerHTML=`<p class="tag">${esc(s.name)}（${esc(s.grade)}${s.room?'・'+esc(s.room):''}）${s.sample?'<span class="smp">サンプル</span>':''}</p><h1>${esc(F.name)}</h1><p class="lv">Lv ${tot}・${STG[M.stg]}${F.type?'・'+F.type:''}${isHi(s)?'・かがやき':''}</p>${monSwitch(s)}
  <div class="nx">${nextCond(s,M)||'<span>最後の姿まで育ちました</span>'}${nx&&tot>=nx&&!needMore(s,M,M.stg+1)?`<p class="ready">${M.stg?'進化できる！':'生まれる！'}「モンスターを育てる」から${M.stg?'進化させよう':'ポイントを振ろう'}</p>`:''}</div>
  <div class="mini">${STATS.map(([k,n])=>`<span>${icon(k)}${n}<b>${M.alloc[k]}</b></span>`).join('')}</div>
@@ -786,6 +792,21 @@ function renderRank(){const s=cur(),el=$('#k-in');
  ${k==='wn'?`<p class="mut">月曜日から今日までに修得した単語の数です（${esc(RK.data.wk||'')}の週）。</p>`:k==='gl'?'<p class="mut">がんばりLvは最近2週間のがんばりで決まります。</p>':''}
  ${top.length?`<ol class="rklist">${top.map(li).join('')}${tail}</ol>`:'<p>まだランキングに入っている人がいません。</p>'}
  <div class="row"><button class="btn g sm" data-a="rkre">最新にする</button><span class="mut">${fmt(RK.at)} の時点</span></div>`;rkLoad()}
+/* ---------- プロフィール（ニックネーム・称号・背景・わく・まわりの飾り）---------- */
+function renderProf(){const s=cur(),el=$('#p-in');if(!s)return;const g=gcOf(s),on=gcOn(s),got=GCI.filter(i=>g.got?.[i.id]);
+ const pick=(ty,label)=>{const a=got.filter(i=>i.ty===ty),all=GCI.filter(i=>i.ty===ty).length,cur0=g.eq?.[ty]||'';
+  const cell=i=>ty==='title'?`<button class="pfc pft ${i.ra}" data-a="pfeq" data-ty="${ty}" data-id="${i.id}" aria-pressed="${cur0===i.id}">${esc(i.name)}</button>`
+   :`<button class="pfc ${i.ra}" data-a="pfeq" data-ty="${ty}" data-id="${i.id}" aria-pressed="${cur0===i.id}" title="${esc(i.name)}"><span class="pfth ${ty}">${ty==='bg'?gimg(i.id,'gbg'):ty==='frame'?gimg(i.id,'gfr'):gimg(i.id,'gfx')}</span><small>${esc(i.name)}</small></button>`;
+  return `<div class="card pfg"><h3>${label} <small class="mut">${a.length} / ${all}</small></h3><div class="pfl"><button class="pfc pfn${ty==='title'?' pft':''}" data-a="pfeq" data-ty="${ty}" data-id="" aria-pressed="${!cur0}">${ty==='title'?'つけない':'<span class="pfth none">なし</span><small>つけない</small>'}</button>${a.map(cell).join('')}</div>${a.length?'':'<p class="mut">まだ持っていません。ガチャで手に入れよう。</p>'}</div>`};
+ const skills=got.filter(i=>i.ty==='skill');
+ el.innerHTML=`<h2>プロフィール</h2>
+ <div class="pftop"><div class="stage pfprev">${deco(s,aura(ganInfo(s).lv)+mon(look(s),{hatch:0}))}</div>
+ <div class="pfinfo"><p class="mut">${esc(s.name)}（${esc(s.grade||'')}）</p>
+  <label class="pfnk"><b>ニックネーム</b><small class="mut">ランキング・電子黒板に出る名前（10文字まで）。本名や、人がいやな気持ちになる言葉は使わない</small><span class="row"><input id="pf-nick" maxlength="10" value="${esc(nickOf(s))}"><button class="btn" data-a="pfnick">決める</button></span></label>
+  ${gcTitle(s)?`<p class="ttl2">称号「${esc(gcTitle(s))}」</p>`:''}
+  ${on?`<button class="btn y" data-a="gcopen"><img class="tkimg" src="gacha/ticket.webp" alt="">ガチャをひく（券 ${g.tk}枚）</button>`:''}</div></div>
+ ${on?pick('bg','背景')+pick('frame','わく')+pick('fx','まわりの飾り')+pick('title','称号')+`<div class="card"><h3>技 <small class="mut">${skills.length} / ${GCI.filter(i=>i.ty==='skill').length}</small></h3>${skills.length?`<p class="skl" style="justify-content:flex-start">${skills.map(i=>`<span class="gci ${i.ra}" title="${esc(i.desc)}">${esc(i.name)}</span>`).join('')}</p><p class="mut">技はモンスターみんなが覚えます（ボス戦・対戦で使えるようになる予定）。</p>`:'<p class="mut">まだ覚えていません。</p>'}</div>`
+ :`<div class="card"><p>背景・わく・まわりの飾り・称号は、正式版（12/24〜）からガチャで手に入れて、ここでつけかえられます。</p></div>`}`}
 function nickDlg(){const s=cur();$('#d-in').innerHTML=`<h2>ニックネームを変える</h2><p>ランキングに出る名前です。本名や、人がいやな気持ちになる言葉は使わないでください。</p><div class="f2"><input id="nk-in" maxlength="10" value="${esc(nickOf(s))}" aria-label="ニックネーム（10文字まで）"></div><p class="mut">10文字まで</p><div class="row"><button class="btn" data-a="nickok">決める</button><button class="btn g" data-a="dclose">やめる</button></div>`;$('#dlg').hidden=false;$('#nk-in').focus()}
 /* ---------- お知らせ（新しいお知らせを1回だけポップアップで出す） ---------- */
 const NEWS=[{id:'rank-2026-12',title:'ランキングができました！',body:'<p>「今週の修得」「累計の修得」「モンスターLv」「がんばりLv」で、同じ学年の人や全員と順位をくらべられます。</p><p>上の「ランキング」タブか、LINEのメニューの「ランキング」から見られます。名前はニックネームで出るので、好きな名前に変えておこう。</p><p class="mut">ランキングに参加できるのは、先生からもらったQRでログインしている人だけです。</p>',btn:['ランキングを見る','rank']}];
@@ -806,6 +827,7 @@ async function acIssue(s){if(s.acct)return true;const tok=acTok();s.acct={tok,re
 async function acLogin(){const q=new URLSearchParams(location.search),c=q.get('login');if(!c)return;history.replaceState(null,'',location.pathname);const [id,tok]=c.split('.');
  if(!AC.on){toast('いまはサーバーにつながらないため、ログインできません');return}
  const {j}=await acApi({op:'get',id,tok});
+ if(j.ok&&!j.data&&j.prof&&state.students.some(x=>x.id===id&&!x.sample)){const s=state.students.find(x=>x.id===id);Object.assign(s,{name:j.prof.name,grade:j.prof.grade,room:j.prof.room||s.room});s.acct={tok,rev:0,dirty:1};state.cur=id;pend={pow:0,def:0,spd:0,wis:0};save();acFlush();$('#dlg').hidden=true;show('home');toast(`${s.name}さんでログインしました（この端末の記録を引き継ぎました）`);return}
  if(j.ok&&!j.data&&j.prof&&!state.students.some(x=>x.id===id)){const n=newStudent(j.prof.name,j.prof.grade,j.prof.room);n.id=id;n.acct={tok,rev:0,dirty:1};state.students.push(n);state.cur=id;pend={pow:0,def:0,spd:0,wis:0};try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}acFlush();$('#dlg').hidden=true;show('home');toast(`${n.name}さんでログインしました`);return}
  if(!j.ok||!j.data){toast(j.reason==='auth'?'このログイン用QRは使えません。先生に新しいQRをもらってください':'ログインできませんでした。通信を確かめてください');return}
  let s=state.students.find(x=>x.id===id);
@@ -833,11 +855,11 @@ function staffRoster(){
  <div class="f2"><label>学年<select id="ro-g"><option value="">すべて</option>${['中1','中2','中3','小学校'].map(g=>`<option ${RO.g===g?'selected':''}>${g}</option>`).join('')}</select></label><label>教室<select id="ro-r"><option value="">すべて</option>${rooms.map(r=>`<option ${RO.r===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><input id="ro-q" placeholder="名前でさがす" aria-label="名前でさがす" value="${esc(RO.q)}"></div>
  <div class="row"><button class="btn sm g" data-a="ro-all">表示中の${sh.length}人を選ぶ</button><button class="btn sm g" data-a="ro-none" ${n?'':'disabled'}>選択をはずす</button><button class="btn" data-a="ro-print" ${n?'':'disabled'}>選んだ${n}人のQRカードを印刷</button></div>
  <div class="scroll"><table class="stack"><thead><tr><th>選ぶ</th><th>名前</th><th>学年</th><th>教室</th><th>状況</th>${adm?'<th></th>':''}</tr></thead><tbody>${sh.map(x=>`<tr><td><input type="checkbox" class="ro-ck" data-id="${x.id}" ${RO.sel.has(x.id)?'checked':''} aria-label="${esc(x.name)}を選ぶ"></td><td><b>${esc(x.name)}</b></td><td>${esc(x.grade)}</td><td>${esc(x.room||'')}</td><td>${x.rev?'ログインずみ':'まだ'}</td>${adm?`<td><button class="btn sm g" data-a="ro-rot" data-id="${x.id}">QR作り直し</button><button class="btn sm g" data-a="ro-del" data-id="${x.id}">削除</button><button class="btn sm g" data-a="ro-bak" data-id="${x.id}">切りかえ前に戻す</button></td>`:''}</tr>`).join('')||`<tr><td>${RO.list.length?'条件に合う生徒がいません':'まだ名簿に生徒がいません'}</td></tr>`}</tbody></table></div>
- ${adm?`<details class="adm"><summary><b>名簿に生徒を登録する（管理者）</b></summary><p class="mut">1行に1人、「名前,学年,教室」の順で入れてください（タブ区切りでも可。スプレッドシートから貼り付けられます）。学年は 中1・中2・中3・小学校。</p><textarea id="ro-add" rows="6" style="width:100%" placeholder="山田 花子,中2,佐世保駅前校&#10;佐藤 一郎,中1,日宇校"></textarea><div class="row"><button class="btn" data-a="ro-add">登録する</button></div>
+ ${adm?`<details class="adm"><summary><b>名簿に生徒を登録する（管理者）</b></summary><p class="mut">1行に1人、「名前,学年,教室」の順で入れてください（タブ区切りでも可。スプレッドシートから貼り付けられます）。学年は 中1・中2・中3・小学校。<br>試用版の記録を引き継ぐときは、4つ目に生徒ID（学習ログの「生徒登録用」タブのJ列をそのまま貼る）。その生徒が、記録の入っている端末でQRを読むと、記録が引き継がれます。</p><textarea id="ro-add" rows="6" style="width:100%" placeholder="山田 花子,中2,佐世保駅前校&#10;佐藤 一郎,中1,日宇校"></textarea><div class="row"><button class="btn" data-a="ro-add">登録する</button></div>
  ${loc.length?`<p class="mut">この端末で学習している名簿にない生徒：${loc.map(x=>esc(x.name)).join('、')}</p><div class="row"><button class="btn g" data-a="ro-mig">この端末の生徒を、学習記録ごと名簿に入れる（${loc.length}人）</button></div>`:''}<h4>LINE</h4><p class="mut">LINEの鍵を設定したあと1回押すと、LINEのトーク画面の下にメニュー（次なにやる？／今週の記録／アプリを開く）が出ます。</p><div class="row"><button class="btn g" data-a="linesetup">LINEのリッチメニューを設定</button></div></details>`:''}</div>`}
-async function roAddText(){const t=$('#ro-add').value,rows=t.split(/\r?\n/).map(l=>l.split(/[,\t、，]/).map(x=>x.trim())).filter(a=>a[0]).map(([name,grade,room])=>({name,grade:(grade||'').replace(/[１２３]/g,c=>'１２３'.indexOf(c)+1),room:room||''}));
+async function roAddText(){const t=$('#ro-add').value,rows=t.split(/\r?\n/).map(l=>l.split(/[,\t、，]/).map(x=>x.trim())).filter(a=>a[0]).map(([name,grade,room,id])=>({name,grade:(grade||'').replace(/[１２３]/g,c=>'１２３'.indexOf(c)+1),room:room||'',...(/^[a-z0-9]{6,40}$/i.test(id||'')?{id}:{})}));
  if(!rows.length){toast('名前を入れてください');return}const bad=rows.filter(r=>!['中1','中2','中3','小学校'].includes(r.grade));if(bad.length&&!confirm(`学年が読み取れない行が${bad.length}行あります（中1として登録します）。続けますか？`))return;
- const {j}=await roApi({op:'add',rows});if(j.ok){toast(`${j.added.length}人を登録しました`);roLoad()}else toast('登録できませんでした')}
+ const {j}=await roApi({op:'add',rows});if(j.ok){toast(`${j.added.length}人を登録しました${j.skipped?.length?`（${j.skipped.length}人はすでに名簿にあるので飛ばしました）`:''}`);roLoad()}else toast('登録できませんでした')}
 async function roMigrate(){const loc=state.students.filter(x=>!x.sample&&!RO.list.some(y=>y.id===x.id));const rows=loc.map(x=>({id:x.id,name:x.name,grade:x.grade,room:x.room||'',tok:x.acct?.tok||acTok(),data:x.acct?undefined:acBody(x)}));
  const {j}=await roApi({op:'add',rows});if(!j.ok){toast('名簿に入れられませんでした');return}for(const e of j.added){const x=state.students.find(y=>y.id===e.id);if(x){if(!x.acct)x.acct={tok:e.tok,rev:1,dirty:0};else x.acct.tok=e.tok}}save();toast(`${j.added.length}人を名簿に入れました`);roLoad()}
 /* ---------- LINE とつなぐ（api/line.js）：6けたの番号を出し、生徒が英単語トレーニングの LINE 公式アカウントに送る ---------- */
@@ -973,6 +995,8 @@ document.addEventListener('click',e=>{
  else if(a==='rksc'){RK.sc=t.dataset.k;renderRank()}
  else if(a==='rkre')rkLoad(true);
  else if(a==='nick')nickDlg();
+ else if(a==='pfeq'){const g=gcOf(s),ty=t.dataset.ty,id=t.dataset.id;if(id)g.eq[ty]=id;else delete g.eq[ty];save();touch(s);renderProf();tkPing(true)}
+ else if(a==='pfnick'){const v=$('#pf-nick').value.replace(/[<>]/g,'').trim().slice(0,10);s.nick=v||undefined;save();RK.at=0;if(s.acct)rkSend();toast('ニックネームを変えました');renderProf()}
  else if(a==='nickok'){const v=$('#nk-in').value.replace(/[<>]/g,'').trim().slice(0,10);s.nick=v||undefined;save();$('#dlg').hidden=true;RK.at=0;rkLoad(true);toast('ニックネームを変えました')}
  else if(a==='newsok')newsSeen(t.dataset.id);
  else if(a==='newsgo'){newsSeen(t.dataset.id);show(t.dataset.v)}
