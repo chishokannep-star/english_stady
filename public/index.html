@@ -454,8 +454,9 @@ function seedState(){
 
 /* ---------- 画面の切りかえ ---------- */
 function show(v){if(v==='study'&&!offLayout())v='home';view=v;document.body.classList.remove('inq');$$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('.tab').forEach(x=>x.dataset.v===v?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));window.scrollTo(0,0);render()}
-/* 正式版（12/24〜。職員画面の「正式版を試す」でも）の画面の組み方：ホームはモンスターとステータスだけ、学習は「学習」画面へ、下にアイコンのメニュー */
-const offLayout=()=>offOn();
+/* 画面の組み方：ホームはモンスターとステータスだけ、学習は「学習」画面へ、下にアイコンのメニュー（2026-12-21から試用版にも使う。上のタブにもどすときは false にする） */
+const NEW_LAYOUT=true;
+const offLayout=()=>NEW_LAYOUT||offOn();
 function layout(){const on=offLayout(),s=cur(),b=document.body;b.classList.toggle('official',on);const bn=$('#bnav');bn.hidden=!on||!s;
  const st=$('#h-study'),home=$('#v-home'),sv=$('#v-study');if(!on){const tg=$('#h-tkgo');if(tg)tg.innerHTML=''}if(st){const want=on?sv:home;if(st.parentNode!==want)want.appendChild(st)}
  if(!on||!s)return;const cv={mode:'study',study:'study',home:'home',grow:'grow',rank:'rank'}[view]||(view==='prof'?'menu':'');
@@ -939,7 +940,7 @@ function logMerge(base,lg){const o=JSON.parse(JSON.stringify(base));o.prog=o.pro
    APP_VER は公開のたびに変わる（scripts/bump-version.sh が public/version.json と一緒に書きかえる）。
    10分おき・アプリにもどったときに version.json を見て、新しい版があれば「更新」ボタンを目立たせてお知らせを出す。
    押すと、記録を保存・サーバーへ送ってから、キャッシュを使わずに読み直す（とちゅうのテストは「続きから」でもどる） */
-const APP_VER='20261221-211938';
+const APP_VER='20261221-212418';
 const UPD={has:false,at:0,told:false};
 async function updCheck(){if(Date.now()-UPD.at<60000)return;UPD.at=Date.now();try{const j=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();UPD.has=!!j.v&&j.v!==APP_VER}catch(e){return}
  const b=$('#upd');if(b){b.classList.toggle('new',UPD.has);b.textContent=UPD.has?'↻ 更新あり':'↻ 更新'}
