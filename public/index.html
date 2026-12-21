@@ -29,6 +29,33 @@ button{cursor:pointer}
 @keyframes bob{50%{transform:translateY(-5px)}}@keyframes wob{0%,78%,100%{transform:rotate(0)}84%{transform:rotate(-5deg)}90%{transform:rotate(5deg)}95%{transform:rotate(-2deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* 特訓会・ガチャ・正式版 */
+.tkc{background:linear-gradient(135deg,#ff5f6d,#ffc371)}
+.deco{position:relative;border-radius:28px;padding:4%;isolation:isolate}.deco>.mon{position:relative;z-index:2}
+.bg-b1{background:linear-gradient(#8fd3ff,#e9f7ff)}.bg-b2{background:linear-gradient(#ff9a5a,#ffd39a)}.bg-b3{background:radial-gradient(circle at 70% 20%,#fff 0 1px,transparent 2px),radial-gradient(circle at 20% 40%,#fff 0 1px,transparent 2px),radial-gradient(circle at 50% 70%,#fff 0 1px,transparent 2px),linear-gradient(#0b1440,#2a2f7a)}.bg-b4{background:linear-gradient(#cfe6ff,#fff)}.bg-b5{background:radial-gradient(circle at 30% 30%,#7b5cff55,transparent 40%),radial-gradient(circle at 75% 65%,#ff5ccd44,transparent 40%),#070a1f}.bg-b6{background:linear-gradient(160deg,#0b2a3a,#0f5a5a 40%,#33e0a1 60%,#6b3cff 85%)}
+.fr-f1{border:10px solid #b77b44;box-shadow:inset 0 0 0 3px #8a5630}.fr-f2{border:8px dotted #ffcf3a}.fr-f3{border:10px solid #e8f4ff;box-shadow:0 0 0 3px #9cc9ff,inset 0 0 0 3px #9cc9ff}.fr-f4{border:10px solid;border-image:linear-gradient(90deg,#ff4d4d,#ffb84d,#fff04d,#4dff88,#4dc3ff,#a64dff) 1;border-radius:0}.fr-f5{border:12px solid #e5b400;box-shadow:0 0 0 3px #fff3b0,0 0 24px #ffd23f,inset 0 0 0 3px #fff3b0}.fr-f6{border:10px solid #ff5a1f;box-shadow:0 0 18px #ff7a00,0 0 40px #ff3d00aa,inset 0 0 12px #ffb000}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:3}.fx i{position:absolute;display:block}
+.fx-kira i,.fx-star i{width:14%;aspect-ratio:1;background:#ffe14a;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:tw 1.8s ease-in-out infinite}
+.fx{container-type:inline-size}.fx-heart i,.fx-note i{font-style:normal;font-size:13cqw;line-height:1;animation:fl 3.4s ease-in infinite}.fx-heart i::before{content:'♥';color:#ff5c93}.fx-note i::before{content:'♪';color:#6c5cff}.fx-note i:nth-child(even)::before{content:'♫'}
+
+.fx-snow i{width:6%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 6px #9cc9ff;animation:fall 4s linear infinite}
+.fx-aura{border-radius:50%;inset:8% 10% 4%;background:radial-gradient(closest-side,#5ad1ffaa,#3b7bff55 60%,transparent);animation:pul 2s ease-in-out infinite;z-index:1}.fx-aura i{display:none}
+.fx-rainbow{border-radius:50%;inset:4% 6% 0;background:conic-gradient(#ff4d4d99,#ffb84d99,#fff04d99,#4dff8899,#4dc3ff99,#a64dff99,#ff4d4d99);filter:blur(14px);animation:spinr 6s linear infinite;z-index:1}.fx-rainbow i{display:none}
+.fx-star{animation:spinr 10s linear infinite}
+.fx i:nth-child(1){left:6%;top:12%;animation-delay:0s}.fx i:nth-child(2){left:82%;top:8%;animation-delay:.4s}.fx i:nth-child(3){left:88%;top:52%;animation-delay:.8s}.fx i:nth-child(4){left:2%;top:58%;animation-delay:1.2s}.fx i:nth-child(5){left:44%;top:-2%;animation-delay:1.6s}.fx i:nth-child(6){left:22%;top:84%;animation-delay:2s}.fx i:nth-child(7){left:70%;top:86%;animation-delay:2.4s}.fx i:nth-child(8){left:30%;top:30%;animation-delay:.6s}.fx i:nth-child(9){left:62%;top:26%;animation-delay:1.4s}.fx i:nth-child(10){left:52%;top:62%;animation-delay:2.2s}
+.fx-snow i{top:-6%!important}
+@keyframes tw{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1);opacity:1}}@keyframes fl{0%{translate:0 0;opacity:0}15%{opacity:1}100%{translate:0 -300%;opacity:0}}@keyframes fall{0%{translate:0 0}100%{translate:0 1600%}}@keyframes pul{0%,100%{transform:scale(.94);opacity:.7}50%{transform:scale(1.04);opacity:1}}@keyframes spinr{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.fx,.fx i{animation:none!important}}
+.ttl{color:var(--yel)!important}.gcb b{margin-left:6px;background:var(--yel);color:#2b1600;border-radius:99px;padding:0 8px}.ttl{margin:8px 0 0;font-weight:800;color:var(--co)}.skl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.skl .gci{color:var(--ink)}
+.gcd{display:grid;gap:12px}.gcd h3{margin:8px 0 0}.gcm{display:grid;place-items:center;min-height:200px;background:var(--cd);border-radius:20px;padding:16px;text-align:center}
+.cap{width:120px;height:120px;border-radius:50%;background:linear-gradient(#ff5c7a 50%,#fff 50%);border:6px solid #2b1600;position:relative}.cap::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;border:6px solid #2b1600;box-sizing:border-box}.cap.spin{animation:shake .25s ease-in-out infinite}@keyframes shake{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+.gcres{display:grid;gap:6px;justify-items:center}.gcres b{font-size:22px}.gcres small{color:var(--mut)}.gcra{font-weight:900;border-radius:99px;padding:2px 12px;background:#dde3f5;color:#2b3150}.gcres.R .gcra{background:#4dc3ff;color:#002a3d}.gcres.SR .gcra{background:linear-gradient(90deg,#ffd23f,#ff7ad9);color:#3d0030}.gcpv{width:170px;margin-top:6px}
+.gcl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gcl h4{width:100%;margin:6px 0 0}.gci{border:2px solid var(--ln);border-radius:99px;padding:4px 12px;background:var(--bg);color:var(--ink);font-weight:700;font-size:14px}.gci.R{border-color:#4dc3ff}.gci.SR{border-color:#ffb800;background:linear-gradient(90deg,#fff7d6,#ffe3f6);color:#3d2400}.gci[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}.gci.off{border-style:dashed}
+.v2c{display:grid;gap:10px}.v2c .btn{display:grid;gap:4px;text-align:left;padding:14px 16px;min-height:auto;height:auto}.v2c small{font-weight:500;opacity:.85}
+.tks{font-weight:800;border-radius:99px;padding:2px 10px;background:var(--cd);white-space:nowrap}.tks.on{background:#d6f5e3;color:#06502a}.tks.mid{background:#fff1c4;color:#5a4100}.tks.stop{background:#ffd9de;color:#8a0016}.tkt tr.tk-stop td{background:light-dark(#fff0f2,#3a1820)}.pb{height:8px;background:var(--ln);border-radius:9px;overflow:hidden;min-width:80px}.pb i{display:block;height:100%;background:var(--ok)}
+.gc1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
 </head>
 <body>
 
@@ -41,7 +68,7 @@ button{cursor:pointer}
 @media(max-width:640px){.brand small{display:none}.top{flex-wrap:wrap}.nav{order:3;flex-basis:100%}}
 </style>
 <header class="top">
-  <div class="brand">英単語トレーニング<small>試作版</small></div>
+  <div class="brand">英単語トレーニング<small id="ver">試用版</small></div>
   <nav class="nav" aria-label="画面">
     <button class="tab" data-a="go" data-v="home">ホーム</button>
     <button class="tab" data-a="go" data-v="grow">育成</button>
@@ -362,7 +389,7 @@ const cleared=(s,st,d)=>s.stages[st.vf?'vf':d]?.[st.key];
 
 /* ---------- 保存 ---------- */
 const cur=()=>state.students.find(x=>x.id===state.cur)||state.students[0]||null;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}acPush()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}acPush();if(typeof tkPing==='function')tkPing()}
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');return v&&v.students?v:null}catch(e){return null}}
 const newStudent=(name,grade,room)=>({id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1e4),created:Date.now(),name,grade,room,prog:{},stages:{},finals:{},range:null,course:grade,dir:'ej',pron:true,sp:0,earned:0,mons:[newMon(1)],mi:0,dex:[],log:[],sess:[]});
 
@@ -414,13 +441,13 @@ function finalInfo(s,c,d){const F=s.finals[`${c}:${d}`];if(!F)return '修了判�
 /* 2体以上いるとき、ホームで切りかえるボタン */
 function monSwitch(s){MO(s);if(s.mons.length<2)return '';return `<div class="msw" role="group" aria-label="ホームに出すモンスター">${s.mons.map((m,i)=>`<button data-a="msel" data-i="${i}" aria-pressed="${i===s.mi}" aria-label="${esc(nameM(s,m))}にする">${mon(lookM(s,m),{thumb:1})}</button>`).join('')}</div>`}
 function renderHome(){
- const s=cur();acCheck(s);const M=MO(s),tot=sum(M.alloc),nx=M.stg<MAXSTG?TH[M.stg+1]:null,pv=TH[M.stg],F=FORM[M.form]||FORM.egg;seen(s);
- const gi=ganInfo(s);$('#h-mon').innerHTML=aura(gi.lv)+mon(look(s),{hatch:(tot+s.sp)/10});
+ $('#ver').textContent=offOn()?'':'試用版';const s=cur();acCheck(s);setTimeout(()=>{if(gcLogin(s)&&view==='home')toast('ログインボーナス：ガチャ券を1枚もらった！');v2Ask()},0);const M=MO(s),tot=sum(M.alloc),nx=M.stg<MAXSTG?TH[M.stg+1]:null,pv=TH[M.stg],F=FORM[M.form]||FORM.egg;seen(s);
+ const gi=ganInfo(s);$('#h-mon').innerHTML=deco(s,aura(gi.lv)+mon(look(s),{hatch:(tot+s.sp)/10}));
  $('#h-info').innerHTML=`<p class="tag">${esc(s.name)}（${esc(s.grade)}${s.room?'・'+esc(s.room):''}）${s.sample?'<span class="smp">サンプル</span>':''}</p><h1>${esc(F.name)}</h1><p class="lv">Lv ${tot}・${STG[M.stg]}${F.type?'・'+F.type:''}${isHi(s)?'・かがやき':''}</p>${monSwitch(s)}
  <div class="nx">${nextCond(s,M)||'<span>最後の姿まで育ちました</span>'}${nx&&tot>=nx&&!needMore(s,M,M.stg+1)?`<p class="ready">${M.stg?'進化できる！':'生まれる！'}「モンスターを育てる」から${M.stg?'進化させよう':'ポイントを振ろう'}</p>`:''}</div>
  <div class="mini">${STATS.map(([k,n])=>`<span>${icon(k)}${n}<b>${M.alloc[k]}</b></span>`).join('')}</div>
  <div class="ganr"><span>${ganIc}がんばり<b>Lv${gi.lv}</b></span><span>きょう<b>${ganSum(gi.today)}/${GAN_DAY}</b></span><span>れんぞく<b>${gi.streak}日</b></span></div>
- <div class="spb"><span class="pill">育成ポイント<b>${s.sp}</b></span><button class="btn y" data-a="go" data-v="grow">モンスターを育てる</button></div>`;
+ <div class="spb"><span class="pill">育成ポイント<b>${s.sp}</b></span><button class="btn y" data-a="go" data-v="grow">モンスターを育てる</button>${gcOn(s)?`<button class="btn g gcb" data-a="gcopen">ガチャ・持ち物<b>${gcOf(s).tk}</b></button>`:''}</div>${gcTitle(s)?`<p class="ttl">称号「${esc(gcTitle(s))}」</p>`:''}`;
  $('#h-dir').innerHTML=dirSeg(s)+(AC.on&&s.acct&&!s.sample?`<button class="btn sm g" data-a="lineopen">${AC.line?'LINE：つながっています':'LINEとつなぐ'}</button>`:'');renderHomeEv(s);
  const rs=rangeStages(s),rc=cnt(s,rs,s.dir),rcl=rs.filter(x=>cleared(s,x,s.dir)).length;
  $('#h-range').innerHTML=`<h2>テスト範囲モード</h2><p class="mut">定期テストの範囲を選んで、全部を修得するまで練習します。</p>
@@ -435,53 +462,107 @@ function renderHome(){
  $('#h-today').textContent=`今日の学習　${L.length}問・正答率 ${pct(L.filter(x=>x.ok).length,L.length)}%・新しく修得 ${nm}語`;
 }
 
-/* ---------- 特訓会（1日だけのモード） ----------
-   先生が職員画面で、タイトル・日付・範囲を決めてつくる。範囲は ?ev=コード のリンク（QRコード）にそのまま入れて配る（サーバーなし）。
-   生徒の端末でリンクを開くと state.evs に入り、その日だけホームに出る。記録は mode:'T'、まとめテストは TA:特訓会のid */
-const evEnc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const evDec=c=>{try{const b=atob(c.replace(/-/g,'+').replace(/_/g,'/'));const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,x=>x.charCodeAt(0))));return o&&o.id&&o.date&&Array.isArray(o.parts)?o:null}catch(e){return null}};
-const evsOf=()=>state.evs||(state.evs=[]);
-const evGet=id=>evsOf().find(e=>e.id===id);
-const evStages=e=>(e?.parts||[]).map(p=>partStage(p,e.star)).filter(x=>x.items.length);
-const evUrl=e=>`${location.origin}${location.pathname}?ev=${evEnc({id:e.id,title:e.title,date:e.date,star:e.star?1:0,parts:e.parts})}`;
-const evDay=e=>{const [y,m,d]=e.date.split('-').map(Number);return `${m}月${d}日（${'日月火水木金土'[new Date(y,m-1,d).getDay()]}）`};
-const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const evToday=e=>e.date===todayISO();
-function evAdd(o){const a=evsOf(),i=a.findIndex(e=>e.id===o.id),e={id:String(o.id).slice(0,16),title:String(o.title||'特訓会').slice(0,40),date:o.date,star:!!o.star,parts:o.parts,t:Date.now()};if(i>=0)a[i]=e;else a.push(e);save();return e}
-function evFromUrl(){const q=new URLSearchParams(location.search),c=q.get('ev');if(!c)return;const o=evDec(c);history.replaceState(null,'',location.pathname);if(!o){toast('特訓会のリンクが読み取れませんでした');return}const e=evAdd(o);toast(`特訓会「${e.title}」（${evDay(e)}）を受け取りました`)}
-function evQR(url){try{const q=qrcode(0,'L');q.addData(url);q.make();return q.createSvgTag({cellSize:3,margin:2,scalable:true})}catch(e){return '<p class="mut">QRコードを作れませんでした（範囲が長すぎます）。リンクで配ってください</p>'}}
-let EVID=null;
+function evQR(url){try{const q=qrcode(0,'L');q.addData(url);q.make();return q.createSvgTag({cellSize:3,margin:2,scalable:true})}catch(e){return '<p class="mut">QRコードを作れませんでした</p>'}}
+
+/* ---------- ガチャ（正式版から）----------
+   券：正式版で初めて開いた日 1枚・連続ログイン（前の日にも開いていたら）1枚・確認テスト合格 1枚。
+   景品：称号・技・わく・背景・まわりの飾り。同じものが出たら育成ポイント（N5・R15・SR50）。s.gc={tk,n,last,st,got:{id:1},eq:{title,frame,bg,fx}} */
+const GC_RATE=[['N',.70],['R',.25],['SR',.05]],GC_PT={N:5,R:15,SR:50},GC_TY={title:'称号',skill:'技',frame:'わく',bg:'背景',fx:'まわりの飾り'};
+const GCI=[
+ ['t1','title','N','がんばり屋'],['t2','title','N','単語ハンター'],['t3','title','N','こつこつ名人'],['t4','title','N','はやおき英語'],['t5','title','R','100語チャレンジャー'],['t6','title','R','スペルの達人'],['t7','title','R','特訓会の勇者'],['t8','title','R','冬休みの星'],['t9','title','R','記憶の魔術師'],['t10','title','SR','英単語マスター'],['t11','title','SR','伝説のボキャブラー'],['t12','title','SR','智翔館の星'],
+ ['k1','skill','N','スペルパンチ','つづりを正しくたたきこむ一撃'],['k2','skill','N','ボキャブラキック','覚えた単語の数だけ強くなるキック'],['k3','skill','N','ABCシールド','アルファベットのたてで守る'],['k4','skill','N','フォニックスダッシュ','音のリズムですばやく動く'],['k5','skill','R','グラマーブレイク','文法の力で守りをくだく'],['k6','skill','R','イディオムストーム','熟語のうずまきで相手をまどわす'],['k7','skill','R','リスニングウェーブ','聞こえた音を波にして返す'],['k8','skill','R','アクセントアロー','強く読むところをねらいうつ'],['k9','skill','SR','パーフェクトスペル','全問正解の光で大ダメージ'],['k10','skill','SR','ワードメテオ','修得した単語が流れ星になってふりそそぐ'],['k11','skill','SR','ボキャブラリーノヴァ','すべての単語の力を一度にはなつ'],['k12','skill','SR','レキシコンバースト','辞書まるごとの力でたたかう'],
+ ['f1','frame','N','木のわく'],['f2','frame','N','星のわく'],['f3','frame','R','雪のわく'],['f4','frame','R','虹のわく'],['f5','frame','SR','金のわく'],['f6','frame','SR','ほのおのわく'],
+ ['b1','bg','N','青空'],['b2','bg','N','夕やけ'],['b3','bg','R','夜空'],['b4','bg','R','雪げしき'],['b5','bg','SR','宇宙'],['b6','bg','SR','オーロラ'],
+ ['x1','fx','N','キラキラ'],['x2','fx','N','ハート'],['x3','fx','N','音ぷ'],['x4','fx','R','青いオーラ'],['x5','fx','R','まわる星'],['x6','fx','R','ふる雪'],['x7','fx','SR','虹のオーラ'],
+].map(([id,ty,ra,name,desc])=>({id,ty,ra,name,desc}));
+const GCM=Object.fromEntries(GCI.map(x=>[x.id,x]));
+const gcOf=s=>s.gc||(s.gc={tk:0,n:0,last:'',st:0,got:{},eq:{}});
+const gcGet=(s,ty)=>{const id=s?.gc?.eq?.[ty];return id&&GCM[id]?id:''};
+const gcTitle=s=>{const id=gcGet(s,'title');return id?GCM[id].name:''};
+const gcOn=s=>s&&!s.sample&&!!s.v2;
+function gcLogin(s){if(!gcOn(s))return 0;const g=gcOf(s),k=dayKey(Date.now());if(g.last===k)return 0;let add=0;if(!g.last){add=1;g.st=1}else if(g.last===prevKey(k)){add=1;g.st=(g.st||1)+1}else g.st=1;g.last=k;g.tk+=add;save();return add}
+function gcDraw(s){const g=gcOf(s);if(g.tk<1)return null;g.tk--;g.n=(g.n||0)+1;let x=Math.random(),ra='N';for(const [r,p] of GC_RATE){if(x<p){ra=r;break}x-=p}
+ const pool=GCI.filter(i=>i.ra===ra),it=pool[Math.floor(Math.random()*pool.length)],dup=!!g.got[it.id];let pt=0;
+ if(dup){pt=GC_PT[ra];s.sp+=pt;s.earned+=pt}else{g.got[it.id]=Date.now();if(it.ty!=='skill'&&!g.eq[it.ty])g.eq[it.ty]=it.id}
+ save();touch(s);if(ra==='SR')tkPing(true,[{type:'sr',label:`${GC_TY[it.ty]}「${it.name}」`}]);return {it,dup,pt}}
+const FX_N={x1:'kira',x2:'heart',x3:'note',x4:'aura',x5:'star',x6:'snow',x7:'rainbow'};
+function deco(s,html){const fx=gcGet(s,'fx'),fr=gcGet(s,'frame'),bg=gcGet(s,'bg');if(!fx&&!fr&&!bg)return html;
+ return `<div class="deco ${fr?'fr-'+fr:''} ${bg?'bg-'+bg:''}">${fx?`<div class="fx fx-${FX_N[fx]}" aria-hidden="true">${'<i></i>'.repeat(10)}</div>`:''}${html}</div>`}
+function gcOpen(res){const s=cur(),g=gcOf(s);if(!gcOn(s)){toast('ガチャは正式版から使えます');return}
+ const got=GCI.filter(i=>g.got[i.id]);
+ $('#d-in').innerHTML=`<div class="gcd"><h2>ガチャ</h2><p>ガチャ券 <b class="gctk">${g.tk}</b>枚　<small class="mut">正式版で初めて開いた日 1枚・毎日つづけて開くと1枚・確認テスト合格で1枚</small></p>
+ <div class="gcm">${res?`<div class="gcres ${res.it.ra}"><span class="gcra">${res.it.ra==='SR'?'スーパーレア':res.it.ra==='R'?'レア':'ノーマル'}</span><b>${GC_TY[res.it.ty]}「${esc(res.it.name)}」</b>${res.it.desc?`<small>${esc(res.it.desc)}</small>`:''}${gcPrev(res.it)}<p>${res.dup?`もう持っていたので、育成ポイント ＋${res.pt}`:'手に入れた！'}</p></div>`:'<div class="cap" aria-hidden="true"></div>'}</div>
+ <div class="row"><button class="btn y" data-a="gcdraw" ${g.tk?'':'disabled'}>1回ひく（券1枚）</button><button class="btn g" data-a="dclose">とじる</button></div>
+ <h3>持ち物 <small class="mut">${got.length} / ${GCI.length}</small></h3>${Object.keys(GC_TY).map(ty=>{const a=got.filter(i=>i.ty===ty);return `<div class="gcl"><h4>${GC_TY[ty]}</h4>${a.length?a.map(i=>ty==='skill'?`<span class="gci ${i.ra}" title="${esc(i.desc)}">${esc(i.name)}</span>`:`<button class="gci ${i.ra}" data-a="gceq" data-id="${i.id}" aria-pressed="${g.eq[ty]===i.id}">${esc(i.name)}</button>`).join(''):'<span class="mut">まだありません</span>'}${ty!=='skill'&&g.eq[ty]?`<button class="gci off" data-a="gceq" data-id="" data-ty="${ty}">はずす</button>`:''}</div>`}).join('')}
+ <p class="mut">技は、モンスターみんなが覚えます（ボス戦・対戦で使えるようになる予定）。称号はランキングで名前の横に出ます。</p></div>`;$('#dlg').hidden=false}
+const gcPrev=it=>it.ty==='fx'||it.ty==='frame'||it.ty==='bg'?`<div class="gcpv deco ${it.ty==='frame'?'fr-'+it.id:''} ${it.ty==='bg'?'bg-'+it.id:''}">${it.ty==='fx'?`<div class="fx fx-${FX_N[it.id]}" aria-hidden="true">${'<i></i>'.repeat(10)}</div>`:''}${mon(look(cur()),{thumb:1})}</div>`:'';
+
+/* ---------- 正式版への切りかえ（12/24〜）----------
+   正式版の日より前からいる生徒には、1回だけ「修得もモンスターも」「修得だけ」「最初から」を選んでもらう。
+   選ぶ前の記録はサーバーに7日とっておく（管理者が名簿から戻せる）。モンスターも引き継いだ人は、たまごを1つもらえて3体まで */
+const offOn=()=>todayISO()>=TK.cfg.official||sessionStorage.getItem('eitan-v2test')==='1';
+function v2Need(s){if(!s||s.sample||s.v2||!offOn())return false;const t0=new Date(TK.cfg.official+'T00:00:00').getTime();if((s.created||0)>=t0||(!(s.log||[]).length&&!Object.keys(s.prog||{}).length)){s.v2={at:Date.now(),how:'new0'};gcOf(s);save();return false}return true}
+function v2Ask(){const s=cur();if(!v2Need(s)||!$('#dlg').hidden)return false;
+ $('#d-in').innerHTML=`<div class="news"><span class="tag">正式版スタート</span><h2>英単語トレーニングが正式版になりました</h2><p>試用版で学習した記録をどうするか選んでください。<b>選んだあとは変えられません。</b></p>
+ <div class="v2c"><button class="btn" data-a="v2" data-h="all"><b>修得もモンスターも引き継ぐ</b><small>いまの記録をぜんぶ残します。おまけに新しいたまごを1つもらえて、3体まで育てられます</small></button>
+ <button class="btn g" data-a="v2" data-h="prog"><b>修得だけ引き継ぐ</b><small>修得した単語とクリアは残し、モンスターと育成ポイントはたまごからやり直します</small></button>
+ <button class="btn g" data-a="v2" data-h="new"><b>最初から始める</b><small>修得もモンスターもぜんぶゼロから始めます</small></button></div></div>`;$('#dlg').hidden=false;return true}
+function v2Confirm(h){const L={all:'修得もモンスターも引き継ぐ',prog:'修得だけ引き継ぐ',new:'最初から始める'};$('#d-in').innerHTML=`<h2>「${L[h]}」でいいですか？</h2><p>選んだあとは変えられません。</p><div class="row"><button class="btn" data-a="v2ok" data-h="${h}">これで決める</button><button class="btn g" data-a="v2back">選びなおす</button></div>`}
+async function v2Apply(h){const s=cur();if(!s||s.v2)return;$('#d-in').innerHTML='<p>切りかえています…</p>';
+ if(AC.on&&s.acct){try{await acFlush();await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'bak',id:s.id,tok:s.acct.tok})})}catch(e){}}
+ let n=s;
+ if(h==='all'){MO(s);s.monMax=3;s.mons.push(newMon(Math.max(0,...s.mons.map(m=>+String(m.id).slice(1)||0))+1))}
+ else if(h==='prog'){Object.assign(s,{mons:[newMon(1)],mi:0,sp:0,earned:0,dex:[],monMax:undefined});delete s.gan}
+ else{n=newStudent(s.name,s.grade,s.room);for(const k of ['id','created','acct','nick','dir','pron','course','line'])if(s[k]!==undefined)n[k]=s[k];state.students[state.students.indexOf(s)]=n}
+ n.v2={at:Date.now(),how:h};gcOf(n);pend={pow:0,def:0,spd:0,wis:0};save();touch(n);const add=gcLogin(n);
+ $('#d-in').innerHTML=`<h2>正式版スタート！</h2><p>${h==='all'?'新しいたまごを1つもらいました。育成画面で育てよう。':h==='prog'?'修得した単語はそのまま。モンスターはたまごからスタートです。':'ゼロからスタート！'}</p>${add?`<p>正式版はじめてのログインで <b>ガチャ券1枚</b> もらいました。</p>`:''}<div class="row"><button class="btn y" data-a="gcopen">ガチャをひく</button><button class="btn g" data-a="dclose">とじる</button></div>`;render()}
+
+/* ---------- 特訓会（12/24〜。サーバーの tk:cfg で日付と終了を決める）----------
+   範囲は生徒の学年の unit 全部。ステージは テスト範囲モード と同じ（R:sec|…）なので、修得もクリアもそのまま残る。
+   当日だけテスト範囲モードの先頭とホームに出る。終わりは先生が職員画面で押す。進捗は /api/tk に送る（職員画面・電子黒板） */
+const TK_DEF={id:'tk20261224',title:'12/24 特訓会',date:'2026-12-24',ended:false,official:'2026-12-24'};
+const TK={cfg:{...TK_DEF},at:0,last:0,feed:[]};
+const todayISO=()=>dayKey(Date.now());
+const dayJa=iso=>{const [y,m,d]=iso.split('-').map(Number);return `${m}月${d}日（${'日月火水木金土'[new Date(y,m-1,d).getDay()]}）`};
+const tkToday=()=>TK.cfg.date===todayISO();
+const tkActive=()=>tkToday()&&!TK.cfg.ended;
+async function tkCfg(){try{const r=await fetch('/api/tk',{cache:'no-store'});const j=await r.json();if(j.ok){const was=tkActive();TK.cfg={...TK_DEF,...j.cfg};TK.at=Date.now();if(was!==tkActive()&&view!=='quiz')render()}}catch(e){}}
+function tkStages(s){const g=['中1','中2','中3'].includes(s?.grade)?s.grade:null;if(!g)return [];const seen=new Set(),out=[];for(const x of BYG[g]||[]){const k=x.u+'|'+x.s;if(seen.has(k))continue;seen.add(k);const st=partStage({t:'sec',g,u:x.u,s:x.s});if(st.items.length)out.push(st)}return out}
+const tkWm=s=>{const k=dayKey(Date.now());let n=0;for(const P of Object.values(s.prog||{}))for(const p of Object.values(P))if(p.m&&p.md===k)n++;return n};
+const tkPass=s=>{const t0=new Date().setHours(0,0,0,0);return cpsOf(s).filter(x=>x.t>=t0).length};
+function tkCard(s,where){
+ if(!tkToday()||!s||s.sample)return '';
+ if(TK.cfg.ended)return `<div class="evc tkc"><p class="mut"><b>${esc(TK.cfg.title)}</b></p><h2>特訓会は終わりました。おつかれさま！</h2><p>今日修得した単語 <b>${tkWm(s)}</b>語。冬休みもこの調子で続けよう。</p></div>`;
+ const st=tkStages(s);if(!st.length)return `<div class="evc tkc"><p class="mut"><b>きょうは特訓会！</b></p><h2>${esc(TK.cfg.title)}</h2><p>特訓会は中1〜中3の学年の範囲で行います。学年を先生に確かめてもらってください。</p></div>`;
+ const c=cnt(s,st,s.dir),cl=st.filter(x=>cleared(s,x,s.dir)).length;
+ return `<div class="evc tkc"><p class="mut"><b>きょうは特訓会！</b>　${esc(s.grade)}のunit全部</p><h2>${esc(TK.cfg.title)}</h2>${pbar(c)}<p class="nums"><span>全<b>${c.n}</b></span><span>修得<b>${c.m}</b></span><span>きょう修得<b>${tkWm(s)}</b></span><span>クリア<b>${cl}/${st.length}</b></span></p>${where==='mode'&&MV==='T'?'':`<div class="row"><button class="btn" data-a="mode" data-m="T">特訓会を始める</button></div>`}</div>`}
 function renderHomeEv(s){
- const tk=todayISO(),now=evsOf().filter(evToday),soon=evsOf().filter(e=>e.date>tk).sort((a,b)=>a.date<b.date?-1:1).slice(0,3);
- $('#h-ev').innerHTML=now.map(e=>{const st=evStages(e),c=cnt(s,st,s.dir),cl=st.filter(x=>cleared(s,x,s.dir)).length;return `<div class="evc"><p class="mut"><b>きょうは特訓会！</b>　${evDay(e)}の1日だけ</p><h2>${esc(e.title)}</h2>${pbar(c)}<p class="nums"><span>全<b>${c.n}</b></span><span>修得<b>${c.m}</b></span><span>クリア<b>${cl}/${st.length}</b></span></p><div class="row"><button class="btn" data-a="mode" data-m="T" data-ev="${esc(e.id)}">特訓会を始める</button></div></div>`}).join('')
- +(soon.length?`<div class="evsoon">${soon.map(e=>`<span>📅 ${evDay(e)} 特訓会「${esc(e.title)}」</span>`).join('')}</div>`:'');
+ const soon=!tkToday()&&TK.cfg.date>todayISO()&&TK.cfg.date<=dayKey(Date.now()+7*864e5);
+ $('#h-ev').innerHTML=tkCard(s,'home')+(soon?`<div class="evsoon"><span>📅 ${dayJa(TK.cfg.date)} ${esc(TK.cfg.title)}（その日はアプリを開くと特訓会が始まります）</span></div>`:'');
 }
-function staffEv(){
- const a=[...evsOf()].sort((x,y)=>x.date<y.date?1:-1),tk=todayISO();
- return `<div class="card"><h3>特訓会</h3><p class="mut">日付と範囲を決めてつくると、QRコードとリンクができます。生徒がそれを開くと、その日だけホームに特訓会が出ます（1日だけ取り組むモード）。</p><div class="row"><button class="btn" data-a="evnew">特訓会をつくる</button></div>
- <div class="evl">${a.map(e=>{const st=evStages(e),n=uniq(st.flatMap(x=>x.items)).length,url=evUrl(e);return `<div class="evi"><h4>${esc(e.title)}　<small class="mut">${evDay(e)}${e.date===tk?'・きょう':e.date<tk?'・終了':''}</small></h4><p class="mut">${st.map(x=>esc(x.label)).join('、')}${e.star?'（☆だけ）':''}・${n}語</p>
- <div class="row"><button class="btn sm g" data-a="evqr" data-id="${esc(e.id)}">${SEV===e.id?'QRを閉じる':'QRコードとリンク'}</button><button class="btn sm g" data-a="evdel" data-id="${esc(e.id)}">削除</button></div>
- ${SEV===e.id?`<div class="evq">${evQR(url)}<div style="flex:1;min-width:220px"><p class="mut">生徒の端末のカメラで読み取るか、リンクを送ってください。</p><input readonly value="${esc(url)}" aria-label="特訓会のリンク" onclick="this.select()"><div class="row"><button class="btn sm" data-a="evcopy" data-id="${esc(e.id)}">リンクをコピー</button></div></div></div>`:''}</div>`}).join('')||'<p class="mut">まだありません</p>'}</div></div>`}
-let SEV=null;
+const imgOf=id=>{const d=FORM[id]&&!FORM[id].v?[id,id]:null,m=d||/^(egg|s\d_[a-z_]+?)(?:_(lo|hi))?$/.exec(id||'egg'),f=m&&FORM[m[1]];return f?(f.v?`${m[1]}_${m[2]||'lo'}`:m[1]):'egg'};
+function tkSum(s){const st=tkStages(s),c=cnt(s,st,s.dir),k=dayKey(Date.now()),L=(s.log||[]).filter(x=>dayKey(x.t)===k);
+ return {nick:nickOf(s),title:gcTitle(s),grade:s.grade,wm:tkWm(s),gm:c.m,gn:c.n,pass:tkPass(s),ans:L.length,ok:L.filter(x=>x.ok).length,stage:Q?.label||s.tkStg||'',look:imgOf(look(s)),fx:gcGet(s,'fx')||'',gacha:gcOf(s).n||0,la:(s.log||[]).at(-1)?.t||0}}
+async function tkPing(force,feed){const s=cur();if(!AC.on||!s?.acct||s.sample||!tkActive())return;if(!force&&!feed&&Date.now()-TK.last<15000)return;TK.last=Date.now();
+ try{const r=await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'up',id:s.id,tok:s.acct.tok,sum:tkSum(s),feed:feed||[]}),keepalive:true});const j=await r.json();if(j.cfg){const was=tkActive();TK.cfg={...TK_DEF,...j.cfg};if(was&&!tkActive()&&view!=='quiz')render()}}catch(e){}}
 
 /* ---------- モード（ステージ一覧） ---------- */
 let MV='R';
-const modeStages=s=>MV==='R'?rangeStages(s):MV==='T'?evStages(evGet(EVID)):courseStages(s.course);
+const modeStages=s=>MV==='R'?rangeStages(s):MV==='T'?tkStages(s):courseStages(s.course);
 const modeDir=s=>MV==='F'&&s.course==='変化'?'vf':s.dir;
 function renderMode(){
  const s=cur(),st=modeStages(s),d=modeDir(s),el=$('#m-in');
- const ev=MV==='T'?evGet(EVID):null;
- const head=`<button class="back" data-a="go" data-v="home">← ホーム</button><div class="mhead"><div><p class="mut">${MV==='R'?'テスト範囲モード':MV==='T'?`特訓会・${ev?evDay(ev):''}`:'全範囲修得モード'}</p><h2>${MV==='R'?'テスト範囲':MV==='T'?esc(ev?.title||'特訓会'):esc(CN[s.course])+'の全範囲'}</h2></div><div class="dirbar">${d==='vf'?'':dirSeg(s)}</div></div>`;
- if(MV==='T'&&!(ev&&evToday(ev))){el.innerHTML=head+`<div class="card"><p>特訓会は${ev?evDay(ev):'決められた日'}の1日だけ学習できます。</p><div class="row"><button class="btn" data-a="go" data-v="home">ホームへ</button></div></div>`;return}
- if(!st.length){el.innerHTML=head+`<div class="card"><p>まだ範囲が決まっていません。</p><div class="row"><button class="btn" data-a="range">範囲を選ぶ</button></div></div>`;return}
+ const head=`<button class="back" data-a="go" data-v="home">← ホーム</button><div class="mhead"><div><p class="mut">${MV==='R'?'テスト範囲モード':MV==='T'?`特訓会・${dayJa(TK.cfg.date)}・${esc(s.grade)}のunit全部`:'全範囲修得モード'}</p><h2>${MV==='R'?'テスト範囲':MV==='T'?esc(TK.cfg.title):esc(CN[s.course])+'の全範囲'}</h2></div><div class="dirbar">${d==='vf'?'':dirSeg(s)}</div></div>`;
+ if(MV==='T'&&!tkActive()){el.innerHTML=head+`<div class="card"><p>${TK.cfg.ended&&tkToday()?'特訓会は終わりました。おつかれさま！ここからは全範囲修得モード・テスト範囲モードで続けよう。':`特訓会は${dayJa(TK.cfg.date)}に学習できます。`}</p><div class="row"><button class="btn" data-a="go" data-v="home">ホームへ</button></div></div>`;return}
+ if(!st.length){el.innerHTML=head+(MV==='R'?tkCard(s,'mode'):'')+`<div class="card"><p>まだ範囲が決まっていません。</p><div class="row"><button class="btn" data-a="range">範囲を選ぶ</button></div></div>`;return}
  const c=cnt(s,st,d),cl=st.filter(x=>cleared(s,x,d)).length;
  const rows=st.map((x,i)=>{const cc=cnt(s,[x],d),clr=cleared(s,x,d),all=cc.n&&cc.m===cc.n;
   const [cls,lab]=clr?['clear','クリア']:all?['ready','確認テストOK']:cc.t?['go','学習中']:['','未学習'];
   return `<div class="srow"><div class="sname"><b>${esc(x.label)}</b><small>${esc(x.sub||'')}${x.vf?'（過去形・過去分詞）':''}</small></div><div class="sprog">${pbar(cc)}<span>履修 ${cc.t}・修得 ${cc.m} / ${cc.n}</span></div><span class="st ${cls}">${lab}</span><div class="sbtn"><button class="btn sm" data-a="train" data-k="${i}">練習する</button><button class="btn sm y" data-a="check" data-k="${i}" ${all?'':'disabled'}>確認テスト</button></div></div>`}).join('');
  let tc='';
- if(MV==='R'||MV==='T'){const ok=cl===st.length,rec=s.stages[d]?.[MV==='T'?'TA:'+EVID:'RA:'+st.map(x=>x.key).join('+')];tc=`<div class="tcard"><h3>${MV==='T'?'特訓会のまとめテスト':'範囲まとめテスト'}</h3><p>範囲の全部から30問。9割で合格。${rec?`<b>合格ずみ（${fmt(rec.t)}・${rec.best}点）</b>`:''}</p><div class="row"><button class="btn" data-a="rall" ${ok?'':'disabled'}>まとめテストを受ける</button>${ok?'':'<span class="mut">全部のステージをクリアすると受けられます</span>'}</div></div>`}
+ if(MV==='R'||MV==='T'){const ok=cl===st.length,rec=s.stages[d]?.[MV==='T'?'TA:'+TK.cfg.id:'RA:'+st.map(x=>x.key).join('+')];tc=`<div class="tcard"><h3>${MV==='T'?'特訓会のまとめテスト':'範囲まとめテスト'}</h3><p>${MV==='T'?'学年のunit全部':'範囲の全部'}から30問。9割で合格。${rec?`<b>合格ずみ（${fmt(rec.t)}・${rec.best}点）</b>`:''}</p><div class="row"><button class="btn" data-a="rall" ${ok?'':'disabled'}>まとめテストを受ける</button>${ok?'':'<span class="mut">全部のステージをクリアすると受けられます</span>'}</div></div>`}
  else{const F=s.finals[`${s.course}:${d}`],lk=F?.lock>Date.now(),ok=cl===st.length&&!lk;tc=`<div class="tcard"><h3>修了判定テスト</h3><p>コース全体から50問。95点以上で合格、2回続けて合格すると完全修得。不合格のあとは${state.set.lock}時間あけてから受けられます。</p><p><b>${finalInfo(s,s.course,d)}</b></p><div class="row"><button class="btn" data-a="final" ${ok?'':'disabled'}>修了判定テストを受ける</button>${cl<st.length?`<span class="mut">全${st.length}ステージのクリアで受けられます（いま ${cl}）</span>`:''}</div></div>`}
- el.innerHTML=head+`<div class="big4"><div><b>${c.n}</b><span>全部の語</span></div><div><b>${c.t}</b><span>履修（1回以上）</span></div><div><b>${c.m}</b><span>修得</span></div><div><b>${cl}/${st.length}</b><span>クリアしたステージ</span></div></div>${rows}${tc}
+ el.innerHTML=head+(MV==='R'?tkCard(s,'mode'):'')+`<div class="big4"><div><b>${c.n}</b><span>全部の語</span></div><div><b>${c.t}</b><span>履修（1回以上）</span></div><div><b>${c.m}</b><span>修得</span></div><div><b>${cl}/${st.length}</b><span>クリアしたステージ</span></div></div>${rows}${tc}
  <p class="rule">1つの単語は2回続けて正解すると「修得」。間違えると修得が消えて、また練習に出ます。練習は「練習する」を押したあとに問題数（10問・30問・全て）を選びます。1問${state.set.timer}秒（句や文は＋5秒）。ステージの単語を全部修得すると確認テスト（20問・9割で合格）が受けられます。</p>`;
 }
 
@@ -501,7 +582,7 @@ function makeQ(it,d){
 }
 const qnOf=s=>s.qn===undefined?10:s.qn;/* 練習の問題数：10・30・0=全て */
 const dd=(it,d)=>it.g==='変化'?'vf':d;
-function startQuiz(o){
+function startQuiz(o){if(o.mode==='T'){const s0=cur();if(s0)s0.tkStg=o.label}
  const s=cur(),P=it=>s.prog[dd(it,o.d)]?.[it.key];let pick;
  if(o.kind==='train'){const un=o.items.filter(it=>!P(it)?.m);pick=[...shuffle(un.filter(it=>P(it)?.n&&!P(it).c)),...shuffle(un.filter(it=>P(it)?.c>=1)),...un.filter(it=>!P(it)?.n)];const N=o.qn||o.items.length;pick=pick.slice(0,N);if(pick.length<N)pick=pick.concat(sample(o.items.filter(it=>P(it)?.m),N-pick.length))}
  else pick=sample(o.items,o.n);
@@ -544,7 +625,9 @@ function finish(quit){
  if(!quit&&Q.kind==='final'){const F=s.finals[Q.fk]||(s.finals[Q.fk]={streak:0,passes:0});pass=rate>=.95;if(pass){if(!F.passes)bonus+=20;F.passes++;F.streak++;if(F.streak>=2&&!F.done){F.done=Date.now();bonus+=50}}else{F.streak=0;F.lock=Date.now()+state.set.lock*36e5}}
  s.sp+=bonus;s.earned+=bonus;if(pass&&(Q.kind==='all'||Q.kind==='final'))acEvent(s,'ex');acCheck(s);
  ganPrune(s);if(n){s.sess.push({t:Date.now(),mode:Q.mode,kind:quit?'stop':Q.kind,label:Q.label,d:Q.d,n,ok,avg:+avg.toFixed(1),nm:Q.newM,sp:Q.pts+bonus+ganSum({s:0,r:0,w:0,j:0,...Q.gan}),pass,gan:ganSum({s:0,r:0,w:0,j:0,...Q.gan})});queueSess(s,s.sess[s.sess.length-1])}if(s.sess.length>400)s.sess.splice(0,s.sess.length-400);
- save();const R={...Q,n,ok,rate,avg,pass,bonus};Q=null;
+ let tkGot=0;if(pass&&Q.kind==='check'&&gcOn(s)){gcOf(s).tk++;tkGot=1}
+ if(pass&&tkActive()){const fd=[{type:'pass',label:`${Q.label}の確認テスト`}],st=tkStages(s);if(Q.kind==='check'&&st.length&&st.every(x=>cleared(s,x,s.dir)))fd.push({type:'all',label:`${s.grade}のunitをぜんぶクリア`});s.tkStg=Q.label;tkPing(true,fd)}else if(Q.mode==='T'){s.tkStg=Q.label}
+ save();const R={...Q,n,ok,rate,avg,pass,bonus,tkGot};Q=null;tkPing(true);
  if(quit){MV=R.mode;show('mode');return}
  renderResult(R);
 }
@@ -556,6 +639,7 @@ function renderResult(R){
  ${R.kind==='check'&&R.pass&&MO(s).stg<3&&MAXSTG>=3?`<p class="mut">2だんかいへの進化の条件「確認テストに合格」（いまのモンスターを育て始めてから）：<b>${Math.min(UNIT_NEED,unitPass(s,MO(s)))} / ${UNIT_NEED}</b></p>`:''}
  ${gained||R.newM?`<div class="gain">新しく修得 ${R.newM}語${R.halfN?`（うち${R.halfN}語は0.5ポイント）`:''}${R.bonus?`・ボーナス ${R.bonus}`:''}${gs0?`・がんばり ${gs0}`:''}　→ 育成ポイント ＋${gained}</div>`:''}
  ${(()=>{const gs=ganSum({s:0,r:0,w:0,j:0,...R.gan}),gi=ganInfo(s);return gs?`<div class="gain gn">${ganIc}がんばり ＋${gs}<small>${esc(ganChips(R.gan))}　きょう ${ganSum(gi.today)} / ${GAN_DAY}${ganSum(gi.today)>=GAN_DAY?'（きょうの分はいっぱい。また明日！）':''}</small></div>`:''})()}
+ ${R.tkGot?`<div class="gain gc1">🎟 ガチャ券を1枚もらった！（いま ${gcOf(s).tk}枚）<button class="btn sm y" data-a="gcopen">ガチャをひく</button></div>`:''}
  ${R.lost?`<p class="mut">修得していた単語のうち ${R.lost}語を間違えたので、練習に戻しました。</p>`:''}
  ${wrong.length?`<h3>間違えた単語</h3><div class="wl">${wrong.map(r=>`<div><b>${esc(r.q.word)}</b>${TTS.ok?`<button class="say" data-a="sayt" data-t="${esc(sayQ(r.q,true))}" aria-label="英語を聞く"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>`:''}<small>正解：${esc(r.q.ans)}</small></div>`).join('')}</div>`:'<p class="verdict p">全問正解！</p>'}
  <div class="row"><button class="btn" data-a="again">もう一回</button><button class="btn g" data-a="mode" data-m="${R.mode}">ステージ一覧へ</button>${s.sp?`<button class="btn y" data-a="go" data-v="grow">育てる（${s.sp}ポイント）</button>`:''}</div>`;
@@ -610,13 +694,13 @@ function dexGroups(s){
  const card=id=>{const h=s.dex.includes(id),F=dexF(id),hi=!!F.v&&id.endsWith('_hi');return `<div class="dx${F.rare?' rare':''}"><span class="dst">${STG[F.st]}${F.rare?'・レア':''}</span><div class="${h?'':'sil'}">${mon(id,{thumb:1})}</div><b>${h?esc(F.name+(hi?'（かがやき）':'')):'？？？'}</b><small>${hi?'毎日がんばると…？':esc(F.hint)}</small></div>`};
  return DEX_ST.map(([st,lb,ds])=>{const ids=DEX.filter(id=>dexF(id).st===st);if(!ids.length)return '';const n=ids.filter(id=>s.dex.includes(id)).length;
   return `<section class="dexg"><h3><span class="stp">${lb}</span><small class="mut">${n} / ${ids.length}</small></h3><p class="mut">${ds}</p><div class="dex">${ids.map(card).join('')}</div></section>`}).join('')}
-function monTabs(s){MO(s);return `<div class="mtabs"><h2 class="mth">育てているモンスター <small class="mut">${s.mons.length} / ${MON_MAX}体</small></h2><div class="mtl">${s.mons.map((m,i)=>`<button class="mt" data-a="msel" data-i="${i}" aria-pressed="${i===s.mi}">${mon(lookM(s,m),{thumb:1})}<span><b>${esc(nameM(s,m))}</b><small>Lv ${sum(m.alloc)}・${STG[m.stg]}</small></span></button>`).join('')}${s.mons.length<MON_MAX?`<button class="mt add" data-a="mnew"><span class="plus" aria-hidden="true">＋</span><span><b>新しいモンスターを育てる</b><small>たまごから育てます</small></span></button>`:''}</div></div>`}
+function monTabs(s){MO(s);return `<div class="mtabs"><h2 class="mth">育てているモンスター <small class="mut">${s.mons.length} / ${s.monMax||MON_MAX}体</small></h2><div class="mtl">${s.mons.map((m,i)=>`<button class="mt" data-a="msel" data-i="${i}" aria-pressed="${i===s.mi}">${mon(lookM(s,m),{thumb:1})}<span><b>${esc(nameM(s,m))}</b><small>Lv ${sum(m.alloc)}・${STG[m.stg]}</small></span></button>`).join('')}${s.mons.length<(s.monMax||MON_MAX)?`<button class="mt add" data-a="mnew"><span class="plus" aria-hidden="true">＋</span><span><b>新しいモンスターを育てる</b><small>たまごから育てます</small></span></button>`:''}</div></div>`}
 function renderGrow(){
  const s=cur();acCheck(s);const M=MO(s),tot=sum(M.alloc),pt=sum(pend),left=s.sp-pt,af={};STATS.forEach(([k])=>af[k]=M.alloc[k]+pend[k]);
  const ta=tot+pt,nx=M.stg<MAXSTG?TH[M.stg+1]:null,mx=Math.max(40,...Object.values(af));seen(s);
  const nf=nx?formFor(M.stg+1,af,M.form,ganStage(s,M),{s,m:M,hl:M.stg+1===4?hlNow(s):M.hl}):null,known=nf&&s.dex.some(x=>x===nf||x.startsWith(nf+'_')),ul=nx?needMore(s,M,M.stg+1):'',can=nx&&tot>=nx&&!pt&&!ul;
  const gi=ganInfo(s);
- $('#g-in').innerHTML=`${monTabs(s)}<div class="grow"><div class="gstage"><div class="stage">${aura(gi.lv)}${mon(look(s),{hatch:(tot+s.sp)/10})}</div><h2>${esc(monName(s))}</h2><p>Lv ${tot}・${STG[M.stg]}${FORM[M.form]?.type?'・'+FORM[M.form].type:''}</p></div>
+ $('#g-in').innerHTML=`${monTabs(s)}<div class="grow"><div class="gstage"><div class="stage">${deco(s,aura(gi.lv)+mon(look(s),{hatch:(tot+s.sp)/10}))}</div><h2>${esc(monName(s))}</h2><p>Lv ${tot}・${STG[M.stg]}${FORM[M.form]?.type?'・'+FORM[M.form].type:''}</p>${(()=>{const k=GCI.filter(i=>i.ty==='skill'&&s.gc?.got?.[i.id]);return k.length?`<p class="skl">技：${k.map(i=>`<span class="gci ${i.ra}" title="${esc(i.desc)}">${esc(i.name)}</span>`).join('')}</p>`:''})()}</div>
  <div class="ga"><p class="spl">育成ポイント<b>${left}</b>のこり</p><p class="mut">修得した単語1語で1ポイント（下の学年の単語と、中1のプレステップ・Let's Start は0.5ポイント）。がんばりも、たまった分だけポイントになります（1日20まで）。ステージクリアで＋5、修了判定の合格で＋20。どこに振るかで進化先が変わります。ポイントは、上で選んでいるモンスターに振られます。</p>
  ${STATS.map(([k,n])=>`<div class="stat"><b>${icon(k)}${n}</b><div class="bar"><i class="pd" style="width:${af[k]/mx*100}%"></i><i class="m" style="width:${M.alloc[k]/mx*100}%"></i></div><span class="v">${M.alloc[k]}${pend[k]?`<small>＋${pend[k]}</small>`:''}</span><span class="pm"><button data-a="pm" data-k="${k}" data-n="-1" aria-label="${n}を1へらす" ${pend[k]?'':'disabled'}>−</button><button data-a="pm" data-k="${k}" data-n="1" aria-label="${n}を1ふやす" ${left>0?'':'disabled'}>＋1</button><button data-a="pm" data-k="${k}" data-n="5" aria-label="${n}を5ふやす" ${left>0?'':'disabled'}>＋5</button></span></div>`).join('')}
  <div class="stat"><b>${ganIc}がんばり</b><div class="bar"><i class="m" style="width:${Math.min(100,gi.g14/GAN_LV[4]*100)}%;background:#ffc21a"></i></div><span class="v">Lv${gi.lv}</span><span class="pm mut" style="font-size:14px">割り振りなし</span></div>
@@ -644,7 +728,7 @@ function growEvolve(){const s=cur(),r=evolve(s);if(!r)return;save();touch(s);if(
 /* ---------- 範囲を選ぶ ---------- */
 let RS=null,RT='中2';
 let RTGT='s';
-function openRange(ev){const s=cur();RTGT=ev?'ev':'s';RS=JSON.parse(JSON.stringify(ev?{parts:[],star:false,title:'',date:todayISO()}:s.range||{parts:[],star:false}));RS.blv=RS.parts.find(p=>p.t==='bg'||p.t==='bc')?.lv||[];RS.vlv=RS.parts.find(p=>p.t==='vf')?.lv||[];RT=s&&['中1','中2','中3'].includes(s.grade)?s.grade:'中1';view='range';$$('.tab').forEach(x=>x.removeAttribute('aria-current'));$$('.view').forEach(x=>x.hidden=x.id!=='v-range');window.scrollTo(0,0);renderRange()}
+function openRange(){const s=cur();RTGT='s';RS=JSON.parse(JSON.stringify(s.range||{parts:[],star:false}));RS.blv=RS.parts.find(p=>p.t==='bg'||p.t==='bc')?.lv||[];RS.vlv=RS.parts.find(p=>p.t==='vf')?.lv||[];RT=s&&['中1','中2','中3'].includes(s.grade)?s.grade:'中1';view='range';$$('.tab').forEach(x=>x.removeAttribute('aria-current'));$$('.view').forEach(x=>x.hidden=x.id!=='v-range');window.scrollTo(0,0);renderRange()}
 const withLv=p=>p.t==='bg'||p.t==='bc'?{...p,lv:RS.blv}:p.t==='vf'?{...p,lv:RS.vlv}:p;
 const has=p=>RS.parts.some(x=>tid(x)===tid(p));
 function togglePart(p){const i=RS.parts.findIndex(x=>tid(x)===tid(p));if(i>=0)RS.parts.splice(i,1);else RS.parts.push(p);renderRange()}
@@ -687,7 +771,7 @@ const nickDef=s=>{let h=0;for(const c of String(s.id))h=(h*31+c.charCodeAt(0))%1
 const nickOf=s=>s.nick||nickDef(s);
 function rkOf(s){if(s.sample)return null;const wk=wkKey();let tm=0,wn=0;for(const P of Object.values(s.prog||{}))for(const p of Object.values(P))if(p.m){tm++;if(p.md&&p.md>=wk)wn++}
  let best=MO(s);for(const m of s.mons||[])if(sum(m.alloc)>sum(best.alloc))best=m;
- return {nick:nickOf(s),grade:s.grade,tm,wk,wn,ml:sum(best.alloc),look:lookM(s,best),mname:nameM(s,best),gl:ganInfo(s).lv}}
+ return {nick:nickOf(s),title:gcTitle(s),grade:s.grade,tm,wk,wn,ml:sum(best.alloc),look:lookM(s,best),mname:nameM(s,best),gl:ganInfo(s).lv}}
 async function rkSend(){const s=cur();if(!AC.on||!s?.acct||s.sample)return;await acApi({op:'put',id:s.id,tok:s.acct.tok,data:null,rk:rkOf(s)})}
 async function rkLoad(force){const s=cur();if(!AC.on||!s?.acct||RK.busy)return;if(!force&&RK.data&&RK.id===s.id&&Date.now()-RK.at<60000)return;RK.busy=true;
  try{await acFlush();await rkSend();const {j}=await acApi({op:'rank',id:s.id,tok:s.acct.tok});if(j.ok){RK.data=j;RK.at=Date.now();RK.id=s.id}}finally{RK.busy=false}if(view==='rank')renderRank()}
@@ -700,7 +784,7 @@ function renderRank(){const s=cur(),el=$('#k-in');
  const [k,lab,unit]=RKT.find(x=>x[0]===RK.k),rows=RK.data.rows||[],me=rows.find(r=>r.me)||{};
  const pool=RK.sc==='g'&&s.grade?rows.filter(r=>r.grade===s.grade):rows,list=rkRanked(pool,k),mine=list.find(r=>r.me);
  const val=r=>unit==='Lv'?`Lv${r[k]}`:`${r[k]}${unit}`;
- const li=r=>`<li class="${r.me?'me':''}"><span class="no">${r.no}</span>${mon(r.look||'egg',{thumb:1})}<span><b>${esc(r.nick)}${r.me?'（あなた）':''}</b><small>${esc(r.grade||'')}${k==='ml'&&r.mname?'・'+esc(r.mname):''}</small></span><span class="v">${val(r)}</span></li>`;
+ const li=r=>`<li class="${r.me?'me':''}"><span class="no">${r.no}</span>${mon(r.look||'egg',{thumb:1})}<span><b>${esc(r.nick)}${r.me?'（あなた）':''}</b><small>${r.title?`「${esc(r.title)}」 `:''}${esc(r.grade||'')}${k==='ml'&&r.mname?'・'+esc(r.mname):''}</small></span><span class="v">${val(r)}</span></li>`;
  const top=list.slice(0,30),tail=mine&&mine.no>30?`<li class="rkgap">…</li>${li(mine)}`:'';
  el.innerHTML=head+`<div class="rkme">${mon(look(s),{thumb:1})}<div><small class="mut">あなたのニックネーム</small><br><b>${esc(nickOf(s))}</b></div><button class="btn sm g" data-a="nick">ニックネームを変える</button><span class="mut">${mine?`${lab}：${mine.no}位（${val(mine)}）`:`${lab}：まだ順位がありません`}</span></div>
  <div class="seg" role="group" aria-label="ランキングの種類">${RKT.map(([x,l])=>`<button data-a="rkk" data-k="${x}" aria-pressed="${RK.k===x}">${l}</button>`).join('')}</div>
@@ -736,7 +820,7 @@ async function acLogin(){const q=new URLSearchParams(location.search),c=q.get('l
  state.cur=id;pend={pow:0,def:0,spd:0,wis:0};try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
  const n=state.students.find(x=>x.id===id);$('#dlg').hidden=true;show('home');toast(`${n.name}さんでログインしました`)}
 async function acInit(){try{const r=await fetch('/api/acct',{cache:'no-store'});AC.on=!!(await r.json()).ready}catch(e){AC.on=false}
- await acLogin();if(!AC.on)return;await acFlush();await acPull();rkSend();render();lineState();
+ await acLogin();await tkCfg();setInterval(tkCfg,60000);if(!AC.on){gcLogin(cur());v2Ask();render();return}await acFlush();await acPull();rkSend();gcLogin(cur());render();lineState();v2Ask();tkPing(true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)acFlush(true);else acPull()});setInterval(acPull,120000)}
 const acLine=()=>{if(!AC.on)return 'サーバー保存：未接続（この端末の中だけに保存）';const a=state.students.filter(x=>x.acct&&!x.sample);return `サーバー保存：QRログインの生徒 ${a.length}人${a.some(x=>x.acct.dirty)?'（送信待ちあり）':'（すべて保存ずみ）'}`};
 /* ---------- 生徒名簿（サーバー） ----------
@@ -754,7 +838,7 @@ function staffRoster(){
  return `<div class="card"><h3>生徒名簿・ログイン用QR</h3><p class="mut">生徒を選んで「QRカードを印刷」を押すと、生徒ごとのログイン用QRカードが出ます。生徒はQRを読み取ると、どの端末でも自分の記録で学習できます。${adm?'':'名簿の登録・変更は管理者が行います。'}</p>
  <div class="f2"><label>学年<select id="ro-g"><option value="">すべて</option>${['中1','中2','中3','小学校'].map(g=>`<option ${RO.g===g?'selected':''}>${g}</option>`).join('')}</select></label><label>教室<select id="ro-r"><option value="">すべて</option>${rooms.map(r=>`<option ${RO.r===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label><input id="ro-q" placeholder="名前でさがす" aria-label="名前でさがす" value="${esc(RO.q)}"></div>
  <div class="row"><button class="btn sm g" data-a="ro-all">表示中の${sh.length}人を選ぶ</button><button class="btn sm g" data-a="ro-none" ${n?'':'disabled'}>選択をはずす</button><button class="btn" data-a="ro-print" ${n?'':'disabled'}>選んだ${n}人のQRカードを印刷</button></div>
- <div class="scroll"><table class="stack"><thead><tr><th>選ぶ</th><th>名前</th><th>学年</th><th>教室</th><th>状況</th>${adm?'<th></th>':''}</tr></thead><tbody>${sh.map(x=>`<tr><td><input type="checkbox" class="ro-ck" data-id="${x.id}" ${RO.sel.has(x.id)?'checked':''} aria-label="${esc(x.name)}を選ぶ"></td><td><b>${esc(x.name)}</b></td><td>${esc(x.grade)}</td><td>${esc(x.room||'')}</td><td>${x.rev?'ログインずみ':'まだ'}</td>${adm?`<td><button class="btn sm g" data-a="ro-rot" data-id="${x.id}">QR作り直し</button><button class="btn sm g" data-a="ro-del" data-id="${x.id}">削除</button></td>`:''}</tr>`).join('')||`<tr><td>${RO.list.length?'条件に合う生徒がいません':'まだ名簿に生徒がいません'}</td></tr>`}</tbody></table></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>選ぶ</th><th>名前</th><th>学年</th><th>教室</th><th>状況</th>${adm?'<th></th>':''}</tr></thead><tbody>${sh.map(x=>`<tr><td><input type="checkbox" class="ro-ck" data-id="${x.id}" ${RO.sel.has(x.id)?'checked':''} aria-label="${esc(x.name)}を選ぶ"></td><td><b>${esc(x.name)}</b></td><td>${esc(x.grade)}</td><td>${esc(x.room||'')}</td><td>${x.rev?'ログインずみ':'まだ'}</td>${adm?`<td><button class="btn sm g" data-a="ro-rot" data-id="${x.id}">QR作り直し</button><button class="btn sm g" data-a="ro-del" data-id="${x.id}">削除</button><button class="btn sm g" data-a="ro-bak" data-id="${x.id}">切りかえ前に戻す</button></td>`:''}</tr>`).join('')||`<tr><td>${RO.list.length?'条件に合う生徒がいません':'まだ名簿に生徒がいません'}</td></tr>`}</tbody></table></div>
  ${adm?`<details class="adm"><summary><b>名簿に生徒を登録する（管理者）</b></summary><p class="mut">1行に1人、「名前,学年,教室」の順で入れてください（タブ区切りでも可。スプレッドシートから貼り付けられます）。学年は 中1・中2・中3・小学校。</p><textarea id="ro-add" rows="6" style="width:100%" placeholder="山田 花子,中2,佐世保駅前校&#10;佐藤 一郎,中1,日宇校"></textarea><div class="row"><button class="btn" data-a="ro-add">登録する</button></div>
  ${loc.length?`<p class="mut">この端末で学習している名簿にない生徒：${loc.map(x=>esc(x.name)).join('、')}</p><div class="row"><button class="btn g" data-a="ro-mig">この端末の生徒を、学習記録ごと名簿に入れる（${loc.length}人）</button></div>`:''}<h4>LINE</h4><p class="mut">LINEの鍵を設定したあと1回押すと、LINEのトーク画面の下にメニュー（次なにやる？／今週の記録／アプリを開く）が出ます。</p><div class="row"><button class="btn g" data-a="linesetup">LINEのリッチメニューを設定</button></div></details>`:''}</div>`}
 async function roAddText(){const t=$('#ro-add').value,rows=t.split(/\r?\n/).map(l=>l.split(/[,\t、，]/).map(x=>x.trim())).filter(a=>a[0]).map(([name,grade,room])=>({name,grade:(grade||'').replace(/[１２３]/g,c=>'１２３'.indexOf(c)+1),room:room||''}));
@@ -791,11 +875,29 @@ function renderStaff(){
  <div class="big4"><div><b>${ss.length}</b><span>生徒</span></div><div><b>${today}</b><span>今日学習した生徒</span></div><div><b>${wk}</b><span>7日間の回答数</span></div><div><b>${pct(all.filter(x=>x.ok).length,all.length)}%</b><span>7日間の正答率</span></div></div>
  <div class="scroll"><table class="stack"><thead><tr><th>生徒</th><th>学年・教室</th><th>最後の学習</th><th>7日の回答</th><th>正答率</th><th>修得 英→日／日→英／変化</th><th>クリア</th><th>がんばり</th><th>モンスター</th><th></th></tr></thead><tbody>${ss.map((s,i)=>{const m=ms[i],old=!m.last||now-m.last>3*864e5;return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.grade)}${s.room?'・'+esc(s.room):''}</td><td${old?' style="color:var(--ng);font-weight:800"':''}>${m.last?fmt(m.last):'なし'}</td><td>${m.wk}</td><td>${m.rate===null?'－':m.rate+'%'}</td><td>${m.ej}／${m.je}／${m.vf}</td><td>${m.cl}</td><td>Lv${m.gan.lv}・2週間 ${m.gan.g14}・れんぞく${m.gan.streak}日</td><td>${esc(monList(s))}</td><td><button class="btn sm g" data-a="sdet" data-id="${s.id}">くわしく</button></td></tr>`}).join('')}</tbody></table></div>
  <p class="mut">最後の学習が3日より前の生徒は赤で出しています。</p>${det}
- ${staffEv()}
+ ${staffTk()}
  <div class="card"><h3>記録の書き出し・設定</h3><div class="row"><button class="btn g" data-a="csv1">回答ログをコピー（CSV）</button><button class="btn g" data-a="csv2">生徒一覧をコピー（CSV）</button></div><textarea id="csvbox" hidden rows="6" style="width:100%" aria-label="CSV"></textarea>
  <div class="f2"><label>1問の制限時間<select id="st-timer">${[10,15,20,25].map(v=>`<option value="${v}" ${state.set.timer===v?'selected':''}>${v}秒</option>`).join('')}</select></label><label>修了判定の不合格のあと<select id="st-lock">${[0,24,72].map(v=>`<option value="${v}" ${state.set.lock===v?'selected':''}>${v?v+'時間あける':'すぐ受けられる'}</option>`).join('')}</select></label></div>
- <div class="row"><button class="btn g" data-a="unlock">待ち時間をいまだけ解除（全員）</button><button class="btn g" data-a="samples">サンプルの生徒を入れる</button><button class="btn g" data-a="unsample">サンプルの生徒を消す</button></div></div>`;
+ <div class="row"><button class="btn g" data-a="unlock">待ち時間をいまだけ解除（全員）</button><button class="btn g" data-a="v2test">${sessionStorage.getItem('eitan-v2test')==='1'?'正式版の切りかえを試すのをやめる':'この端末で正式版の切りかえを試す'}</button><button class="btn g" data-a="samples">サンプルの生徒を入れる</button><button class="btn g" data-a="unsample">サンプルの生徒を消す</button></div></div>`;
 }
+/* ---------- 特訓会の進捗（職員用・10秒ごと）---------- */
+const TKS={rows:null,at:0,sort:'wm',g:'',busy:false,timer:0};
+async function tkStaffLoad(){if(TKS.busy||!SOK)return;TKS.busy=true;try{const r=await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'staff',key:SKEY})});const j=await r.json();if(j.ok){TKS.rows=j.rows;TKS.now=j.now;TKS.at=Date.now();TK.cfg={...TK_DEF,...j.cfg};TKS.err=''}else TKS.err=j.reason==='auth'?'合言葉が通りません（サーバーの合言葉でログインしてください）':'読み込めませんでした'}catch(e){TKS.err='読み込めませんでした'}finally{TKS.busy=false}const el=$('#tk-live');if(el&&view==='staff')el.innerHTML=staffTkBody()}
+async function tkSet(o){try{const r=await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'set',key:SKEY,...o})});const j=await r.json();if(j.ok){TK.cfg={...TK_DEF,...j.cfg};toast('特訓会の設定を変えました');tkStaffLoad()}else toast('変えられませんでした')}catch(e){toast('変えられませんでした')}}
+function staffTk(){clearInterval(TKS.timer);TKS.timer=setInterval(()=>{if(view==='staff'&&SOK)tkStaffLoad();else clearInterval(TKS.timer)},10000);setTimeout(tkStaffLoad,0);
+ return `<div class="card" id="tk-card"><h3>特訓会の進捗（リアルタイム）</h3><div id="tk-live">${staffTkBody()}</div></div>`}
+function staffTkBody(){const c=TK.cfg,act=c.date===todayISO()&&!c.ended,rows=(TKS.rows||[]).filter(r=>!TKS.g||r.grade===TKS.g),now=TKS.now||Date.now();
+ const stat=r=>!r.la?['未学習','idle']:now-r.la<60e3?['学習中','on']:now-r.la<300e3?['休けい','mid']:['止まっている','stop'];
+ const key={wm:r=>-r.wm,gm:r=>-(r.gn?r.gm/r.gn:0),pass:r=>-r.pass,name:r=>r.name||r.nick,la:r=>r.la||0}[TKS.sort]||(r=>-r.wm);
+ rows.sort((a,b)=>{const x=key(a),y=key(b);return typeof x==='string'?x.localeCompare(y,'ja'):x-y});
+ const tw=rows.reduce((a,r)=>a+r.wm,0),on=rows.filter(r=>stat(r)[1]==='on').length;
+ return `<p><b>${esc(c.title)}</b>　${dayJa(c.date)}　${act?'<span class="st go">開催中</span>':c.ended?'<span class="st">終了</span>':'<span class="st">開催日ではありません</span>'}</p>
+ <div class="row">${c.ended?'<button class="btn g sm" data-a="tkreopen">特訓会を再開する</button>':'<button class="btn sm" data-a="tkend">特訓会を終える</button>'}<label class="mut">開催日 <input type="date" id="tk-date" value="${esc(c.date)}"></label><button class="btn g sm" data-a="tkdate">日付を変える</button><a class="btn g sm" href="/board.html" target="_blank" rel="noopener">電子黒板を開く</a></div>
+ <p class="mut">日付を今日にすると、その日に試せます（生徒の端末にも特訓会が出ます）。試したあとは12/24に戻してください。</p>
+ ${TKS.err?`<p class="verdict f">${esc(TKS.err)}</p>`:''}
+ <div class="big4"><div><b>${rows.length}</b><span>参加した生徒</span></div><div><b>${on}</b><span>いま学習中</span></div><div><b>${tw}</b><span>今日の修得（合計）</span></div><div><b>${rows.reduce((a,r)=>a+r.pass,0)}</b><span>確認テスト合格</span></div></div>
+ <div class="row"><div class="seg" role="group" aria-label="学年">${['','中1','中2','中3'].map(g=>`<button data-a="tkg" data-g="${g}" aria-pressed="${TKS.g===g}">${g||'全員'}</button>`).join('')}</div><label class="mut">並べ方 <select id="tk-sort">${[['wm','今日の修得'],['gm','達成率'],['pass','合格'],['la','止まっている順'],['name','名前']].map(([v,l])=>`<option value="${v}" ${TKS.sort===v?'selected':''}>${l}</option>`).join('')}</select></label><span class="mut">${TKS.at?fmt(TKS.at)+' 更新':'読み込み中…'}</span></div>
+ <div class="scroll"><table class="stack tkt"><thead><tr><th>生徒</th><th>状態</th><th>今日の修得</th><th>達成率</th><th>いまのステージ</th><th>合格</th><th>正答率</th><th>ガチャ</th></tr></thead><tbody>${rows.map(r=>{const [sl,sc]=stat(r),pc=r.gn?Math.round(r.gm/r.gn*100):0;return `<tr class="tk-${sc}"><td><b>${esc(r.name||r.nick)}</b><small class="mut"> ${esc(r.grade)}${r.room?'・'+esc(r.room):''}</small></td><td><span class="tks ${sc}">${sl}</span>${r.la?`<small class="mut"> ${fmt(r.la)}</small>`:''}</td><td><b>${r.wm}</b>語</td><td><div class="pb"><i style="width:${pc}%"></i></div>${pc}%（${r.gm}/${r.gn}）</td><td>${esc(r.stage||'')}</td><td>${r.pass}</td><td>${r.ans?Math.round(r.ok/r.ans*100)+'%':'-'}<small class="mut">（${r.ans}問）</small></td><td>${r.gacha}</td></tr>`}).join('')||'<tr><td colspan="8" class="mut">まだだれも参加していません（QRでログインした生徒が特訓会を始めると出ます）</td></tr>'}</tbody></table></div>`}
 const csvq=v=>{const t=String(v??'');return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
 function copyCsv(rows){const t=rows.map(r=>r.map(csvq).join(',')).join('\n'),box=$('#csvbox'),fb=()=>{box.hidden=false;box.select();toast('下の欄からコピーしてください')};box.value=t;if(!navigator.clipboard)return fb();navigator.clipboard.writeText(t).then(()=>toast('コピーしました'),fb)}
 
@@ -860,6 +962,17 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,s=state&&cur();
  if(a==='go'){show(t.dataset.v)}
  else if(a==='who')openDlg();
+ else if(a==='tkend'){if(confirm('特訓会を終えますか？生徒の画面から特訓会が消え、電子黒板の順位もここで止まります。'))tkSet({ended:true})}
+ else if(a==='tkreopen')tkSet({ended:false});
+ else if(a==='tkdate'){const v=$('#tk-date').value;if(v)tkSet({date:v})}
+ else if(a==='tkg'){TKS.g=t.dataset.g;$('#tk-live').innerHTML=staffTkBody()}
+ else if(a==='gcopen')gcOpen();
+ else if(a==='gcdraw'){const res=gcDraw(s);if(res){$('#d-in').innerHTML='<div class="gcd"><h2>ガチャ</h2><div class="gcm"><div class="cap spin" aria-hidden="true"></div><p>なにが出るかな…</p></div></div>';setTimeout(()=>{gcOpen(res);render()},1300)}}
+ else if(a==='gceq'){const g=gcOf(s),id=t.dataset.id,ty=id?GCM[id]?.ty:t.dataset.ty;if(ty){if(id&&g.eq[ty]!==id)g.eq[ty]=id;else delete g.eq[ty];save();touch(s);gcOpen();render()}}
+ else if(a==='v2')v2Confirm(t.dataset.h);
+ else if(a==='v2back'){$('#dlg').hidden=true;v2Ask()}
+ else if(a==='v2ok')v2Apply(t.dataset.h);
+ else if(a==='v2test'){sessionStorage.setItem('eitan-v2test',sessionStorage.getItem('eitan-v2test')==='1'?'0':'1');toast(sessionStorage.getItem('eitan-v2test')==='1'?'この端末（このタブ）だけ正式版の切りかえを試せます。生徒を選ぶと出ます':'試すのをやめました');renderStaff()}
  else if(a==='rkk'){RK.k=t.dataset.k;renderRank()}
  else if(a==='rksc'){RK.sc=t.dataset.k;renderRank()}
  else if(a==='rkre')rkLoad(true);
@@ -870,11 +983,11 @@ document.addEventListener('click',e=>{
  else if(a==='qn'){s.qn=+t.dataset.n;save();$('#dlg').hidden=true;stStart(s,'train',t.dataset.k)}
  else if(a==='dir'){s.dir=t.dataset.d;save();render()}
  else if(a==='course'){s.course=t.dataset.c;save();render()}
- else if(a==='mode'){MV=t.dataset.m;if(t.dataset.ev)EVID=t.dataset.ev;show('mode')}
+ else if(a==='mode'){MV=t.dataset.m;show('mode');if(MV==='T')tkPing(true)}
  else if(a==='range')openRange();
  else if(a==='train'){const st=modeStages(s)[+t.dataset.k],un=st.items.filter(it=>!s.prog[dd(it,modeDir(s))]?.[it.key]?.m).length;$('#d-in').innerHTML=`<h2>何問練習する？</h2><p class="mut">${esc(st.label)}・全部で${st.items.length}語（まだ修得していない語 ${un}）</p><div class="qnpick">${[[10,'10問'],[30,'30問'],[0,'全て']].map(([n,l])=>`<button class="btn${qnOf(s)===n?'':' g'}" data-a="qn" data-n="${n}" data-k="${t.dataset.k}">${l}${n===0?`<small>${st.items.length}問</small>`:''}</button>`).join('')}</div><div class="row"><button class="btn g" data-a="dclose">やめる</button></div>`;$('#dlg').hidden=false}
  else if(a==='check')stStart(s,'check',t.dataset.k);
- else if(a==='rall'){const T=MV==='T',ev=T?evGet(EVID):null,st=T?evStages(ev):rangeStages(s);startQuiz({kind:'all',items:uniq(st.flatMap(x=>x.items)),d:s.dir,n:30,label:T?`特訓会「${ev?.title||''}」のまとめ`:'テスト範囲のまとめ',mode:T?'T':'R',stageKey:T?'TA:'+EVID:'RA:'+st.map(x=>x.key).join('+'),sd:s.dir})}
+ else if(a==='rall'){const T=MV==='T',st=T?tkStages(s):rangeStages(s);startQuiz({kind:'all',items:uniq(st.flatMap(x=>x.items)),d:s.dir,n:30,label:T?`${TK.cfg.title}のまとめ`:'テスト範囲のまとめ',mode:T?'T':'R',stageKey:T?'TA:'+TK.cfg.id:'RA:'+st.map(x=>x.key).join('+'),sd:s.dir})}
  else if(a==='final'){const d=modeDir(s);startQuiz({kind:'final',items:courseItems(s.course),d,n:50,label:CN[s.course]+'の修了判定',mode:'F',fk:`${s.course}:${d}`})}
  else if(a==='ch')answer(+t.dataset.i);
  else if(a==='next'){if(Q&&Q.done){clearTimeout(Q.to);Q.idx++;nextQ()}}
@@ -885,8 +998,8 @@ document.addEventListener('click',e=>{
  else if(a==='gevo')growEvolve();
  else if(a==='greset'){pend={pow:0,def:0,spd:0,wis:0};renderGrow()}
  else if(a==='msel'){const i=+t.dataset.i;if(s&&s.mons[i]&&i!==s.mi){s.mi=i;pend={pow:0,def:0,spd:0,wis:0};save();touch(s);render()}}
- else if(a==='mnew'){if(s&&MO(s)&&s.mons.length<MON_MAX){$('#d-in').innerHTML=`<h2>新しいモンスターを育てる</h2><p>新しいたまごを育て始めます。いまのモンスターはそのまま残り、育成画面でいつでも切りかえられます。</p><p class="mut">育てられるのは${MON_MAX}体までです。修得した単語や育成ポイントは、全部のモンスターで共通です。</p><div class="row"><button class="btn" data-a="mnewok">たまごを育てる</button><button class="btn g" data-a="dclose">やめる</button></div>`;$('#dlg').hidden=false}}
- else if(a==='mnewok'){if(s&&s.mons.length<MON_MAX){s.mons.push(newMon(Math.max(0,...s.mons.map(m=>+String(m.id).slice(1)||0))+1));s.mi=s.mons.length-1;pend={pow:0,def:0,spd:0,wis:0};save();touch(s)}$('#dlg').hidden=true;show('grow')}
+ else if(a==='mnew'){if(s&&MO(s)&&s.mons.length<(s.monMax||MON_MAX)){$('#d-in').innerHTML=`<h2>新しいモンスターを育てる</h2><p>新しいたまごを育て始めます。いまのモンスターはそのまま残り、育成画面でいつでも切りかえられます。</p><p class="mut">育てられるのは${MON_MAX}体までです。修得した単語や育成ポイントは、全部のモンスターで共通です。</p><div class="row"><button class="btn" data-a="mnewok">たまごを育てる</button><button class="btn g" data-a="dclose">やめる</button></div>`;$('#dlg').hidden=false}}
+ else if(a==='mnewok'){if(s&&s.mons.length<(s.monMax||MON_MAX)){s.mons.push(newMon(Math.max(0,...s.mons.map(m=>+String(m.id).slice(1)||0))+1));s.mi=s.mons.length-1;pend={pow:0,def:0,spd:0,wis:0};save();touch(s)}$('#dlg').hidden=true;show('grow')}
  else if(a==='dclose'){$('#dlg').hidden=true}
  else if(a==='evo-ok'){$('#evo').hidden=true}
  else if(a==='pick'){state.cur=t.dataset.id;pend={pow:0,def:0,spd:0,wis:0};save();$('#dlg').hidden=true;show(view==='staff'?'staff':'home')}
@@ -899,8 +1012,6 @@ document.addEventListener('click',e=>{
  else if(a==='vf')togglePart({t:'vf'});
  else if(a==='lv'){const w=t.dataset.w,l=t.dataset.l,arr=RS[w];const i=arr.indexOf(l);if(i>=0)arr.splice(i,1);else arr.push(l);renderRange()}
  else if(a==='rdel'){RS.parts.splice(+t.dataset.i,1);renderRange()}
- else if(a==='rsave'&&RTGT==='ev'){const ti=(RS.title||'').trim(),dt=RS.date;if(!ti||!/^\d{4}-\d{2}-\d{2}$/.test(dt||'')){toast('特訓会の名前と日付を入れてください');return}const e=evAdd({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:ti,date:dt,star:RS.star,parts:RS.parts.map(withLv)});SEV=e.id;RTGT='s';show('staff')}
- else if(a==='evnew')openRange(true);
  else if(a==='sqr'){if(!AC.on){toast('サーバー保存の設定が済むと使えます');return}const x=state.students.find(y=>y.id===t.dataset.id);if(x)acIssue(x).then(ok=>{if(ok){SQR=x.id;renderStaff();setTimeout(()=>$('#s-in .evq')?.scrollIntoView({behavior:'smooth',block:'center'}),0)}})}
  else if(a==='qrclose'){SQR=null;renderStaff()}
  else if(a==='lineopen')lineOpen();
@@ -911,12 +1022,10 @@ document.addEventListener('click',e=>{
  else if(a==='ro-add')roAddText();
  else if(a==='ro-mig')roMigrate();
  else if(a==='ro-rot'){const x=RO.list.find(y=>y.id===t.dataset.id);if(x&&confirm(`${x.name}さんのQRを作り直しますか？前のQRは使えなくなります（学習記録はそのまま）。`))roApi({op:'upd',id:x.id,newTok:1}).then(({j})=>{if(j.ok){toast('QRを作り直しました。新しいカードを印刷してください');RO.sel=new Set([x.id]);roLoad()}else toast('作り直せませんでした')})}
+ else if(a==='ro-bak'){const x=RO.list.find(y=>y.id===t.dataset.id);if(x&&confirm(`${x.name}さんの記録を、正式版に切りかえる前（7日以内）に戻しますか？いまの記録は消えます。`))roApi({op:'restore',id:x.id}).then(({j})=>toast(j.ok?'戻しました。生徒の端末でアプリを開き直すと反映されます':j.reason==='no_backup'?'切りかえ前の記録がありません（7日を過ぎたか、まだ切りかえていません）':'戻せませんでした'))}
  else if(a==='ro-del'){const x=RO.list.find(y=>y.id===t.dataset.id);if(x&&confirm(`${x.name}さんを名簿から削除しますか？サーバーの学習記録も消えます。`))roApi({op:'del',ids:[x.id]}).then(({j})=>{if(j.ok){toast('削除しました');RO.sel.delete(x.id);roLoad()}else toast('削除できませんでした')})}
  else if(a==='qrprint'){const x=state.students.find(y=>y.id===t.dataset.id);if(x?.acct)qrPrint([x])}
  else if(a==='qrall'){(async()=>{const L=state.students.filter(x=>!x.sample);for(const x of L)await acIssue(x);qrPrint(L.filter(x=>x.acct));renderStaff()})()}
- else if(a==='evqr'){SEV=SEV===t.dataset.id?null:t.dataset.id;renderStaff()}
- else if(a==='evdel'){const e=evGet(t.dataset.id);if(e&&confirm(`特訓会「${e.title}」を削除しますか？（この端末から消えます）`)){state.evs=evsOf().filter(x=>x!==e);save();renderStaff()}}
- else if(a==='evcopy'){const e=evGet(t.dataset.id);if(e)navigator.clipboard?.writeText(evUrl(e)).then(()=>toast('リンクをコピーしました'),()=>toast('コピーできませんでした。リンクを選んでコピーしてください'))}
  else if(a==='rsave'){s.range={star:RS.star,parts:RS.parts.map(withLv)};save();touch(s);MV='R';show('mode')}
  else if(a==='sgo'){const v=$('#spass').value;(async()=>{SKEY=v;const {st,j}=await roApi({op:'ping'});if(j.ok){SOK=true;SROLE=j.role;RO.loaded=false;renderStaff()}else if((st===503||st===0)&&v===STAFF_CODE){SOK=true;SROLE='local';renderStaff()}else{SKEY='';toast('合言葉が違います')}})()}
  else if(a==='sdet'){SDET=t.dataset.id;renderStaff();setTimeout(()=>$('#s-in .card h2')?.scrollIntoView({behavior:'smooth'}),0)}
@@ -930,6 +1039,7 @@ document.addEventListener('click',e=>{
  else if(a==='voicetest')say('Hello! Let\'s study English.',true);
  else if(a==='staffgo'){$('#dlg').hidden=true;show('staff')}
 });
+document.addEventListener('change',e=>{if(e.target.id==='tk-sort'){TKS.sort=e.target.value;$('#tk-live').innerHTML=staffTkBody()}});
 document.addEventListener('input',e=>{const id=e.target.id;if(id==='ro-q'){RO.q=e.target.value.trim();clearTimeout(RO.qt);RO.qt=setTimeout(()=>{renderStaff();const q=$('#ro-q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},350);return}if(id==='ev-title')RS.title=e.target.value;else if(id==='ev-date')RS.date=e.target.value});
 document.addEventListener('change',e=>{if(e.target.classList?.contains('ro-ck')){const i=e.target.dataset.id;if(e.target.checked)RO.sel.add(i);else RO.sel.delete(i);renderStaff();return}if(e.target.id==='ro-g'||e.target.id==='ro-r'){RO[e.target.id.slice(3)]=e.target.value;renderStaff();return}const id=e.target.id,s=state&&cur();if(id==='pron'){s.pron=e.target.checked;save();render()}else if(id==='voice'){state.set.voice=e.target.checked;save();if(!state.set.voice&&TTS.ok){clearTimeout(TTS.to);speechSynthesis.cancel()}}else if(id==='rstar'){RS.star=e.target.checked;renderRange()}else if(id==='st-timer'){state.set.timer=+e.target.value;save()}else if(id==='st-lock'){state.set.lock=+e.target.value;save()}});
 document.addEventListener('keydown',e=>{if(view!=='quiz'||!Q)return;if(!Q.done&&/^[1-8]$/.test(e.key))answer(+e.key-1);else if(Q.done&&(e.key==='Enter'||e.key===' ')&&!$('#q-fb').hidden){e.preventDefault();clearTimeout(Q.to);Q.idx++;nextQ()}});
@@ -949,7 +1059,7 @@ async function boot(hot){
  if(state.set.mon!==3){for(const x of state.students){const m=MO(x),st=Math.min(2,stageOf(sum(m.alloc)));if(!(st>=2&&/^s1_/.test(m.form)))m.form=formFor(st,m.alloc);m.stg=st;x.dex=(x.dex||[]).filter(d=>DEX.includes(d));if(st>=1&&!x.dex.includes('s0_base'))x.dex.unshift('s0_base');seenM(x,m)}state.set.mon=3;save()}
  if(state.set.mons!==1){for(const x of state.students)MO(x);state.set.mons=1;save()}
  window.claude?.hot?.snapshot?.(()=>state);
- $('#load').hidden=true;$('#app').hidden=false;evFromUrl();const qv=new URLSearchParams(location.search).get('v');show(qv==='rank'?'rank':'home');if(qv)history.replaceState(null,'',location.pathname);syncInit();acInit().then(newsShow);
+ $('#load').hidden=true;$('#app').hidden=false;const qv=new URLSearchParams(location.search).get('v');show(qv==='rank'?'rank':'home');if(qv)history.replaceState(null,'',location.pathname);syncInit();acInit().then(newsShow);
 }
 const start=d=>boot(d&&d.students?d:null);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>特訓会 電子黒板｜英単語トレーニング</title>
+<style>
+/* 電子黒板用（1920×1080 を目安。教室の後ろからも読める大きさ）。10秒ごとに /api/tk の board を読む。名前はニックネームだけ */
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;background:#0d1330;color:#fff;overflow:hidden}
+.top{display:flex;align-items:center;gap:2vw;padding:1.2vw 2vw;background:linear-gradient(90deg,#ff5f6d,#ffc371);color:#2b1600}
+.top h1{margin:0;font-size:2.6vw;line-height:1.1}.top .sub{font-size:1.2vw;font-weight:700}
+.total{margin-left:auto;text-align:right}.total b{display:block;font-size:4vw;line-height:1}.total span{font-size:1.2vw;font-weight:800}
+.st{font-size:1.1vw;font-weight:800;background:#2b1600;color:#ffd39a;border-radius:99px;padding:.3vw 1vw}
+main{display:grid;grid-template-columns:3fr 1.25fr;gap:1.4vw;padding:1.4vw 2vw;height:calc(100% - 7.6vw)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw;min-height:0}
+.col{background:#182152;border-radius:1.2vw;padding:1vw;display:flex;flex-direction:column;min-height:0}
+.col h2{margin:0 0 .6vw;font-size:1.9vw;display:flex;justify-content:space-between;align-items:baseline}.col h2 small{font-size:1vw;color:#a9b4ff}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:.45vw}
+li{display:grid;grid-template-columns:2.6vw 3.4vw 1fr auto;gap:.6vw;align-items:center;background:#ffffff10;border-radius:.8vw;padding:.35vw .6vw}
+li .no{font-size:1.7vw;font-weight:900;text-align:center}li:nth-child(1) .no{color:#ffd23f}li:nth-child(2) .no{color:#d9e1ff}li:nth-child(3) .no{color:#ffb27a}
+li:nth-child(1){background:linear-gradient(90deg,#ffd23f40,#ffffff10)}
+li img{width:3.4vw;height:3.4vw;object-fit:contain}
+li .nm{font-size:1.35vw;font-weight:800;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}li .nm small{display:block;font-size:.85vw;color:#ffd39a;font-weight:700}
+li .v{font-size:1.6vw;font-weight:900;white-space:nowrap}li .v small{font-size:.9vw;margin-left:.15vw}
+.empty{color:#a9b4ff;font-size:1.2vw}
+.feed{background:#182152;border-radius:1.2vw;padding:1vw;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.feed h2{margin:0 0 .6vw;font-size:1.9vw}
+.fi{display:grid;grid-template-columns:3vw 1fr;gap:.6vw;align-items:center;padding:.6vw;border-radius:.8vw;background:#ffffff10;margin-bottom:.5vw;font-size:1.2vw;line-height:1.3}
+.fi img{width:3vw;height:3vw;object-fit:contain}.fi b{color:#ffd23f}.fi small{display:block;color:#a9b4ff;font-size:.85vw}
+.fi.all{background:linear-gradient(90deg,#ff5f6d88,#ffc37188);font-size:1.4vw}.fi.sr{background:linear-gradient(90deg,#ffd23f55,#ff7ad955)}
+.fi.new{animation:pop .8s ease-out}@keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.04);opacity:1}100%{transform:scale(1)}}
+.login{position:fixed;inset:0;display:grid;place-items:center;background:#0d1330}.login[hidden]{display:none}.login form{background:#182152;padding:32px;border-radius:20px;display:grid;gap:12px;width:min(420px,90vw)}
+.login input,.login button{font-size:20px;padding:12px;border-radius:12px;border:0}.login button{background:#ffc371;font-weight:800;cursor:pointer}
+.err{position:fixed;bottom:8px;right:12px;color:#ffb3b3;font-size:14px}
+</style>
+</head>
+<body>
+<div class="top"><div><h1 id="title">特訓会</h1><div class="sub" id="sub">英単語トレーニング</div></div><span class="st" id="st"></span><div class="total"><span>みんなで修得した単語</span><b id="tot">0</b></div></div>
+<main><div class="cols" id="cols"></div><div class="feed"><h2>合格のお知らせ</h2><div id="feed"></div></div></main>
+<div class="login" id="login" hidden><form id="lf"><h2 style="margin:0">電子黒板を開く</h2><p style="margin:0;color:#a9b4ff">職員の合言葉を入れてください（この端末に覚えておきます）</p><input id="key" type="password" autocomplete="off" aria-label="職員の合言葉"><button>開く</button></form></div>
+<div class="err" id="err"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KK='eitan-board-key';let key=localStorage.getItem(KK)||'',seen=new Set(),first=true;
+const img=f=>`monsters/${/^[a-z0-9_]+$/.test(f||'')?f:'egg'}_t.webp`;
+const day=iso=>{const [y,m,d]=iso.split('-').map(Number);return `${m}月${d}日（${'日月火水木金土'[new Date(y,m-1,d).getDay()]}）`};
+function ranked(rows){const a=rows.filter(r=>r.wm>0).sort((x,y)=>y.wm-x.wm);let last=null,no=0;return a.map((r,i)=>{if(r.wm!==last){no=i+1;last=r.wm}return {...r,no}})}
+function draw(j){
+ $('#title').textContent=j.cfg.title;$('#sub').textContent=`${day(j.cfg.date)}　英単語トレーニング`;
+ $('#st').textContent=j.cfg.ended?'終了':j.cfg.date===j.today?'開催中':'開催日ではありません';
+ $('#tot').textContent=j.rows.reduce((a,r)=>a+r.wm,0).toLocaleString();
+ $('#cols').innerHTML=['中1','中2','中3'].map(g=>{const rs=ranked(j.rows.filter(r=>r.grade===g)),n=j.rows.filter(r=>r.grade===g).length;
+  return `<div class="col"><h2>${g}<small>参加 ${n}人・今日の修得</small></h2>${rs.length?`<ol>${rs.slice(0,10).map(r=>`<li><span class="no">${r.no}</span><img src="${img(r.look)}" alt="" onerror="this.onerror=null;this.src='monsters/egg_t.webp'"><span class="nm">${esc(r.nick)}${r.title?`<small>${esc(r.title)}</small>`:''}</span><span class="v">${r.wm}<small>語</small></span></li>`).join('')}</ol>`:'<p class="empty">まだ修得した人はいません。一番のりをねらおう！</p>'}</div>`}).join('');
+ $('#feed').innerHTML=j.feed.slice(0,12).map(f=>{const k=f.t+f.nick+f.label,nw=!first&&!seen.has(k);seen.add(k);
+  return `<div class="fi ${f.type}${nw?' new':''}"><img src="${img(f.look)}" alt="" onerror="this.onerror=null;this.src='monsters/egg_t.webp'"><div><b>${esc(f.nick)}</b>${f.grade?`（${esc(f.grade)}）`:''}が${f.type==='all'?`<b>${esc(f.label)}</b>！`:f.type==='sr'?`ガチャでスーパーレア ${esc(f.label)} をゲット！`:`${esc(f.label)}に合格！`}<small>${new Date(f.t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}</small></div></div>`}).join('')||'<p class="empty">確認テストに合格すると、ここにお知らせが出ます。</p>';
+ first=false}
+async function load(){if(!key){$('#login').hidden=false;return}
+ try{const r=await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'board',key})});const j=await r.json();
+  if(r.status===403){localStorage.removeItem(KK);key='';$('#login').hidden=false;return}
+  if(j.ok){draw(j);$('#err').textContent=''}else $('#err').textContent='読み込めませんでした'}catch(e){$('#err').textContent='通信できません。インターネットを確かめてください'}}
+$('#lf').addEventListener('submit',e=>{e.preventDefault();key=$('#key').value.trim();if(!key)return;localStorage.setItem(KK,key);$('#login').hidden=true;load()});
+load();setInterval(load,10000);
+</script>
+</body>
+</html>

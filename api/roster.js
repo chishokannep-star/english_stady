@@ -88,6 +88,16 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, e });
     }
 
+    if (b.op === 'restore') {
+      // 正式版へ切りかえる前の記録（bak:id・7日）に戻す
+      if (!ID.test(b.id || '')) return res.status(400).json({ ok: false, reason: 'bad_request' });
+      const bak = await redis(['GET', `bak:${b.id}`]);
+      if (!bak) return res.status(404).json({ ok: false, reason: 'no_backup' });
+      await redis(['SET', `stu:${b.id}`, bak]);
+      const rev = await redis(['INCR', `rev:${b.id}`]);
+      return res.status(200).json({ ok: true, rev });
+    }
+
     if (b.op === 'del') {
       const ids = (Array.isArray(b.ids) ? b.ids : []).filter((x) => ID.test(x)).slice(0, 500);
       for (const id of ids) {
