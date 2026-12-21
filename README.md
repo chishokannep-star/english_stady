@@ -252,3 +252,9 @@ npm run dev
 - ガチャの景品に「ランキングのアイコン」12種（N4・R4・SR4）を追加。ChatGPT で12個を1枚に作り（`art/gacha/icons_sheet.png`）、切り出して `public/gacha/i1〜i12.webp`（256px・丸く切り抜き）。
 - プロフィールで選ぶと、ランキングの一覧と「あなた」の欄で、モンスターのかわりにアイコンが出る。つけないときは、いちばんレベルの高いモンスター。ランキングの要約 `rk` に `ic` を追加。
 - モンスターのアイコン28種（m1〜m28）：いまのモンスターの絵（`public/monsters/*.webp`）を、属性の色の背景とレア度のふち（銀・青・金虹）の丸いバッジにしたもの。たまご・生まれたて・1だんかい＝N、2だんかい＝R、ヒカリ・3だんかい・さいご＝SR。作り直しは `python3 art/gacha/make_monster_icons.py`（一覧は `art/gacha/monster_icons.json`）。アイコンはこの28種（えんぴつ・トロフィーなどの12種 i1〜i12 は外した。元の絵は `art/gacha/icons_sheet.png`）。
+
+## アップデート（更新ボタン）
+
+- 画面右上の「↻ 更新」で、記録を保存・送信してから、キャッシュを使わずにアプリを読み直す。テストのとちゅうでも「続きから」でもどれる。
+- 公開のたびに `scripts/bump-version.sh` が `APP_VER`（index.html）と `public/version.json` を同じ値に書きかえる（git の pre-commit フックから呼ぶ：`.git/hooks/pre-commit` に `sh scripts/bump-version.sh`）。アプリは10分おき・アプリにもどったときに version.json を見て、新しい版があればボタンを黄色の「↻ 更新あり」にしてお知らせを出す。
+- `/`・`/index.html` は Cache-Control: no-cache、`/version.json` は no-store（vercel.json）。
