@@ -31,9 +31,9 @@ button{cursor:pointer}
 </style>
 <style>
 /* 特訓会・ガチャ・正式版 */
-.deco{position:relative;aspect-ratio:1;width:100%;border-radius:22px;overflow:hidden;isolation:isolate}.deco .gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.deco .gbg{object-fit:cover;z-index:0}.deco .gfx{z-index:3}.deco .gfr{z-index:4}
+.deco{position:relative;aspect-ratio:1;width:100%;border-radius:22px;overflow:hidden;isolation:isolate}.deco .gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.deco .gbg{object-fit:cover;z-index:0}.deco .gfx{z-index:1}.deco .gfr{z-index:4}
 .deco .dm{position:absolute;inset:0;z-index:2;display:grid;place-items:center}.deco .dm>*{grid-area:1/1}.deco .dm .mon{width:100%;height:auto}
-.deco.has-bg .dm{transform:translateY(7%) scale(.66)}.deco.has-fr:not(.has-bg) .dm,.deco.has-fx:not(.has-bg) .dm{transform:scale(.78)}.deco.has-bg.has-fr .dm{transform:translateY(6%) scale(.6)}
+.deco.has-bg .dm{transform:translateY(7%) scale(.66)}.deco.has-fr:not(.has-bg) .dm{transform:scale(.8)}.deco.has-bg.has-fr .dm{transform:translateY(6%) scale(.6)}
 .stage:has(.deco.has-bg)::before{display:none}
 .tkc{background:linear-gradient(135deg,#ff5f6d,#ffc371)}
 
@@ -474,9 +474,9 @@ function gcDraw(s){const g=gcOf(s);if(g.tk<1)return null;g.tk--;g.n=(g.n||0)+1;l
  const pool=GCI.filter(i=>i.ra===ra),it=pool[Math.floor(Math.random()*pool.length)],dup=!!g.got[it.id];let pt=0;
  if(dup){pt=GC_PT[ra];s.sp+=pt;s.earned+=pt}else{g.got[it.id]=Date.now();if(it.ty!=='skill'&&!g.eq[it.ty])g.eq[it.ty]=it.id}
  save();touch(s);if(ra==='SR')tkPing(true,[{type:'sr',label:`${GC_TY[it.ty]}「${it.name}」`}]);return {it,dup,pt}}
-/* 見た目：背景（台座つきの一枚絵）・まわりの飾り・わく は public/gacha/<id>.webp を重ねる（ChatGPTで作成。art/gacha が元画像） */
+/* 見た目：背景（台座つきの一枚絵）→まわりの飾り（モンスターの後ろ）→モンスター→わく の順に重ねる。背景・飾り・わく は public/gacha/<id>.webp を重ねる（ChatGPTで作成。art/gacha が元画像） */
 const gimg=(id,c)=>`<img class="gl ${c}" src="gacha/${id}.webp" alt="" aria-hidden="true" decoding="async">`;
-function decoHtml(bg,fx,fr,html){if(!bg&&!fx&&!fr)return html;return `<div class="deco${bg?' has-bg':''}${fr?' has-fr':''}${fx?' has-fx':''}">${bg?gimg(bg,'gbg'):''}<div class="dm">${html}</div>${fx?gimg(fx,'gfx'):''}${fr?gimg(fr,'gfr'):''}</div>`}
+function decoHtml(bg,fx,fr,html){if(!bg&&!fx&&!fr)return html;return `<div class="deco${bg?' has-bg':''}${fr?' has-fr':''}${fx?' has-fx':''}">${bg?gimg(bg,'gbg'):''}${fx?gimg(fx,'gfx'):''}<div class="dm">${html}</div>${fr?gimg(fr,'gfr'):''}</div>`}
 function deco(s,html){return decoHtml(gcGet(s,'bg'),gcGet(s,'fx'),gcGet(s,'frame'),html)}
 function gcOpen(res){const s=cur(),g=gcOf(s);if(!gcOn(s)){toast('ガチャは正式版から使えます');return}
  const got=GCI.filter(i=>g.got[i.id]);
