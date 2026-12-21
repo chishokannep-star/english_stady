@@ -26,7 +26,7 @@ export function cleanRank(rk) {
     wn: n0(rk.wn), // その週の修得数
     ml: n0(rk.ml, 9999), // モンスターLv（いちばん高いモンスター）
     look: LOOK.test(rk.look || '') ? rk.look : 'egg',
-    ic: /^i\d{1,2}$/.test(rk.ic || '') ? rk.ic : '', // ランキングのアイコン（ガチャの景品）
+    ic: /^[im]\d{1,2}$/.test(rk.ic || '') ? rk.ic : '', // ランキングのアイコン（ガチャの景品）
     mname: String(rk.mname || '').slice(0, 20),
     gl: n0(rk.gl, 99), // がんばりLv
     t: Date.now(),

@@ -477,6 +477,12 @@ const GCI_ALL=[
  ['x1','fx','N','キラキラ'],['x2','fx','N','アルファベットが舞う'],['x3','fx','N','桜ふぶき'],['x4','fx','R','ハートとキラキラ'],['x5','fx','R','いなずま'],['x6','fx','R','木の葉のつむじ風'],['x7','fx','R','雪の結晶'],['x8','fx','SR','虹の光の帯'],
  ['i1','icon','N','えんぴつくん'],['i2','icon','N','英語の本'],['i3','icon','N','ABCつみき'],['i4','icon','N','ふくろう博士'],['i5','icon','R','ひらめき電球'],['i6','icon','R','世界一周'],['i7','icon','R','スターロケット'],['i8','icon','R','魔法のノート'],['i9','icon','SR','金のトロフィー'],['i10','icon','SR','宝石の王冠'],['i11','icon','SR','炎のドラゴン'],['i12','icon','SR','虹の星'],
 ].map(([id,ty,ra,name,desc])=>({id,ty,ra,name,desc}));
+/* モンスターのアイコン（ランキングのアイコン）：いまのモンスターの絵を丸いバッジにしたもの（public/gacha/m1〜m28.webp。作り方は art/gacha/make_monster_icons.py）。
+   たまご・生まれたて・1だんかい＝ノーマル、2だんかい＝レア、ヒカリ・3だんかい・さいご＝スーパーレア */
+[['egg','N'],['s0_base','N'],['s1_fire','N'],['s1_earth','N'],['s1_thunder','N'],['s1_water','N'],['s1_wind','N'],
+ ['s2_fire_a','R'],['s2_fire_b','R'],['s2_earth_a','R'],['s2_earth_b','R'],['s2_thunder_a','R'],['s2_thunder_b','R'],['s2_water_a','R'],['s2_water_b','R'],['s2_wind_a','R'],['s2_wind_b','R'],
+ ['s2_light','SR'],['s3_a_lo','SR'],['s3_a_hi','SR'],['s3_b_lo','SR'],['s3_b_hi','SR'],['s3_c_lo','SR'],['s3_c_hi','SR'],['s3_light_lo','SR'],['s3_light_hi','SR'],['s4_final_lo','SR'],['s4_final_hi','SR']
+].forEach(([k,ra],i)=>GCI_ALL.push({id:'m'+(i+1),ty:'icon',ra,name:FORM[k]?.name||k,desc:'モンスターのアイコン'}));
 /* 技は使い道（ボス戦・対戦）ができるまで出さない：ガチャ・交換所・持ち物から外す。すでに持っている技は記録に残る */
 const GCM=Object.fromEntries(GCI_ALL.map(x=>[x.id,x])),GCI=GCI_ALL.filter(x=>x.ty!=='skill');
 const gcOf=s=>s.gc||(s.gc={tk:0,n:0,kk:0,last:'',st:0,got:{},eq:{}});
