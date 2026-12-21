@@ -165,7 +165,8 @@ body.official #h-study .wrap{display:flex;flex-direction:column}body.official #h
 .ch{display:flex;align-items:center;gap:10px;text-align:left;min-height:66px;border:2px solid var(--ln);background:var(--bg);border-radius:16px;padding:10px 12px;font-size:18px;font-weight:700}
 .ch b{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sky);color:var(--co);font-size:14px}.ch span{overflow-wrap:anywhere}.ch.sm{font-size:15px}
 .ch:not(:disabled):hover{border-color:var(--co)}.ch.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg))}.ch.ng{border-color:var(--ng);background:color-mix(in srgb,var(--ng) 16%,var(--bg))}.ch:disabled{cursor:default}
-.fb{position:sticky;bottom:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);border-radius:18px;padding:14px 16px}.fb strong{font-size:22px;color:var(--yel)}.fb .btn{background:var(--yel);color:#1b1d29}
+.fb{position:sticky;bottom:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);border-radius:18px;padding:14px 16px}.fb strong{font-size:22px;color:var(--yel)}
+.fb.okfb{background:#1f9d55;color:#fff;animation:pop .35s ease-out}.okmk{font-size:22px;font-weight:900}.nmk{display:inline-block;margin-left:8px;background:var(--yel);color:#2b1600;border-radius:99px;padding:0 10px;font-size:15px;vertical-align:middle}.fb .btn{background:var(--yel);color:#1b1d29}
 @media(min-width:960px){.choices{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 <section id="v-quiz" class="view band quiz" hidden><div class="wrap">
@@ -667,9 +668,9 @@ function answer(i){
  if(!Q||Q.done)return;Q.done=true;cancelAnimationFrame(Q.raf);
  const q=Q.cur,ms=Math.round(performance.now()-Q.ts),ok=i>=0&&q.ch[i]===q.ans;record(q,ok,ms,i<0);$('#q-spk').hidden=false;if(q.d!=='ej')say(sayQ(q,true));
  $$('#q-ch .ch').forEach((b,j)=>{if(q.ch[j]===q.ans)b.classList.add('ok');else if(j===i)b.classList.add('ng');b.disabled=true});
- if(ok){Q.to=setTimeout(()=>{Q.idx++;nextQ()},q.d==='ej'||!state.set.voice?450:900);return}
  const it=q.it,full=it.g==='変化'?`${it.vb} － ${it.form==='past'?it.ans+' － '+it.other:it.other+' － '+it.ans}（${it.ja}）`:`${it.en}　${it.ja}`;
- const fb=$('#q-fb');fb.innerHTML=`<div><div>${i<0?'時間切れ':'ざんねん'}・正解は <strong>${esc(q.ans)}</strong></div><div>${esc(full)}</div></div><button class="btn" data-a="next" id="q-next">次へ</button>`;fb.hidden=false;$('#q-next').focus({preventScroll:true});
+ if(ok){const fb=$('#q-fb');fb.classList.add('okfb');fb.innerHTML=`<div><div class="okmk">⭕ 正解！${Q.res[Q.res.length-1]?.nm?'<span class="nmk">修得！</span>':''}</div><div>${esc(full)}</div></div>`;fb.hidden=false;Q.to=setTimeout(()=>{Q.idx++;nextQ()},q.d==='ej'||!state.set.voice?900:1200);return}
+ const fb=$('#q-fb');fb.classList.remove('okfb');fb.innerHTML=`<div><div>${i<0?'時間切れ':'ざんねん'}・正解は <strong>${esc(q.ans)}</strong></div><div>${esc(full)}</div></div><button class="btn" data-a="next" id="q-next">次へ</button>`;fb.hidden=false;$('#q-next').focus({preventScroll:true});
  Q.to=setTimeout(()=>{Q.idx++;nextQ()},3600);
 }
 function record(q,ok,ms,to){
@@ -940,7 +941,7 @@ function logMerge(base,lg){const o=JSON.parse(JSON.stringify(base));o.prog=o.pro
    APP_VER は公開のたびに変わる（scripts/bump-version.sh が public/version.json と一緒に書きかえる）。
    10分おき・アプリにもどったときに version.json を見て、新しい版があれば「更新」ボタンを目立たせてお知らせを出す。
    押すと、記録を保存・サーバーへ送ってから、キャッシュを使わずに読み直す（とちゅうのテストは「続きから」でもどる） */
-const APP_VER='20261221-212418';
+const APP_VER='20261221-213732';
 const UPD={has:false,at:0,told:false};
 async function updCheck(){if(Date.now()-UPD.at<60000)return;UPD.at=Date.now();try{const j=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();UPD.has=!!j.v&&j.v!==APP_VER}catch(e){return}
  const b=$('#upd');if(b){b.classList.toggle('new',UPD.has);b.textContent=UPD.has?'↻ 更新あり':'↻ 更新'}
