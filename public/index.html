@@ -243,6 +243,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 <style>
 .ov{position:fixed;inset:0;z-index:20;background:#0a0e2ad9;display:grid;place-items:center;padding:16px}
 .dlg{background:var(--bg);border-radius:24px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto;display:grid;gap:14px}
+body:has(#dlg:not([hidden])) #bnav{display:none!important}
 .slist{display:grid;gap:8px}.sp{display:flex;gap:12px;align-items:center;border:2px solid var(--ln);background:var(--bg);border-radius:16px;padding:8px 12px;text-align:left;min-height:64px}.sp[aria-current=true]{border-color:var(--co)}.sp .mon{width:52px;flex:none}.sp small{display:block;color:var(--mut)}
 .f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.f2 input,.f2 select{min-height:48px;border:2px solid var(--ln);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:16px}
 .evo{text-align:center;color:#fff;display:grid;gap:12px;justify-items:center}.evo .stage{width:min(320px,80vw);animation:pop 1.1s ease-out}.evo p{font-size:clamp(24px,5vw,36px);font-weight:800}
@@ -985,7 +986,7 @@ function logMerge(base,lg){const o=JSON.parse(JSON.stringify(base));o.prog=o.pro
    APP_VER は公開のたびに変わる（scripts/bump-version.sh が public/version.json と一緒に書きかえる）。
    10分おき・アプリにもどったときに version.json を見て、新しい版があれば「更新」ボタンを目立たせてお知らせを出す。
    押すと、記録を保存・サーバーへ送ってから、キャッシュを使わずに読み直す（とちゅうのテストは「続きから」でもどる） */
-const APP_VER='20261222-154240';
+const APP_VER='20261222-174257';
 const UPD={has:false,at:0,told:false};
 async function updCheck(){if(Date.now()-UPD.at<60000)return;UPD.at=Date.now();try{const j=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();UPD.has=!!j.v&&j.v!==APP_VER}catch(e){return}
  const b=$('#upd');if(b){b.classList.toggle('new',UPD.has);b.textContent=UPD.has?'↻ 更新あり':'↻ 更新'}
