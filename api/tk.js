@@ -32,7 +32,15 @@ async function redis(cmd) {
 }
 // 日本時間の今日
 const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+// 特訓会の記録は開催日ごとに分ける（リハーサルの記録が当日に残らないように）
+const kLive = (cfg) => `tk:${cfg.id}:${cfg.date}:live`, kFeed = (cfg) => `tk:${cfg.id}:${cfg.date}:feed`;
+// tk:cfg を3秒だけ覚えておく（同じ関数のインスタンスで続けて呼ばれたときの Redis の呼び出しを減らす）
+let CFG = null, CFGT = 0;
 async function cfgOf() {
+  if (CFG && Date.now() - CFGT < 3000) return CFG;
+  CFG = await cfgRead(); CFGT = Date.now(); return CFG;
+}
+async function cfgRead() {
   const c = await redis(['GET', 'tk:cfg']);
   try { return { ...DEFAULT, ...(c ? JSON.parse(c) : {}) }; } catch { return { ...DEFAULT }; }
 }
@@ -75,28 +83,29 @@ export default async function handler(req, res) {
       }
       if (cfg.ended || !cfg.started || cfg.date !== today()) return res.status(200).json({ ok: true, live: false, cfg });
       const sum = cleanSum(b.sum);
-      let tester = false; try { tester = Boolean(JSON.parse((await redis(['HGET', 'roster', b.id])) || '{}').tester); } catch {}
-      if (sum && tester) sum.tester = 1; // テスト用は職員画面にだけ出し、電子黒板には出さない
-      if (sum) await redis(['HSET', `tk:${cfg.id}:live`, b.id, JSON.stringify(sum)]);
-      const feed = (Array.isArray(b.feed) ? b.feed : []).slice(0, 5);
-      for (const f of tester ? [] : feed) {
-        const item = { type: ['pass', 'all', 'sr'].includes(f.type) ? f.type : 'pass', label: str(f.label, 40), nick: sum?.nick || 'ななし', grade: sum?.grade || '', look: sum?.look || 'egg', t: Date.now() };
-        await redis(['LPUSH', `tk:${cfg.id}:feed`, JSON.stringify(item)]);
+      // テスト用の生徒かどうかは、職員画面・電子黒板に出すときに名簿と突き合わせる（ここでは名簿を読まない）
+      if (sum) await redis(['HSET', kLive(cfg), b.id, JSON.stringify(sum)]);
+      const feed = (Array.isArray(b.feed) ? b.feed : []).filter((f) => f && typeof f === 'object').slice(0, 3);
+      if (feed.length) {
+        const items = feed.map((f) => JSON.stringify({ id: b.id, type: ['pass', 'all', 'sr'].includes(f.type) ? f.type : 'pass', label: str(f.label, 40), nick: sum?.nick || 'ななし', grade: sum?.grade || '', look: sum?.look || 'egg', t: Date.now() }));
+        await redis(['LPUSH', kFeed(cfg), ...items]);
+        await redis(['LTRIM', kFeed(cfg), '0', '59']);
       }
-      if (feed.length) await redis(['LTRIM', `tk:${cfg.id}:feed`, '0', '59']);
       return res.status(200).json({ ok: true, live: true, cfg });
     }
 
     const key = String(b.key || '');
     const staff = (ADMIN && key === ADMIN) || (STAFF && key === STAFF);
-    if (!staff) return res.status(403).json({ ok: false, reason: 'auth' });
+    // 電子黒板だけは、見るだけの合言葉 BOARD_KEY（あれば）でも開ける
+    const board = staff || (process.env.BOARD_KEY && key === process.env.BOARD_KEY && b.op === 'board');
+    if (!board) return res.status(403).json({ ok: false, reason: 'auth' });
 
     if (b.op === 'set') {
       const next = { ...cfg };
       if (b.date !== undefined) { if (!DATE.test(b.date)) return res.status(400).json({ ok: false, reason: 'date' }); next.date = b.date; }
       if (b.ended !== undefined) { next.ended = Boolean(b.ended); next.endedAt = next.ended ? Date.now() : null; }
       if (b.started !== undefined) { next.started = Boolean(b.started); next.startedAt = next.started ? Date.now() : null; }
-      await redis(['SET', 'tk:cfg', JSON.stringify(next)]);
+      await redis(['SET', 'tk:cfg', JSON.stringify(next)]); CFG = next; CFGT = Date.now();
       return res.status(200).json({ ok: true, cfg: next });
     }
     if (b.op === 'gift') {
@@ -119,16 +128,18 @@ export default async function handler(req, res) {
       const out = rows.map((r, i) => ({ ...r, me: undefined, name: roster[ids[i]]?.name || '', room: roster[ids[i]]?.room || '', tester: Boolean(roster[ids[i]]?.tester) })).filter((r) => !r.tester);
       return res.status(200).json({ ok: true, wk, rows: out, now: Date.now() });
     }
-    const live = rowsOf(await redis(['HGETALL', `tk:${cfg.id}:live`]));
+    const live = rowsOf(await redis(['HGETALL', kLive(cfg)]));
+    const roster = rowsOf(await redis(['HGETALL', 'roster'])).reduce((m, r) => (m[r.id] = r, m), {});
+    const isT = (id) => Boolean(roster[id]?.tester);
+    const feedOf = async () => ((await redis(['LRANGE', kFeed(cfg), '0', '29'])) || []).map((x) => { try { return JSON.parse(x); } catch { return null; } }).filter((f) => f && !isT(f.id)).map(({ id, ...f }) => f);
     if (b.op === 'staff') {
-      const roster = rowsOf(await redis(['HGETALL', 'roster'])).reduce((m, r) => (m[r.id] = r, m), {});
-      const rows = live.map((r) => ({ ...r, name: roster[r.id]?.name || '', room: roster[r.id]?.room || '' }));
-      const feed = b.feed ? ((await redis(['LRANGE', `tk:${cfg.id}:feed`, '0', '29'])) || []).map((x) => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean) : undefined;
+      const rows = live.map((r) => ({ ...r, name: roster[r.id]?.name || '', room: roster[r.id]?.room || '', tester: isT(r.id) || undefined }));
+      const feed = b.feed ? await feedOf() : undefined;
       return res.status(200).json({ ok: true, cfg, today: today(), now: Date.now(), rows, feed });
     }
     if (b.op === 'board') {
-      const feed = ((await redis(['LRANGE', `tk:${cfg.id}:feed`, '0', '29'])) || []).map((x) => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean);
-      const rows = live.filter((r) => !r.tester).map(({ nick, title, grade, wm, gm, gn, look, fx, pass }) => ({ nick, title, grade, wm, gm, gn, look, fx, pass }));
+      const feed = await feedOf();
+      const rows = live.filter((r) => !isT(r.id)).map(({ nick, title, grade, wm, gm, gn, look, fx, pass }) => ({ nick, title, grade, wm, gm, gn, look, fx, pass }));
       return res.status(200).json({ ok: true, cfg, today: today(), now: Date.now(), rows, feed });
     }
     return res.status(400).json({ ok: false, reason: 'op' });

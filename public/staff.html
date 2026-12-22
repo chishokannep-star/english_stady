@@ -112,15 +112,16 @@ const monImg=f=>`monsters/${/^[a-z0-9_]+$/.test(f||'')?f:'egg'}_t.webp`;
 const icon=r=>r.ic?`<img class="ic" src="gacha/${esc(r.ic)}.webp" alt="" onerror="this.outerHTML='<img src=&quot;monsters/egg_t.webp&quot;>'">`:`<img src="${monImg(r.look)}" alt="" onerror="this.onerror=null;this.src='monsters/egg_t.webp'">`;
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 async function api(o){const r=await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...o,key})});const j=await r.json().catch(()=>({ok:false}));if(r.status===403){logout('合言葉がちがいます');throw new Error('auth')}return j}
-function logout(msg){key='';sessionStorage.removeItem(KEYS);localStorage.removeItem(KEYS);$('#login').hidden=false;$('#lerr').textContent=msg||'';clearInterval(S.timer)}
+function logout(msg){key='';sessionStorage.removeItem(KEYS);localStorage.removeItem(KEYS);localStorage.removeItem('eitan-board-key');sessionStorage.removeItem('eitan-board-key');$('#login').hidden=false;$('#lerr').textContent=msg||'';clearInterval(S.timer)}
 
 /* ---------- 特訓会の進行 ---------- */
 const stat=(now,r)=>!r.la?['未学習','idle']:now-r.la<60e3?['学習中','on']:now-r.la<300e3?['休けい','mid']:['止まっている','stop'];
-async function loadTk(){try{const j=await api({op:'staff',feed:1});if(j.ok){S.tk=j;S.err=''}else S.err='読み込めませんでした';}catch(e){if(e.message!=='auth')S.err='通信できませんでした'}if(S.tab==='tk')drawTk();$('#at').textContent=`${hm(Date.now())} 更新`}
+const typing=()=>{const a=document.activeElement;return !!a&&!!a.closest('#main')&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&a.type!=='checkbox'};
+async function loadTk(){try{const j=await api({op:'staff',feed:1});if(j.ok){S.tk=j;S.err=''}else S.err='読み込めませんでした';}catch(e){if(e.message!=='auth')S.err='通信できませんでした'}if(S.tab==='tk'){if(typing())S.dirty=true;else drawTk()}$('#at').textContent=`${hm(Date.now())} 更新`}
 function drawTk(){const j=S.tk,el=$('#main');if(!j){el.innerHTML='<p class="mut">読み込み中…</p>';return}
  const c=j.cfg,now=j.now,act=c.date===j.today&&c.started&&!c.ended,wait=c.date===j.today&&!c.started&&!c.ended,pre=!c.ended&&c.date>j.today;
- const all=j.rows||[],rooms=[...new Set(all.map(r=>r.room).filter(Boolean))].sort();
- let rows=all.filter(r=>(!S.g||r.grade===S.g)&&(!S.room||r.room===S.room)&&(!S.q||(r.name+r.nick).includes(S.q)));
+ const all=(j.rows||[]).filter(r=>!r.tester),allT=j.rows||[],rooms=[...new Set(all.map(r=>r.room).filter(Boolean))].sort();
+ let rows=allT.filter(r=>(!S.g||r.grade===S.g)&&(!S.room||r.room===S.room)&&(!S.q||(r.name+r.nick).includes(S.q)));
  const key={wm:r=>-r.wm,gm:r=>-(r.gn?r.gm/r.gn:0),pass:r=>-r.pass,la:r=>(stat(now,r)[1]==='stop'?0:1)*1e15+(r.la||0),name:r=>r.name||r.nick}[S.sort];
  rows.sort((a,b)=>{const x=key(a),y=key(b);return typeof x==='string'?x.localeCompare(y,'ja'):x-y});
  const cnt=k=>all.filter(r=>stat(now,r)[1]===k).length,stops=all.filter(r=>stat(now,r)[1]==='stop');
@@ -152,7 +153,7 @@ function giftCard(all){const tg={live:`参加した生徒（${all.length}人）`
  <label class="mut">枚数 <select id="gn">${[1,2,3,4,5].map(n=>`<option ${S.gn===n?'selected':''}>${n}</option>`).join('')}</select></label>
  <input type="search" id="gmsg" maxlength="60" style="flex:1;min-width:220px" placeholder="ひとこと（生徒の画面に出ます）" value="${esc(S.gmsg)}"><button class="btn y" data-a="gift">配る</button></div>
  <p class="mut">生徒がアプリを開いているときは1分ほどで（開いていないときは次に開いたとき）「先生から ガチャ券○枚！」と出ます。1人1回だけ受け取れます。</p>
- ${S.gifts.length?`<details><summary class="mut">配った記録（${S.gifts.length}件）</summary><table><tbody>${S.gifts.map(g=>`<tr><td>${new Date(g.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${g.to==='ids'?`${g.ids.length}人`:g.to==='all'?'名簿の全員':esc(g.to)+'の全員'}</td><td>${g.n}枚</td><td>${esc(g.msg||'')}</td></tr>`).join('')}</tbody></table></details>`:''}</div>`}
+ ${S.gifts.length?`<details ${S.gopen?'open':''} ontoggle="S.gopen=this.open"><summary class="mut">配った記録（${S.gifts.length}件）</summary><table><tbody>${S.gifts.map(g=>`<tr><td>${new Date(g.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${g.to==='ids'?`${g.ids.length}人`:g.to==='all'?'名簿の全員':esc(g.to)+'の全員'}</td><td>${g.n}枚</td><td>${esc(g.msg||'')}</td></tr>`).join('')}</tbody></table></details>`:''}</div>`}
 async function sendGift(){const all=S.tk?.rows||[];let to=S.gto,ids=[];if(to==='live'){to='ids';ids=all.map(r=>r.id)}else if(to==='sel'){to='ids';ids=[...S.sel]}
  if(to==='ids'&&!ids.length)return toast(S.gto==='sel'?'表で生徒を選んでください':'参加した生徒がいません');
  const who=S.gto==='live'?`参加した生徒${ids.length}人`:S.gto==='sel'?`選んだ生徒${ids.length}人`:S.gto==='all'?'名簿の全員':S.gto+'の全員';
@@ -162,7 +163,7 @@ async function loadGifts(){try{const j=await api({op:'gifts'});if(j.ok){S.gifts=
 
 /* ---------- ランキング ---------- */
 const RM={tk:['特訓会 当日の修得','語']};
-async function loadRank(){try{const b=await api({op:'staff',feed:1});if(b?.ok){S.tk=b;feedPop(b.feed||[])}}catch(e){}if(S.tab==='rank')drawRank();if(!$('#proj').hidden)drawProj();$('#at').textContent=`${hm(Date.now())} 更新`}
+async function loadRank(){S.rerr=false;try{const b=await api({op:'staff',feed:1});if(b?.ok){S.tk=b;feedPop(b.feed||[])}else S.rerr=true}catch(e){S.rerr=true}if(S.tab==='rank')drawRank();if(!$('#proj').hidden)drawProj();$('#at').textContent=`${hm(Date.now())} 更新`}
 function rkRows(metric,grade){let rows;if(metric==='tk')rows=(S.tk?.rows||[]).filter(r=>!r.tester).map(r=>({...r,v:r.wm}));else rows=(S.rank?.rows||[]).map(r=>({...r,v:r[metric]||0}));
  rows=rows.filter(r=>r.v>0&&(!grade||r.grade===grade)).sort((a,b)=>b.v-a.v);let last=null,no=0;return rows.map((r,i)=>{if(r.v!==last){no=i+1;last=r.v}return {...r,no}})}
 function drawRank(){const el=$('#main'),rows=rkRows(S.rm,S.rg),[lab,u]=RM[S.rm];const tkAct=S.tk&&S.tk.cfg.date===S.tk.today&&S.tk.cfg.started&&!S.tk.cfg.ended;
@@ -175,49 +176,51 @@ function drawRank(){const el=$('#main'),rows=rkRows(S.rm,S.rg),[lab,u]=RM[S.rm];
  ${rows.map(r=>`<tr class="r${r.no}"><td class="no">${r.no}</td><td>${icon(r)}</td><td class="nm"><b>${esc(S.real&&r.name?r.name:r.nick)}</b>${r.title?`<span class="ttlb">${esc(r.title)}</span>`:''}<small>${S.real&&r.name?'ニックネーム：'+esc(r.nick):''}</small></td><td>${esc(r.grade)}${r.room?'・'+esc(r.room):''}</td><td class="v">${r.v}<small class="mut">${u}</small></td></tr>`).join('')||'<tr><td colspan="5" class="mut">まだランキングに入っている生徒がいません</td></tr>'}
  </tbody></table></div></div>`}
 function drawProj(){const p=$('#proj'),[lab,u]=RM[S.rm],gs=S.rg?[S.rg]:['中1','中2','中3'];
- p.innerHTML=`<div class="ph"><h2>ランキング｜${esc(lab)}</h2><span style="font-size:1.2vw;font-weight:700">${hm(Date.now())} 現在</span><button class="x" data-a="unproj">とじる（Esc）</button></div>
+ p.innerHTML=`<div class="ph"><h2>ランキング｜${esc(lab)}</h2><span style="font-size:1.2vw;font-weight:700">${S.rerr?'⚠ 通信できません（前の結果を表示中）':hm(Date.now())+' 現在'}</span><button class="x" data-a="unproj">とじる（Esc）</button></div>
  <div class="pc" style="grid-template-columns:repeat(${gs.length},1fr)">${gs.map(g=>{const rs=rkRows(S.rm,g).slice(0,10);return `<div class="col"><h3>${g}</h3>${rs.length?`<ol>${rs.map(r=>`<li><span class="no">${r.no}</span>${icon(r)}<span class="nm">${esc(r.nick)}${r.title?`<small>${esc(r.title)}</small>`:''}</span><span class="v">${r.v}<small>${u}</small></span></li>`).join('')}</ol>`:'<p class="empty">まだいません</p>'}</div>`}).join('')}</div>`}
 
 /* 合格のお知らせ（教室に映しているとき、新しい合格を大きく出す） */
 function feedPop(feed){const k=f=>f.t+'|'+f.nick+'|'+f.label;if(!S.seen){S.seen=new Set(feed.map(k));return}
- for(const f of feed.slice().reverse())if(!S.seen.has(k(f))){S.seen.add(k(f));if(f.type!=='sr')S.popq.push(f)}popNext()}
+ const on=!$('#proj').hidden;for(const f of feed.slice().reverse())if(!S.seen.has(k(f))){S.seen.add(k(f));if(on&&f.type!=='sr')S.popq.push(f)}if(S.popq.length>3)S.popq=S.popq.slice(-3);popNext()}
 function popNext(){if(S.popping||!S.popq.length||$('#proj').hidden)return;const f=S.popq.shift(),el=document.createElement('div');S.popping=true;el.className='ppop '+(f.type==='all'?'all':'');
  el.innerHTML=`<div><img src="${monImg(f.look)}" alt="" onerror="this.onerror=null;this.src='monsters/egg_t.webp'"><b>🎉 ${esc(f.nick)}${f.grade?`（${esc(f.grade)}）`:''}</b><span>${f.type==='all'?esc(f.label)+'！':esc(f.label)+'に合格！'}</span></div>`;
  document.body.appendChild(el);setTimeout(()=>{el.remove();S.popping=false;popNext()},3500)}
 /* ---------- 電子黒板・名簿 ---------- */
 function drawBoard(){$('#main').innerHTML=`<div class="card"><h2>電子黒板（特訓会）</h2><p>教室の電子黒板やプロジェクターで開くページです。学年ごとの「今日の修得」ランキングと、確認テスト合格のお知らせが10秒ごとに更新されます。名前はニックネームだけが出ます。</p>
  <div class="row"><a class="btn y" href="/board.html" target="_blank" rel="noopener" data-a="board">電子黒板を開く（新しいタブ）</a><span class="mut">ブラウザを全画面（F11 など）にして使ってください。</span></div></div>
- <div class="card"><h3>ふだんのランキングを映すとき</h3><p>「ランキング」タブの「教室に映す」で、今週・累計・モンスターLvなどのランキングを大きく出せます。</p></div>`}
+ <div class="card"><h3>ランキングを映すとき</h3><p>「ランキング」タブの「教室に映す」で、特訓会の当日の修得数ランキングを学年ごとに大きく出せます。確認テストに合格した生徒は、画面の真ん中に大きく出ます。</p><p class="mut">電子黒板の端末には、見るだけの合言葉（BOARD_KEY）を使うと安全です（職員画面の合言葉は入れないでください）。</p></div>`}
 function drawRoster(){$('#main').innerHTML=`<div class="card"><h2>名簿・ログイン用QR</h2><p>生徒の名簿の登録、ログイン用QRカードの印刷、学習状況の一覧・CSVは、いまはアプリの中の職員画面で行います。</p><div class="row"><a class="btn" href="/#staff" target="_blank" rel="noopener">アプリの職員画面を開く（新しいタブ）</a></div><p class="mut">名簿の登録・変更には管理者用の合言葉が必要です。</p></div>`}
 
 /* ---------- 共通 ---------- */
 function draw(){document.querySelectorAll('#tabs button').forEach(b=>b.dataset.t===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  ({tk:drawTk,rank:drawRank,board:drawBoard,roster:drawRoster})[S.tab]()}
 function tick(){clearInterval(S.timer);if(S.tab==='tk')loadGifts();const f=S.tab==='tk'?loadTk:(S.tab==='rank'||!$('#proj').hidden)?loadRank:null;if(f){f();S.timer=setInterval(f,S.tab==='tk'||S.rm==='tk'?10000:30000)}}
-async function setCfg(o,msg){const j=await api({op:'set',...o});if(j.ok){toast(msg);loadTk()}else toast('変えられませんでした')}
+async function setCfg(o,msg){try{const j=await api({op:'set',...o});if(j.ok){toast(msg);loadTk()}else toast('変えられませんでした。もう一度押してください')}catch(e){toast('通信できませんでした。インターネットを確かめて、もう一度押してください')}}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-a],[data-t]');if(!t)return;const a=t.dataset.a;
  if(t.dataset.t&&!a){S.tab=t.dataset.t;draw();tick();return}
- if(a==='board'){if(key)localStorage.setItem('eitan-board-key',key);return}
+ if(a==='board'){e.preventDefault();window.open('/board.html#k='+encodeURIComponent(key),'_blank');return} // 合言葉は URL の # で渡す（サーバーには送られない）。電子黒板側はそのタブの中だけに置く
  if(a==='start'){if(confirm('特訓会を開始します。生徒の画面で一斉に始まります。よろしいですか？'))setCfg({started:true,ended:false},'特訓会を開始しました')}
  else if(a==='gift')sendGift();
  else if(a==='end'){if(confirm('特訓会を終えます。生徒の画面の特訓会が終わります。よろしいですか？'))setCfg({ended:true},'特訓会を終えました')}
  else if(a==='reopen')setCfg({ended:false},'特訓会を再開しました');
- else if(a==='date'){const d=$('#date').value;if(d)setCfg({date:d},`開催日を${dayJa(d)}にしました`)}
+ else if(a==='date'){const d=$('#date').value,c=S.tk?.cfg;if(!d)return;if(c&&c.started&&!c.ended&&c.date===S.tk.today&&!confirm('いま特訓会の最中です。日付を変えると、全員の特訓会が止まります。変えますか？'))return;setCfg({date:d,started:false},`開催日を${dayJa(d)}にしました`)}
  else if(a==='today'){if(confirm('開催日を今日にします。生徒の端末に「まもなくスタート」が出て、「開始する」で始まります。試したあとは「12/24に戻す」を押してください。'))setCfg({date:todayISO(),started:false,ended:false},'開催日を今日にしました')}
  else if(a==='back24')setCfg({date:'2026-12-24',started:false,ended:false},'開催日を12/24に戻しました');
  else if(a==='g'){S.g=t.dataset.v;drawTk()}
  else if(a==='csv'){const rows=[['名前','ニックネーム','学年','教室','今日の修得','達成率','いまのステージ','合格','回答数','正答率','最後の回答']].concat((S.tk?.rows||[]).map(r=>[r.name,r.nick,r.grade,r.room,r.wm,r.gn?Math.round(r.gm/r.gn*100)+'%':'',r.stage,r.pass,r.ans,r.ans?Math.round(r.ok/r.ans*100)+'%':'',r.la?hm(r.la):'']));copy(rows)}
  else if(a==='rcsv'){const [lab]=RM[S.rm];copy([['順位','名前','ニックネーム','学年','教室',lab]].concat(rkRows(S.rm,S.rg).map(r=>[r.no,r.name,r.nick,r.grade,r.room,r.v])))}
  else if(a==='rm'){S.rm=t.dataset.v;drawRank();tick()}else if(a==='rg'){S.rg=t.dataset.v;drawRank()}else if(a==='real'){S.real=t.dataset.v==='1';drawRank()}
- else if(a==='proj'){$('#proj').hidden=false;drawProj();popNext();try{await document.documentElement.requestFullscreen?.()}catch(e){}}
+ else if(a==='proj'){S.popq=[];$('#proj').hidden=false;drawProj();try{await document.documentElement.requestFullscreen?.()}catch(e){}}
  else if(a==='unproj'){$('#proj').hidden=true;if(document.fullscreenElement)document.exitFullscreen?.()}});
 document.addEventListener('change',e=>{const id=e.target.id;if(id==='room'){S.room=e.target.value;drawTk()}else if(id==='sort'){S.sort=e.target.value;drawTk()}
  else if(id==='gto'){S.gto=e.target.value}else if(id==='gn'){S.gn=+e.target.value}
  else if(e.target.classList.contains('sel')){e.target.checked?S.sel.add(e.target.dataset.id):S.sel.delete(e.target.dataset.id);const o=document.querySelector('#gto option[value=sel]');if(o)o.textContent=`表で選んだ生徒（${S.sel.size}人）`}
  else if(id==='selall'){document.querySelectorAll('.sel').forEach(c=>{c.checked=e.target.checked;e.target.checked?S.sel.add(c.dataset.id):S.sel.delete(c.dataset.id)});drawTk()}});
-document.addEventListener('input',e=>{if(e.target.id==='gmsg'){S.gmsg=e.target.value;return}if(e.target.id==='q'){S.q=e.target.value.trim();const p=e.target.selectionStart;drawTk();const q=$('#q');q.focus();q.setSelectionRange(p,p)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#proj').hidden){$('#proj').hidden=true}});
-function copy(rows){const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};const t=rows.map(r=>r.map(q).join(',')).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('コピーしました。表計算ソフトに貼り付けられます'),()=>prompt('コピーしてください',t))}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty&&S.tab==='tk'&&!typing()){S.dirty=false;drawTk()}},200));
+document.addEventListener('compositionend',e=>{if(e.target.id==='q')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+document.addEventListener('input',e=>{if(e.target.id==='gmsg'){S.gmsg=e.target.value;return}if(e.target.id==='q'){if(e.isComposing)return;S.q=e.target.value.trim();const p=e.target.selectionStart;drawTk();const q=$('#q');q.focus();q.setSelectionRange(p,p)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#proj').hidden){$('#proj').hidden=true;S.popq=[]}});document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!$('#proj').hidden){$('#proj').hidden=true;S.popq=[]}});
+function copy(rows){const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};const t=rows.map(r=>r.map(q).join(',')).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('コピーしました。表計算ソフトに貼り付けられます'),()=>prompt('コピーしてください',t))}
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();key=$('#key').value.trim();if(!key)return;const r=await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'staff',key})});if(r.status===403){$('#lerr').textContent='合言葉がちがいます';key='';return}
  sessionStorage.setItem(KEYS,key);if($('#remember').checked)localStorage.setItem(KEYS,key);$('#login').hidden=true;$('#key').value='';draw();tick()});
 $('#out').addEventListener('click',()=>logout());

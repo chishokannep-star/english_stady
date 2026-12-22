@@ -40,11 +40,13 @@ li .v{font-size:1.6vw;font-weight:900;white-space:nowrap}li .v small{font-size:.
 <body>
 <div class="top"><div><h1 id="title">特訓会</h1><div class="sub" id="sub">英単語トレーニング</div></div><span class="st" id="st"></span><div class="total"><span>みんなで修得した単語</span><b id="tot">0</b></div></div>
 <main><div class="cols" id="cols"></div><div class="feed"><h2>合格のお知らせ</h2><div id="feed"></div></div></main>
-<div class="login" id="login" hidden><form id="lf"><h2 style="margin:0">電子黒板を開く</h2><p style="margin:0;color:#a9b4ff">職員の合言葉を入れてください（この端末に覚えておきます）</p><input id="key" type="password" autocomplete="off" aria-label="職員の合言葉"><button>開く</button></form></div>
+<div class="login" id="login" hidden><form id="lf"><h2 style="margin:0">電子黒板を開く</h2><p style="margin:0;color:#a9b4ff">電子黒板用の合言葉（または職員の合言葉）を入れてください</p><input id="key" type="password" autocomplete="off" aria-label="職員の合言葉"><label style="color:#a9b4ff;font-size:16px"><input type="checkbox" id="rem"> この端末に覚える（電子黒板用の合言葉のときだけ）</label><button>開く</button></form></div>
 <div class="err" id="err"></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KK='eitan-board-key';let key=localStorage.getItem(KK)||'',seen=new Set(),first=true;
+// 合言葉は、職員画面から開いたときは URL の # で受け取り、このタブの中（sessionStorage）だけに置く
+const KK='eitan-board-key';let key='',seen=new Set(),first=true;
+{const m=location.hash.match(/k=([^&]+)/);if(m){key=decodeURIComponent(m[1]);sessionStorage.setItem(KK,key);history.replaceState(null,'',location.pathname)}else key=sessionStorage.getItem(KK)||localStorage.getItem(KK)||''}
 const img=f=>`monsters/${/^[a-z0-9_]+$/.test(f||'')?f:'egg'}_t.webp`;
 const day=iso=>{const [y,m,d]=iso.split('-').map(Number);return `${m}月${d}日（${'日月火水木金土'[new Date(y,m-1,d).getDay()]}）`};
 function ranked(rows){const a=rows.filter(r=>r.wm>0).sort((x,y)=>y.wm-x.wm);let last=null,no=0;return a.map((r,i)=>{if(r.wm!==last){no=i+1;last=r.wm}return {...r,no}})}
@@ -55,7 +57,7 @@ function draw(j){
  $('#cols').innerHTML=['中1','中2','中3'].map(g=>{const rs=ranked(j.rows.filter(r=>r.grade===g)),n=j.rows.filter(r=>r.grade===g).length;
   return `<div class="col"><h2>${g}<small>参加 ${n}人・今日の修得</small></h2>${rs.length?`<ol>${rs.slice(0,10).map(r=>`<li><span class="no">${r.no}</span><img src="${img(r.look)}" alt="" onerror="this.onerror=null;this.src='monsters/egg_t.webp'"><span class="nm">${esc(r.nick)}${r.title?`<small>${esc(r.title)}</small>`:''}</span><span class="v">${r.wm}<small>語</small></span></li>`).join('')}</ol>`:'<p class="empty">まだ修得した人はいません。一番のりをねらおう！</p>'}</div>`}).join('');
  $('#feed').innerHTML=j.feed.slice(0,12).map(f=>{const k=f.t+f.nick+f.label,nw=!first&&!seen.has(k);seen.add(k);
-  if(nw&&f.type!=='sr')popq.push(f);
+  if(nw&&f.type!=='sr'){popq.push(f);if(popq.length>3)popq.shift()}
   return `<div class="fi ${f.type}${nw?' new':''}"><img src="${img(f.look)}" alt="" onerror="this.onerror=null;this.src='monsters/egg_t.webp'"><div><b>${esc(f.nick)}</b>${f.grade?`（${esc(f.grade)}）`:''}が${f.type==='all'?`<b>${esc(f.label)}</b>！`:f.type==='sr'?`ガチャでスーパーレア ${esc(f.label)} をゲット！`:`${esc(f.label)}に合格！`}<small>${new Date(f.t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}</small></div></div>`}).join('')||'<p class="empty">確認テストに合格すると、ここにお知らせが出ます。</p>';
  first=false;popNext()}
 /* 確認テストに合格した生徒を、画面の真ん中に大きく出す（1人3.5秒ずつ順番に） */
@@ -63,9 +65,9 @@ const popq=[];let popping=false;
 function popNext(){if(popping||!popq.length)return;const f=popq.shift(),el=document.createElement('div');popping=true;el.className='ppop'+(f.type==='all'?' all':'');el.innerHTML=`<div><img src="${img(f.look)}" alt="" onerror="this.onerror=null;this.src='monsters/egg_t.webp'"><b>🎉 ${esc(f.nick)}${f.grade?`（${esc(f.grade)}）`:''}</b><span>${f.type==='all'?esc(f.label)+'！':esc(f.label)+'に合格！'}</span></div>`;document.body.appendChild(el);setTimeout(()=>{el.remove();popping=false;popNext()},3500)}
 async function load(){if(!key){$('#login').hidden=false;return}
  try{const r=await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'board',key})});const j=await r.json();
-  if(r.status===403){localStorage.removeItem(KK);key='';$('#login').hidden=false;return}
+  if(r.status===403){localStorage.removeItem(KK);sessionStorage.removeItem(KK);key='';$('#login').hidden=false;return}
   if(j.ok){draw(j);$('#err').textContent=''}else $('#err').textContent='読み込めませんでした'}catch(e){$('#err').textContent='通信できません。インターネットを確かめてください'}}
-$('#lf').addEventListener('submit',e=>{e.preventDefault();key=$('#key').value.trim();if(!key)return;localStorage.setItem(KK,key);$('#login').hidden=true;load()});
+$('#lf').addEventListener('submit',e=>{e.preventDefault();key=$('#key').value.trim();if(!key)return;sessionStorage.setItem(KK,key);if($('#rem').checked)localStorage.setItem(KK,key);$('#login').hidden=true;load()});
 load();setInterval(load,10000);
 </script>
 </body>
