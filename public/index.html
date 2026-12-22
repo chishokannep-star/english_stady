@@ -729,7 +729,7 @@ function finish(quit){
  // ガチャ券・合格のお知らせは、そのステージ（範囲）で初めて合格したとき（bonus>0）だけ。受け直しでは出さない
  let tkGot=0;if(pass&&bonus>0&&Q.kind==='check'&&gcOn(s)){gcOf(s).tk++;tkGot=1}
  if(pass&&tkActive()){const fd=bonus>0?[{type:'pass',label:Q.kind==='check'?`${Q.label}の確認テスト`:Q.label}]:[],st=tkStages(s);if(bonus>0&&Q.kind==='check'&&st.length&&s.tkAll!==TK.cfg.id&&st.every(x=>cleared(s,x,s.dir))){fd.push({type:'all',label:`${s.grade}のunitをぜんぶクリア`});s.tkAll=TK.cfg.id}s.tkStg=Q.label;tkPing(true,fd)}else if(Q.mode==='T'){s.tkStg=Q.label}
- save();if(!quit)setTimeout(()=>dmCheck(s),600);if(pass&&bonus>0&&Q.kind==='check'){const lb=Q.label;setTimeout(()=>passPop(lb,bonus,tkGot),350)}const R={...Q,n,ok,rate,avg,pass,bonus,tkGot};Q=null;tkPing(true);
+ save();if(!quit)setTimeout(()=>dmCheck(s),600);if(pass&&bonus>0&&Q.kind==='check'){const lb=Q.label;setTimeout(()=>passPop(lb,bonus,tkGot),350)}const R={...Q,n,ok,rate,avg,pass,bonus,tkGot};Q=null;tkPing(true);acPush();
  if(TK.note&&tkActive()){TK.note=0;setTimeout(()=>toast(`${TK.cfg.title}が始まりました！「学習」から始めよう`,4500),3800)}
  if(quit){MV=R.mode;show('mode');return}
  renderResult(R);
@@ -864,7 +864,7 @@ function renderRec(){const s=cur();$('#c-in').innerHTML=`<div><h2>${esc(s.name)}
    職員画面で生徒ごとのログイン用 QR（?login=id.合言葉）をつくる。読み取った端末にサーバーの記録が入り、その端末でも続きから学習できる。
    QR をつくった生徒（s.acct がある生徒）は、記録が変わるたびにサーバーへ送る（/api/acct、Upstash Redis）。
    ほかの端末で新しい記録があるとき（版の番号 rev が進んでいるとき）は、サーバーの記録を読み込む */
-const AC={on:false,t:null,busy:false};
+const AC={on:false,t:null,busy:false,rks:{}};
 const acBody=s=>{const {acct,...d}=s;let j=JSON.stringify(d);while(j.length>850000&&d.log.length>500){d.log=d.log.slice(Math.floor(d.log.length/4));j=JSON.stringify(d)}return j};
 /* ---------- ランキング（QRでログインしている生徒だけ。名前はニックネーム） ---------- */
 const RKT=[['wn','今週の修得','語'],['tm','累計の修得','語'],['ml','モンスターLv','Lv'],['gl','がんばりLv','Lv']];
@@ -876,7 +876,7 @@ const nickOf=s=>s.nick||(s.acct&&s.name?String(s.name).slice(0,10):nickDef(s));
 function rkOf(s){if(s.sample)return null;const wk=wkKey();let tm=0,wn=0;for(const P of Object.values(s.prog||{}))for(const p of Object.values(P))if(p.m){tm++;if(p.md&&p.md>=wk)wn++}
  let best=MO(s);for(const m of s.mons||[])if(sum(m.alloc)>sum(best.alloc))best=m;
  return {nick:nickOf(s),title:gcTitle(s),ic:gcGet(s,'icon'),grade:s.grade,tm,wk,wn,ml:sum(best.alloc),look:lookM(s,best),mname:nameM(s,best),gl:ganInfo(s).lv}}
-async function rkSend(){const s=cur();if(!AC.on||!s?.acct||s.sample)return;await acApi({op:'put',id:s.id,tok:s.acct.tok,data:null,rk:rkOf(s)})}
+async function rkSend(){const s=cur();if(!AC.on||!s?.acct||s.sample)return;const rk=rkOf(s),rs=JSON.stringify(rk);if(AC.rks[s.id]===rs)return;const {j}=await acApi({op:'put',id:s.id,tok:s.acct.tok,data:null,rk});if(j.ok)AC.rks[s.id]=rs}
 async function rkLoad(force){const s=cur();if(!AC.on||!s?.acct||RK.busy)return;if(!force&&RK.data&&RK.id===s.id&&Date.now()-RK.at<60000)return;RK.busy=true;
  try{await acFlush();await rkSend();const {j}=await acApi({op:'rank',id:s.id,tok:s.acct.tok});if(j.ok){RK.data=j;RK.at=Date.now();RK.id=s.id}}finally{RK.busy=false}if(view==='rank')renderRank()}
 function rkRanked(rows,k){const a=rows.filter(r=>r[k]>0).sort((x,y)=>y[k]-x[k]);let last=null,no=0;return a.map((r,i)=>{if(r[k]!==last){no=i+1;last=r[k]}return {...r,no}})}
@@ -940,10 +940,14 @@ async function acApi(o){try{const r=await fetch('/api/acct',{method:'POST',heade
 const acTok=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const acUrl=s=>`${location.origin}${location.pathname}?login=${s.id}.${s.tok||s.acct.tok}`;
 function acReplace(s,data,rev){const i=state.students.indexOf(s);if(i<0||!data)return;state.students[i]={...data,id:s.id,acct:{...s.acct,rev,dirty:0}};if(state.cur===s.id)pend={pow:0,def:0,spd:0,wis:0};try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
-function acPush(){if(!AC.on||!state)return;const s=cur();if(!s?.acct||s.sample)return;s.acct.dirty=1;clearTimeout(AC.t);AC.t=setTimeout(acFlush,3000)}
+// 練習中は20秒に1回だけ送る（1問ごとに送らない）。練習の外では3秒まとめてから送る。終了・画面を閉じたときはすぐ送る
+const AC_QMS=20000;
+function acPush(){if(!AC.on||!state)return;const s=cur();if(!s?.acct||s.sample)return;s.acct.dirty=1;
+ if(Q&&view==='quiz'){if(!AC.t)AC.t=setTimeout(acTick,AC_QMS);return}clearTimeout(AC.t);AC.t=setTimeout(acTick,3000)}
+function acTick(){AC.t=null;if(AC.busy){AC.t=setTimeout(acTick,2000);return}acFlush()}
 async function acFlush(keep){if(!AC.on||AC.busy)return;AC.busy=true;try{for(const s of state.students.filter(x=>x.acct?.dirty&&!x.sample)){
- const {st,j}=await acApi({op:'put',id:s.id,tok:s.acct.tok,base:s.acct.rev||0,data:acBody(s),rk:rkOf(s),keep});
- if(j.ok){s.acct.rev=j.rev;s.acct.dirty=0}else if(j.reason==='conflict'&&j.data){acReplace(s,j.data,j.rev);toast('ほかの端末の新しい記録を読み込みました');render()}}
+ const rk=rkOf(s),rs=JSON.stringify(rk),{st,j}=await acApi({op:'put',id:s.id,tok:s.acct.tok,base:s.acct.rev||0,data:acBody(s),rk:AC.rks[s.id]===rs?null:rk,keep});
+ if(j.ok){s.acct.rev=j.rev;s.acct.dirty=0;AC.rks[s.id]=rs}else if(j.reason==='conflict'&&j.data){acReplace(s,j.data,j.rev);toast('ほかの端末の新しい記録を読み込みました');render()}}
  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}finally{AC.busy=false}}
 async function acPull(){if(!AC.on)return;const s=cur();if(!s?.acct||s.sample||s.acct.dirty)return;const {j}=await acApi({op:'rev',id:s.id,tok:s.acct.tok});if(j.ok&&j.rev>(s.acct.rev||0)){const g=await acApi({op:'get',id:s.id,tok:s.acct.tok});if(g.j.ok&&g.j.data){acReplace(s,g.j.data,g.j.rev);toast('ほかの端末の新しい記録を読み込みました');render()}}}
 async function acIssue(s){if(s.acct)return true;const tok=acTok();s.acct={tok,rev:0};const {j}=await acApi({op:'reg',id:s.id,tok,base:0,data:acBody(s)});if(!j.ok){delete s.acct;toast('ログイン用QRをつくれませんでした。通信を確かめてください');return false}s.acct.rev=j.rev;s.acct.dirty=0;save();return true}
@@ -981,7 +985,7 @@ function logMerge(base,lg){const o=JSON.parse(JSON.stringify(base));o.prog=o.pro
    APP_VER は公開のたびに変わる（scripts/bump-version.sh が public/version.json と一緒に書きかえる）。
    10分おき・アプリにもどったときに version.json を見て、新しい版があれば「更新」ボタンを目立たせてお知らせを出す。
    押すと、記録を保存・サーバーへ送ってから、キャッシュを使わずに読み直す（とちゅうのテストは「続きから」でもどる） */
-const APP_VER='20261222-133132';
+const APP_VER='20261222-154240';
 const UPD={has:false,at:0,told:false};
 async function updCheck(){if(Date.now()-UPD.at<60000)return;UPD.at=Date.now();try{const j=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();UPD.has=!!j.v&&j.v!==APP_VER}catch(e){return}
  const b=$('#upd');if(b){b.classList.toggle('new',UPD.has);b.textContent=UPD.has?'↻ 更新あり':'↻ 更新'}
