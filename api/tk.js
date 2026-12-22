@@ -20,7 +20,9 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const sha = (t) => createHash('sha256').update(String(t)).digest('hex');
 const n0 = (v, max = 1e6) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
 const str = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
-export const DEFAULT = { id: 'tk20261224', title: '12/24 特訓会', date: '2026-12-24', ended: false, official: '2026-12-24' };
+export const DEFAULT = { id: 'tk20261224', title: '12/24 特訓会', date: '2026-12-24', started: false, ended: false, official: '2026-12-24' };
+// ガチャ券のプレゼント（職員画面から配る）。gifts リストに新しい順。生徒の端末が cfg と一緒に受け取り、まだ受け取っていないものを券にする
+async function giftsOf() { return ((await redis(['LRANGE', 'gifts', '0', '49'])) || []).map((x) => { try { return JSON.parse(x); } catch { return null; } }).filter((g) => g && Date.now() - g.t < 14 * 864e5); }
 
 async function redis(cmd) {
   const r = await fetch(URL_, { method: 'POST', headers: { Authorization: `Bearer ${TOKEN}` }, body: JSON.stringify(cmd) });
@@ -52,12 +54,16 @@ function cleanSum(s) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!URL_ || !TOKEN) return res.status(503).json({ ok: false, reason: 'not_configured' });
-  let b = req.method === 'GET' ? { op: 'cfg' } : req.body;
+  let b = req.method === 'GET' ? { op: 'cfg', id: String(req.query?.id || '') } : req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = null; } }
   if (!b) return res.status(400).json({ ok: false, reason: 'bad_request' });
   try {
     const cfg = await cfgOf();
-    if (b.op === 'cfg') return res.status(200).json({ ok: true, cfg, today: today() });
+    if (b.op === 'cfg') {
+      // 生徒には、自分に関係のあるプレゼントだけ（ids は自分の id が入っているかだけ）
+      const me = String(b.id || ''), gifts = (await giftsOf()).filter((g) => g.to !== 'ids' || (me && g.ids.includes(me))).map(({ id, n, to, msg, t }) => ({ id, n, to, msg, t }));
+      return res.status(200).json({ ok: true, cfg, today: today(), gifts });
+    }
 
     if (b.op === 'up' || b.op === 'bak') {
       if (!ID.test(b.id || '') || !TOK.test(b.tok || '')) return res.status(400).json({ ok: false, reason: 'bad_request' });
@@ -67,7 +73,7 @@ export default async function handler(req, res) {
         if (cur && !(await redis(['GET', `bak:${b.id}`]))) await redis(['SET', `bak:${b.id}`, cur, 'EX', '604800']);
         return res.status(200).json({ ok: true, saved: Boolean(cur) });
       }
-      if (cfg.ended || cfg.date !== today()) return res.status(200).json({ ok: true, live: false, cfg });
+      if (cfg.ended || !cfg.started || cfg.date !== today()) return res.status(200).json({ ok: true, live: false, cfg });
       const sum = cleanSum(b.sum);
       let tester = false; try { tester = Boolean(JSON.parse((await redis(['HGET', 'roster', b.id])) || '{}').tester); } catch {}
       if (sum && tester) sum.tester = 1; // テスト用は職員画面にだけ出し、電子黒板には出さない
@@ -89,9 +95,21 @@ export default async function handler(req, res) {
       const next = { ...cfg };
       if (b.date !== undefined) { if (!DATE.test(b.date)) return res.status(400).json({ ok: false, reason: 'date' }); next.date = b.date; }
       if (b.ended !== undefined) { next.ended = Boolean(b.ended); next.endedAt = next.ended ? Date.now() : null; }
+      if (b.started !== undefined) { next.started = Boolean(b.started); next.startedAt = next.started ? Date.now() : null; }
       await redis(['SET', 'tk:cfg', JSON.stringify(next)]);
       return res.status(200).json({ ok: true, cfg: next });
     }
+    if (b.op === 'gift') {
+      // ガチャ券を配る：to = 'all'（名簿の全員）・'中1'〜'中3'・'ids'（えらんだ生徒）
+      const n = Math.min(10, Math.max(1, Math.floor(Number(b.n) || 1)));
+      const to = ['all', '中1', '中2', '中3', 'ids'].includes(b.to) ? b.to : 'all';
+      const ids = to === 'ids' ? (Array.isArray(b.ids) ? b.ids : []).filter((x) => ID.test(x)).slice(0, 300) : [];
+      if (to === 'ids' && !ids.length) return res.status(400).json({ ok: false, reason: 'ids' });
+      const g = { id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n, to, ids, msg: str(b.msg, 60), t: Date.now() };
+      await redis(['LPUSH', 'gifts', JSON.stringify(g)]); await redis(['LTRIM', 'gifts', '0', '99']);
+      return res.status(200).json({ ok: true, gift: g });
+    }
+    if (b.op === 'gifts') return res.status(200).json({ ok: true, gifts: await giftsOf() });
     if (b.op === 'rank') {
       // 職員画面（staff.html）のランキング：本名・教室つき。テスト用の生徒は出さない
       const all = await redis(['HGETALL', 'rk']);

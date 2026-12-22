@@ -33,6 +33,8 @@ li .v{font-size:1.6vw;font-weight:900;white-space:nowrap}li .v small{font-size:.
 .login{position:fixed;inset:0;display:grid;place-items:center;background:#0d1330}.login[hidden]{display:none}.login form{background:#182152;padding:32px;border-radius:20px;display:grid;gap:12px;width:min(420px,90vw)}
 .login input,.login button{font-size:20px;padding:12px;border-radius:12px;border:0}.login button{background:#ffc371;font-weight:800;cursor:pointer}
 .err{position:fixed;bottom:8px;right:12px;color:#ffb3b3;font-size:14px}
+.ppop{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#0008;animation:pf 3.5s forwards}.ppop>div{display:grid;justify-items:center;gap:1vw;background:linear-gradient(135deg,#ffd23f,#ff8a3d);color:#2b1600;border-radius:2vw;padding:2.5vw 5vw;box-shadow:0 2vw 6vw #0008;animation:pp .6s ease-out}.ppop.all>div{background:linear-gradient(135deg,#ff5f6d,#ffc371)}.ppop img{width:10vw;height:10vw;object-fit:contain}.ppop b{font-size:4vw}.ppop span{font-size:2.4vw;font-weight:900}
+@keyframes pp{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}@keyframes pf{0%,88%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -48,13 +50,17 @@ const day=iso=>{const [y,m,d]=iso.split('-').map(Number);return `${m}月${d}日�
 function ranked(rows){const a=rows.filter(r=>r.wm>0).sort((x,y)=>y.wm-x.wm);let last=null,no=0;return a.map((r,i)=>{if(r.wm!==last){no=i+1;last=r.wm}return {...r,no}})}
 function draw(j){
  $('#title').textContent=j.cfg.title;$('#sub').textContent=`${day(j.cfg.date)}　英単語トレーニング`;
- $('#st').textContent=j.cfg.ended?'終了':j.cfg.date===j.today?'開催中':'開催日ではありません';
+ $('#st').textContent=j.cfg.ended?'終了':j.cfg.date!==j.today?'開催日ではありません':j.cfg.started?'開催中':'まもなくスタート';
  $('#tot').textContent=j.rows.reduce((a,r)=>a+r.wm,0).toLocaleString();
  $('#cols').innerHTML=['中1','中2','中3'].map(g=>{const rs=ranked(j.rows.filter(r=>r.grade===g)),n=j.rows.filter(r=>r.grade===g).length;
   return `<div class="col"><h2>${g}<small>参加 ${n}人・今日の修得</small></h2>${rs.length?`<ol>${rs.slice(0,10).map(r=>`<li><span class="no">${r.no}</span><img src="${img(r.look)}" alt="" onerror="this.onerror=null;this.src='monsters/egg_t.webp'"><span class="nm">${esc(r.nick)}${r.title?`<small>${esc(r.title)}</small>`:''}</span><span class="v">${r.wm}<small>語</small></span></li>`).join('')}</ol>`:'<p class="empty">まだ修得した人はいません。一番のりをねらおう！</p>'}</div>`}).join('');
  $('#feed').innerHTML=j.feed.slice(0,12).map(f=>{const k=f.t+f.nick+f.label,nw=!first&&!seen.has(k);seen.add(k);
+  if(nw&&f.type!=='sr')popq.push(f);
   return `<div class="fi ${f.type}${nw?' new':''}"><img src="${img(f.look)}" alt="" onerror="this.onerror=null;this.src='monsters/egg_t.webp'"><div><b>${esc(f.nick)}</b>${f.grade?`（${esc(f.grade)}）`:''}が${f.type==='all'?`<b>${esc(f.label)}</b>！`:f.type==='sr'?`ガチャでスーパーレア ${esc(f.label)} をゲット！`:`${esc(f.label)}に合格！`}<small>${new Date(f.t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}</small></div></div>`}).join('')||'<p class="empty">確認テストに合格すると、ここにお知らせが出ます。</p>';
- first=false}
+ first=false;popNext()}
+/* 確認テストに合格した生徒を、画面の真ん中に大きく出す（1人3.5秒ずつ順番に） */
+const popq=[];let popping=false;
+function popNext(){if(popping||!popq.length)return;const f=popq.shift(),el=document.createElement('div');popping=true;el.className='ppop'+(f.type==='all'?' all':'');el.innerHTML=`<div><img src="${img(f.look)}" alt="" onerror="this.onerror=null;this.src='monsters/egg_t.webp'"><b>🎉 ${esc(f.nick)}${f.grade?`（${esc(f.grade)}）`:''}</b><span>${f.type==='all'?esc(f.label)+'！':esc(f.label)+'に合格！'}</span></div>`;document.body.appendChild(el);setTimeout(()=>{el.remove();popping=false;popNext()},3500)}
 async function load(){if(!key){$('#login').hidden=false;return}
  try{const r=await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'board',key})});const j=await r.json();
   if(r.status===403){localStorage.removeItem(KK);key='';$('#login').hidden=false;return}
