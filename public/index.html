@@ -466,7 +466,7 @@ function layout(){const on=offLayout(),s=cur(),b=document.body;b.classList.toggl
  $$('#bnav button').forEach(x=>x.dataset.b===cv?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
 const tg=$('#h-tkgo');if(tg)tg.innerHTML=tkActive()?`<div class="tkgo"><span>きょうは${esc(TK.cfg.title)}！</span><button class="btn sm" data-a="go" data-v="study">学習へ</button></div>`:'';const tk=gcOn(s)?gcOf(s).tk:0,d=$('#bn-tk');d.hidden=!tk;d.textContent=tk}
 function bMenu(){const s=cur();const it=(a,i,l,sm,v)=>`<button data-a="${a}"${v?` data-v="${v}"`:''}><span class="bi">${i}</span><span>${l}${sm?`<small>${sm}</small>`:''}</span></button>`;
- $('#d-in').innerHTML=`<h2>メニュー</h2><div class="bmenu">${it('go','✎','プロフィール・きせかえ','ニックネーム・アイコン・背景・わく・称号','prof')}${it('go','📊','学習の記録','これまでの学習・苦手な単語','rec')}${it('qrscan','📷','QRでログイン（記録をもどす）','消えた記録・とちゅうのテストをもどす')}${s?.acct?'':it('who','👥','生徒を切りかえる・追加する','この端末で学習する生徒')}${it('appupd','↻','アプリを更新する','新しい版を読み込む')}${it('go','🔑','職員の方はこちら','職員画面（合言葉が必要）','staff')}</div><div class="row"><button class="btn g" data-a="dclose">とじる</button></div>`;$('#dlg').hidden=false}
+ $('#d-in').innerHTML=`<h2>メニュー</h2><div class="bmenu">${it('go','✎','プロフィール・きせかえ','ニックネーム・アイコン・背景・わく・称号','prof')}${it('go','📊','学習の記録','これまでの学習・苦手な単語','rec')}${it('qrscan','📷','QRでログイン（記録をもどす）','消えた記録・とちゅうのテストをもどす')}${s?.acct?'':it('who','👥','生徒を切りかえる・追加する','この端末で学習する生徒')}${it('appupd','↻','アプリを更新する','新しい版を読み込む')}${it('staffpage','🔑','職員の方はこちら','職員画面（特訓会の進行・ランキング。合言葉が必要）')}</div><div class="row"><button class="btn g" data-a="dclose">とじる</button></div>`;$('#dlg').hidden=false}
 function render(){const s=cur();layout();$('#who').hidden=!s;if(!s&&view!=='staff'){openStart();return}if(s)$('#who').textContent=s.name+' ▾';({home:renderHome,study:renderHome,gacha:renderGacha,mode:renderMode,grow:renderGrow,rec:renderRec,rank:renderRank,prof:renderProf,staff:renderStaff,range:renderRange}[view]||(()=>{}))()}
 function toast(t,ms=2200){const e=$('#toast'),w=(toast.until||0)-Date.now();if(toast.keep&&w>0){setTimeout(()=>toast(t,ms),w);return}e.textContent=t;e.hidden=false;toast.keep=ms>2200;toast.until=Date.now()+ms;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true;toast.keep=false},ms)}
 const dirSeg=s=>`<div class="seg" role="group" aria-label="出題の向き">${['ej','je'].map(d=>`<button data-a="dir" data-d="${d}" aria-pressed="${s.dir===d}">${DIRN[d]}</button>`).join('')}</div><label class="chk"><input type="checkbox" id="pron" ${s.pron?'checked':''}>発音（カナ）を表示</label>${TTS.ok?`<label class="chk"><input type="checkbox" id="voice" ${state.set.voice?'checked':''}>英語を読み上げる</label><button class="btn sm g" data-a="voicetest">音を試す</button>`:''}${voiceHelp()}`;
@@ -967,7 +967,7 @@ function logMerge(base,lg){const o=JSON.parse(JSON.stringify(base));o.prog=o.pro
    APP_VER は公開のたびに変わる（scripts/bump-version.sh が public/version.json と一緒に書きかえる）。
    10分おき・アプリにもどったときに version.json を見て、新しい版があれば「更新」ボタンを目立たせてお知らせを出す。
    押すと、記録を保存・サーバーへ送ってから、キャッシュを使わずに読み直す（とちゅうのテストは「続きから」でもどる） */
-const APP_VER='20261221-214944';
+const APP_VER='20261222-125057';
 const UPD={has:false,at:0,told:false};
 async function updCheck(){if(Date.now()-UPD.at<60000)return;UPD.at=Date.now();try{const j=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();UPD.has=!!j.v&&j.v!==APP_VER}catch(e){return}
  const b=$('#upd');if(b){b.classList.toggle('new',UPD.has);b.textContent=UPD.has?'↻ 更新あり':'↻ 更新'}
@@ -1214,6 +1214,7 @@ document.addEventListener('click',e=>{
  else if(a==='dclose'){$('#dlg').hidden=true;qrStop()}
  else if(a==='qrscan'){$('#dlg').hidden=true;qrScan()}
  else if(a==='bmenu')bMenu();
+ else if(a==='staffpage')location.href='/staff.html';
  else if(a==='appupd')appUpd();
  else if(a==='evo-ok'){$('#evo').hidden=true}
  else if(a==='pick'){state.cur=t.dataset.id;pend={pow:0,def:0,spd:0,wis:0};save();$('#dlg').hidden=true;show(view==='staff'?'staff':'home')}
@@ -1275,7 +1276,7 @@ async function boot(hot){
  if(state.set.mon!==3){for(const x of state.students){const m=MO(x),st=Math.min(2,stageOf(sum(m.alloc)));if(!(st>=2&&/^s1_/.test(m.form)))m.form=formFor(st,m.alloc);m.stg=st;x.dex=(x.dex||[]).filter(d=>DEX.includes(d));if(st>=1&&!x.dex.includes('s0_base'))x.dex.unshift('s0_base');seenM(x,m)}state.set.mon=3;save()}
  if(state.set.mons!==1){for(const x of state.students)MO(x);state.set.mons=1;save()}
  window.claude?.hot?.snapshot?.(()=>state);
- $('#load').hidden=true;$('#app').hidden=false;setTimeout(updCheck,3000);const qv=new URLSearchParams(location.search).get('v');show(qv==='rank'?'rank':'home');if(qv)history.replaceState(null,'',location.pathname);syncInit();acInit().then(newsShow);
+ $('#load').hidden=true;$('#app').hidden=false;setTimeout(updCheck,3000);const qv=new URLSearchParams(location.search).get('v');show(qv==='rank'?'rank':location.hash==='#staff'?'staff':'home');if(qv)history.replaceState(null,'',location.pathname);syncInit();acInit().then(newsShow);
 }
 const start=d=>boot(d&&d.students?d:null);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

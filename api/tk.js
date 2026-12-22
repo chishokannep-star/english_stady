@@ -8,6 +8,7 @@
 //   board … 職員。電子黒板用（ニックネームだけ）
 //   set   … 職員。日付・終了・再開
 import { createHash } from 'node:crypto';
+import { rankRows } from './_rank.js';
 
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -91,11 +92,21 @@ export default async function handler(req, res) {
       await redis(['SET', 'tk:cfg', JSON.stringify(next)]);
       return res.status(200).json({ ok: true, cfg: next });
     }
+    if (b.op === 'rank') {
+      // 職員画面（staff.html）のランキング：本名・教室つき。テスト用の生徒は出さない
+      const all = await redis(['HGETALL', 'rk']);
+      const roster = rowsOf(await redis(['HGETALL', 'roster'])).reduce((m, r) => (m[r.id] = r, m), {});
+      const ids = [], ok = []; for (let i = 0; i + 1 < (all || []).length; i += 2) { try { JSON.parse(all[i + 1]); ids.push(all[i]); ok.push(all[i], all[i + 1]); } catch {} }
+      const { wk, rows } = rankRows(ok, null);
+      const out = rows.map((r, i) => ({ ...r, me: undefined, name: roster[ids[i]]?.name || '', room: roster[ids[i]]?.room || '', tester: Boolean(roster[ids[i]]?.tester) })).filter((r) => !r.tester);
+      return res.status(200).json({ ok: true, wk, rows: out, now: Date.now() });
+    }
     const live = rowsOf(await redis(['HGETALL', `tk:${cfg.id}:live`]));
     if (b.op === 'staff') {
       const roster = rowsOf(await redis(['HGETALL', 'roster'])).reduce((m, r) => (m[r.id] = r, m), {});
       const rows = live.map((r) => ({ ...r, name: roster[r.id]?.name || '', room: roster[r.id]?.room || '' }));
-      return res.status(200).json({ ok: true, cfg, today: today(), now: Date.now(), rows });
+      const feed = b.feed ? ((await redis(['LRANGE', `tk:${cfg.id}:feed`, '0', '29'])) || []).map((x) => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean) : undefined;
+      return res.status(200).json({ ok: true, cfg, today: today(), now: Date.now(), rows, feed });
     }
     if (b.op === 'board') {
       const feed = ((await redis(['LRANGE', `tk:${cfg.id}:feed`, '0', '29'])) || []).map((x) => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean);

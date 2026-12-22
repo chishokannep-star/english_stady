@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>職員画面｜英単語トレーニング</title>
+<style>
+/* 職員用の管理画面（生徒のアプリとは別）。特訓会の進行管理とランキング表示が中心。
+   データは /api/tk（cfg・staff・set・rank）。合言葉は先生用（STAFF_KEY）か管理者用（ADMIN_KEY） */
+:root{--ink:#1b1d29;--mut:#626a80;--ln:#dde2f0;--bg:#f5f7fc;--cd:#fff;--co:#2f55f0;--sky:#e8eeff;--ok:#1f9d55;--warn:#e08a00;--ng:#d93a3a;--yel:#ffcf3a}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+button,input,select{font:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 20px;background:#fff;border-bottom:1px solid var(--ln)}
+.top h1{font-size:18px;margin:0;white-space:nowrap}.top h1 small{color:var(--mut);font-weight:600;margin-left:6px;font-size:13px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:10px;font-weight:800;color:var(--mut);cursor:pointer}
+.tabs button[aria-current=page]{background:var(--sky);color:var(--co)}
+.top .sp{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--mut);font-size:13px}
+main{max-width:1320px;margin:0 auto;padding:20px}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.card h2{font-size:18px;margin:0 0 10px}.card h3{font-size:15px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:0;border-radius:10px;padding:8px 14px;min-height:40px;font-weight:800;background:var(--co);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.g{background:#fff;color:var(--ink);border:1px solid var(--ln)}.btn.r{background:var(--ng)}.btn.y{background:var(--yel);color:#2b1600}
+.btn:disabled{opacity:.5;cursor:default}
+.seg{display:inline-flex;gap:2px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:9px;font-weight:800;color:var(--mut);cursor:pointer;min-height:34px}
+.seg button[aria-pressed=true]{background:var(--co);color:#fff}
+input[type=date],input[type=search],select{border:1px solid var(--ln);border-radius:10px;padding:7px 10px;background:#fff;min-height:40px}
+.mut{color:var(--mut);font-size:13px}
+.pill{display:inline-block;border-radius:99px;padding:2px 12px;font-weight:800;font-size:13px;background:#eceff7;color:var(--mut)}
+.pill.go{background:#e2f7ea;color:var(--ok)}.pill.end{background:#fde8e8;color:var(--ng)}.pill.pre{background:#fff4d6;color:#8a5a00}
+.status{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.status .ttl{font-size:22px;font-weight:900}
+.kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.kpi div{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:30px;line-height:1.1}.kpi span{color:var(--mut);font-size:13px;font-weight:700}
+.kpi .stop b{color:var(--ng)}
+.grades{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.grades .card{margin:0}.grades h3{display:flex;justify-content:space-between}
+.gbar{height:10px;background:var(--bg);border-radius:99px;overflow:hidden;margin:6px 0}.gbar i{display:block;height:100%;background:var(--co)}
+.lay{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:middle;white-space:nowrap}
+thead th{font-size:12px;color:var(--mut);background:#fafbff;position:sticky;top:0}
+tbody tr:hover{background:#fafbff}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.st{display:inline-block;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:800}
+.st.on{background:#e2f7ea;color:var(--ok)}.st.mid{background:#fff4d6;color:#8a5a00}.st.stop{background:#fde8e8;color:var(--ng)}.st.idle{background:#eceff7;color:var(--mut)}
+tr.stop td{background:#fff7f7}
+.pb{display:inline-block;width:90px;height:8px;background:var(--bg);border-radius:99px;overflow:hidden;vertical-align:middle;margin-right:6px}.pb i{display:block;height:100%;background:var(--ok)}
+.feed .fi{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center;padding:8px;border-radius:10px;background:var(--bg);margin-bottom:6px;font-size:13px}
+.feed img,.rk img{width:40px;height:40px;object-fit:contain}.rk img.ic{border-radius:50%;object-fit:cover}
+.feed .fi.all{background:#fff1e6}.feed .fi.sr{background:#fff7d6}
+.stoplist{display:flex;flex-wrap:wrap;gap:6px}.stoplist span{background:#fde8e8;color:var(--ng);border-radius:99px;padding:2px 10px;font-weight:800;font-size:13px}
+.rk td.no{font-size:18px;font-weight:900;width:52px;text-align:center}
+.rk tr.r1 td.no{color:#d9a400}.rk tr.r2 td.no{color:#8a93a8}.rk tr.r3 td.no{color:#c46b2b}
+.rk .nm b{font-size:15px}.rk .nm small{display:block;color:var(--mut)}
+.rk .v{font-size:18px;font-weight:900;text-align:right}
+.ttlb{display:inline-block;background:#fff4d6;color:#7a4b00;border-radius:99px;padding:0 8px;font-size:11px;font-weight:800;margin-left:4px}
+.login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(135deg,#2f55f0,#7a5cff)}.login[hidden]{display:none}
+.login form{background:#fff;padding:28px;border-radius:20px;display:grid;gap:12px;width:min(420px,92vw)}
+.login h1{margin:0;font-size:20px}.login input[type=password]{font-size:18px;padding:12px;border:1px solid var(--ln);border-radius:12px}
+.err{color:var(--ng);font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b1d29;color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;z-index:60}.toast[hidden]{display:none}
+/* 教室に映す（ランキングの大きな表示） */
+.proj{position:fixed;inset:0;z-index:40;background:#0d1330;color:#fff;display:flex;flex-direction:column}.proj[hidden]{display:none}
+.proj .ph{display:flex;align-items:center;gap:2vw;padding:1.2vw 2vw;background:linear-gradient(90deg,#2f55f0,#7a5cff)}
+.proj .ph h2{margin:0;font-size:2.8vw}.proj .ph .x{margin-left:auto;font-size:1.1vw;background:#ffffff26;color:#fff;border:0;border-radius:99px;padding:.5vw 1.2vw;cursor:pointer}
+.proj .pc{flex:1;display:grid;gap:1.4vw;padding:1.4vw 2vw;min-height:0}
+.proj .col{background:#182152;border-radius:1.2vw;padding:1vw;min-height:0;overflow:hidden}
+.proj .col h3{margin:0 0 .6vw;font-size:2vw}
+.proj ol{list-style:none;margin:0;padding:0;display:grid;gap:.45vw}
+.proj li{display:grid;grid-template-columns:2.8vw 3.6vw 1fr auto;gap:.7vw;align-items:center;background:#ffffff10;border-radius:.8vw;padding:.35vw .7vw}
+.proj li .no{font-size:1.8vw;font-weight:900;text-align:center}.proj li:nth-child(1) .no{color:#ffd23f}.proj li:nth-child(2) .no{color:#d9e1ff}.proj li:nth-child(3) .no{color:#ffb27a}
+.proj li:nth-child(1){background:linear-gradient(90deg,#ffd23f40,#ffffff10)}
+.proj li img{width:3.6vw;height:3.6vw;object-fit:contain}.proj li img.ic{border-radius:50%;object-fit:cover}
+.proj li .nm{font-size:1.5vw;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.proj li .nm small{display:block;font-size:.9vw;color:#ffd39a}
+.proj li .v{font-size:1.8vw;font-weight:900}.proj li .v small{font-size:.9vw;margin-left:.2vw}
+.proj .empty{color:#a9b4ff;font-size:1.3vw}
+@media(max-width:1000px){.kpi{grid-template-columns:repeat(2,1fr)}.grades{grid-template-columns:1fr}.lay{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="login" id="login"><form id="lf"><h1>英単語トレーニング 職員画面</h1><p class="mut">特訓会の進行管理とランキングの表示ができます。合言葉は管理者から受け取ってください。</p>
+<input type="password" id="key" placeholder="合言葉" autocomplete="current-password" required><label class="mut"><input type="checkbox" id="remember"> この端末に覚える（職員の端末だけ）</label><button class="btn" type="submit">開く</button><p class="err" id="lerr"></p></form></div>
+
+<div class="top"><h1>英単語トレーニング<small>職員画面</small></h1>
+<nav class="tabs" id="tabs"><button data-t="tk">特訓会の進行</button><button data-t="rank">ランキング</button><button data-t="board">電子黒板</button><button data-t="roster">名簿・QR</button></nav>
+<div class="sp"><span id="at"></span><button class="btn g" id="out">ログアウト</button></div></div>
+<main id="main"></main>
+<div class="proj" id="proj" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEYS='eitan-staff-key';
+let key=sessionStorage.getItem(KEYS)||localStorage.getItem(KEYS)||'';
+const S={tab:'tk',tk:null,rank:null,g:'',room:'',q:'',sort:'wm',rm:'tk',rg:'',real:true,timer:0,err:''};
+const DAYS='日月火水木金土';
+const todayISO=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+const dayJa=d=>{if(!d)return'';const t=new Date(d+'T00:00:00+09:00');return `${t.getMonth()+1}月${t.getDate()}日（${DAYS[t.getDay()]}）`};
+const hm=t=>{const d=new Date(t);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+const ago=(now,t)=>{if(!t)return'';const s=Math.max(0,Math.round((now-t)/1000));return s<60?`${s}秒前`:s<3600?`${Math.floor(s/60)}分前`:hm(t)};
+const monImg=f=>`monsters/${/^[a-z0-9_]+$/.test(f||'')?f:'egg'}_t.webp`;
+const icon=r=>r.ic?`<img class="ic" src="gacha/${esc(r.ic)}.webp" alt="" onerror="this.outerHTML='<img src=&quot;monsters/egg_t.webp&quot;>'">`:`<img src="${monImg(r.look)}" alt="" onerror="this.onerror=null;this.src='monsters/egg_t.webp'">`;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+async function api(o){const r=await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...o,key})});const j=await r.json().catch(()=>({ok:false}));if(r.status===403){logout('合言葉がちがいます');throw new Error('auth')}return j}
+function logout(msg){key='';sessionStorage.removeItem(KEYS);localStorage.removeItem(KEYS);$('#login').hidden=false;$('#lerr').textContent=msg||'';clearInterval(S.timer)}
+
+/* ---------- 特訓会の進行 ---------- */
+const stat=(now,r)=>!r.la?['未学習','idle']:now-r.la<60e3?['学習中','on']:now-r.la<300e3?['休けい','mid']:['止まっている','stop'];
+async function loadTk(){try{const j=await api({op:'staff',feed:1});if(j.ok){S.tk=j;S.err=''}else S.err='読み込めませんでした';}catch(e){if(e.message!=='auth')S.err='通信できませんでした'}if(S.tab==='tk')drawTk();$('#at').textContent=`${hm(Date.now())} 更新`}
+function drawTk(){const j=S.tk,el=$('#main');if(!j){el.innerHTML='<p class="mut">読み込み中…</p>';return}
+ const c=j.cfg,now=j.now,act=c.date===j.today&&!c.ended,pre=!c.ended&&c.date>j.today;
+ const all=j.rows||[],rooms=[...new Set(all.map(r=>r.room).filter(Boolean))].sort();
+ let rows=all.filter(r=>(!S.g||r.grade===S.g)&&(!S.room||r.room===S.room)&&(!S.q||(r.name+r.nick).includes(S.q)));
+ const key={wm:r=>-r.wm,gm:r=>-(r.gn?r.gm/r.gn:0),pass:r=>-r.pass,la:r=>(stat(now,r)[1]==='stop'?0:1)*1e15+(r.la||0),name:r=>r.name||r.nick}[S.sort];
+ rows.sort((a,b)=>{const x=key(a),y=key(b);return typeof x==='string'?x.localeCompare(y,'ja'):x-y});
+ const cnt=k=>all.filter(r=>stat(now,r)[1]===k).length,stops=all.filter(r=>stat(now,r)[1]==='stop');
+ const G=['中1','中2','中3'].map(g=>{const a=all.filter(r=>r.grade===g),gm=a.reduce((s,r)=>s+r.gm,0),gn=a.reduce((s,r)=>s+r.gn,0);return {g,n:a.length,on:a.filter(r=>stat(now,r)[1]==='on').length,wm:a.reduce((s,r)=>s+r.wm,0),pass:a.reduce((s,r)=>s+r.pass,0),pc:gn?Math.round(gm/gn*100):0}});
+ const feed=(j.feed||[]).slice(0,15);
+ el.innerHTML=`<div class="card"><div class="status"><div><div class="ttl">${esc(c.title)}</div><div class="mut">${dayJa(c.date)}　${act?'<span class="pill go">開催中</span>':c.ended?'<span class="pill end">終了</span>':pre?'<span class="pill pre">開催前</span>':'<span class="pill">開催日ではありません</span>'}</div></div>
+ <div class="row">${c.ended?'<button class="btn" data-a="reopen">特訓会を再開する</button>':`<button class="btn r" data-a="end" ${act?'':'disabled'}>特訓会を終える</button>`}
+ <label class="mut">開催日 <input type="date" id="date" value="${esc(c.date)}"></label><button class="btn g" data-a="date">日付を変える</button>
+ ${c.date!==j.today?'<button class="btn g" data-a="today">今日にして試す</button>':''}${c.date!=='2026-12-24'?'<button class="btn g" data-a="back24">12/24に戻す</button>':''}
+ <a class="btn y" href="/board.html" target="_blank" rel="noopener" data-a="board">電子黒板を開く</a></div></div>
+ <p class="mut">「特訓会を終える」を押すと、生徒の画面の特訓会が終わり、ふだんの学習にもどります。「今日にして試す」は事前の確認用です。試したあとは「12/24に戻す」を押してください。</p>${S.err?`<p class="err">${esc(S.err)}</p>`:''}</div>
+ <div class="kpi"><div><b>${all.length}</b><span>参加した生徒</span></div><div><b>${cnt('on')}</b><span>いま学習中（1分以内）</span></div><div class="stop"><b>${stops.length}</b><span>止まっている（5分以上）</span></div><div><b>${all.reduce((s,r)=>s+r.wm,0)}</b><span>今日の修得（合計）</span></div><div><b>${all.reduce((s,r)=>s+r.pass,0)}</b><span>確認テスト合格（合計）</span></div></div>
+ <div class="grades">${G.map(x=>`<div class="card"><h3>${x.g}<span class="mut">参加 ${x.n}人・学習中 ${x.on}人</span></h3><div class="gbar"><i style="width:${x.pc}%"></i></div><div class="row mut"><span>学年の範囲の達成率（平均）<b>${x.pc}%</b></span><span>今日の修得 <b>${x.wm}</b>語</span><span>合格 <b>${x.pass}</b></span></div></div>`).join('')}</div>
+ ${stops.length?`<div class="card"><h3>5分以上止まっている生徒（声かけの目安）</h3><div class="stoplist">${stops.map(r=>`<span>${esc(r.name||r.nick)}（${esc(r.grade)}）${ago(now,r.la)}</span>`).join('')}</div></div>`:''}
+ <div class="lay"><div class="card"><div class="row" style="margin-bottom:10px"><div class="seg">${['','中1','中2','中3'].map(g=>`<button data-a="g" data-v="${g}" aria-pressed="${S.g===g}">${g||'全員'}</button>`).join('')}</div>
+ <select id="room"><option value="">教室：すべて</option>${rooms.map(r=>`<option ${S.room===r?'selected':''}>${esc(r)}</option>`).join('')}</select>
+ <input type="search" id="q" placeholder="名前でさがす" value="${esc(S.q)}">
+ <label class="mut">並べ方 <select id="sort">${[['wm','今日の修得'],['gm','達成率'],['pass','合格'],['la','止まっている順'],['name','名前']].map(([v,l])=>`<option value="${v}" ${S.sort===v?'selected':''}>${l}</option>`).join('')}</select></label>
+ <button class="btn g" data-a="csv">CSVをコピー</button></div>
+ <div class="scroll"><table><thead><tr><th>生徒</th><th>状態</th><th>今日の修得</th><th>学年の範囲の達成率</th><th>いまのステージ</th><th>合格</th><th>正答率</th><th>ガチャ</th></tr></thead><tbody>
+ ${rows.map(r=>{const [sl,sc]=stat(now,r),pc=r.gn?Math.round(r.gm/r.gn*100):0;return `<tr class="${sc}"><td><b>${esc(r.name||r.nick)}</b>${r.tester?'<span class="ttlb">テスト用</span>':''}<br><small class="mut">${esc(r.grade)}${r.room?'・'+esc(r.room):''}${r.name&&r.nick&&r.nick!==r.name?'・'+esc(r.nick):''}</small></td><td><span class="st ${sc}">${sl}</span><br><small class="mut">${ago(now,r.la)}</small></td><td class="num"><b>${r.wm}</b>語</td><td><span class="pb"><i style="width:${pc}%"></i></span>${pc}%<small class="mut">（${r.gm}/${r.gn}）</small></td><td>${esc(r.stage||'')}</td><td class="num">${r.pass}</td><td class="num">${r.ans?Math.round(r.ok/r.ans*100)+'%':'-'}<small class="mut">（${r.ans}問）</small></td><td class="num">${r.gacha}</td></tr>`}).join('')||`<tr><td colspan="8" class="mut">${act?'まだだれも参加していません（QRでログインした生徒が特訓会を始めると出ます）':'特訓会の日になると、参加した生徒がここに出ます'}</td></tr>`}
+ </tbody></table></div></div>
+ <div class="card feed"><h3>合格のお知らせ</h3>${feed.map(f=>`<div class="fi ${esc(f.type)}"><img src="${monImg(f.look)}" alt="" onerror="this.onerror=null;this.src='monsters/egg_t.webp'"><div><b>${esc(f.nick)}</b>${f.grade?`（${esc(f.grade)}）`:''}${f.type==='all'?`が<b>${esc(f.label)}</b>！`:f.type==='sr'?'がガチャでスーパーレア！':`が「${esc(f.label)}」に合格`}<br><small class="mut">${hm(f.t)}</small></div></div>`).join('')||'<p class="mut">まだありません</p>'}</div></div>`}
+
+/* ---------- ランキング ---------- */
+const RM={tk:['特訓会（今日の修得）','語'],wn:['今週の修得','語'],tm:['累計の修得','語'],ml:['モンスターLv',''],gl:['がんばりLv','']};
+async function loadRank(){try{const [a,b]=await Promise.all([api({op:'rank'}),S.tk?Promise.resolve(null):api({op:'staff'})]);if(a.ok)S.rank=a;if(b?.ok)S.tk=b}catch(e){}if(S.tab==='rank')drawRank();if(!$('#proj').hidden)drawProj();$('#at').textContent=`${hm(Date.now())} 更新`}
+function rkRows(metric,grade){let rows;if(metric==='tk')rows=(S.tk?.rows||[]).filter(r=>!r.tester).map(r=>({...r,v:r.wm}));else rows=(S.rank?.rows||[]).map(r=>({...r,v:r[metric]||0}));
+ rows=rows.filter(r=>r.v>0&&(!grade||r.grade===grade)).sort((a,b)=>b.v-a.v);let last=null,no=0;return rows.map((r,i)=>{if(r.v!==last){no=i+1;last=r.v}return {...r,no}})}
+function drawRank(){const el=$('#main'),rows=rkRows(S.rm,S.rg),[lab,u]=RM[S.rm];const tkAct=S.tk&&S.tk.cfg.date===S.tk.today&&!S.tk.cfg.ended;
+ el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ランキング</h2><div class="row"><button class="btn y" data-a="proj">教室に映す（大きく表示）</button><button class="btn g" data-a="rcsv">CSVをコピー</button></div></div>
+ <div class="row" style="margin-top:10px"><div class="seg">${Object.entries(RM).map(([k,[l]])=>`<button data-a="rm" data-v="${k}" aria-pressed="${S.rm===k}">${l}</button>`).join('')}</div>
+ <div class="seg">${['','中1','中2','中3'].map(g=>`<button data-a="rg" data-v="${g}" aria-pressed="${S.rg===g}">${g||'全員'}</button>`).join('')}</div>
+ <div class="seg"><button data-a="real" data-v="1" aria-pressed="${S.real}">本名</button><button data-a="real" data-v="0" aria-pressed="${!S.real}">ニックネーム</button></div></div>
+ <p class="mut">${S.rm==='tk'?(tkAct?'特訓会で今日修得した語数です（10秒ごとに更新）。':'特訓会の日だけ数えます。'):'QRでログインした生徒の記録です。今週は月曜日から数えます。'}「教室に映す」は、ニックネームだけを学年ごとに大きく出します（生徒に見せる用）。</p></div>
+ <div class="card rk"><div class="scroll"><table><thead><tr><th>順位</th><th></th><th>名前</th><th>学年・教室</th><th style="text-align:right">${esc(lab)}</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr class="r${r.no}"><td class="no">${r.no}</td><td>${icon(r)}</td><td class="nm"><b>${esc(S.real&&r.name?r.name:r.nick)}</b>${r.title?`<span class="ttlb">${esc(r.title)}</span>`:''}<small>${S.real&&r.name?'ニックネーム：'+esc(r.nick):''}</small></td><td>${esc(r.grade)}${r.room?'・'+esc(r.room):''}</td><td class="v">${r.v}<small class="mut">${u}</small></td></tr>`).join('')||'<tr><td colspan="5" class="mut">まだランキングに入っている生徒がいません</td></tr>'}
+ </tbody></table></div></div>`}
+function drawProj(){const p=$('#proj'),[lab,u]=RM[S.rm],gs=S.rg?[S.rg]:['中1','中2','中3'];
+ p.innerHTML=`<div class="ph"><h2>ランキング｜${esc(lab)}</h2><span style="font-size:1.2vw;font-weight:700">${hm(Date.now())} 現在</span><button class="x" data-a="unproj">とじる（Esc）</button></div>
+ <div class="pc" style="grid-template-columns:repeat(${gs.length},1fr)">${gs.map(g=>{const rs=rkRows(S.rm,g).slice(0,10);return `<div class="col"><h3>${g}</h3>${rs.length?`<ol>${rs.map(r=>`<li><span class="no">${r.no}</span>${icon(r)}<span class="nm">${esc(r.nick)}${r.title?`<small>${esc(r.title)}</small>`:''}</span><span class="v">${r.v}<small>${u}</small></span></li>`).join('')}</ol>`:'<p class="empty">まだいません</p>'}</div>`}).join('')}</div>`}
+
+/* ---------- 電子黒板・名簿 ---------- */
+function drawBoard(){$('#main').innerHTML=`<div class="card"><h2>電子黒板（特訓会）</h2><p>教室の電子黒板やプロジェクターで開くページです。学年ごとの「今日の修得」ランキングと、確認テスト合格のお知らせが10秒ごとに更新されます。名前はニックネームだけが出ます。</p>
+ <div class="row"><a class="btn y" href="/board.html" target="_blank" rel="noopener" data-a="board">電子黒板を開く（新しいタブ）</a><span class="mut">ブラウザを全画面（F11 など）にして使ってください。</span></div></div>
+ <div class="card"><h3>ふだんのランキングを映すとき</h3><p>「ランキング」タブの「教室に映す」で、今週・累計・モンスターLvなどのランキングを大きく出せます。</p></div>`}
+function drawRoster(){$('#main').innerHTML=`<div class="card"><h2>名簿・ログイン用QR</h2><p>生徒の名簿の登録、ログイン用QRカードの印刷、学習状況の一覧・CSVは、いまはアプリの中の職員画面で行います。</p><div class="row"><a class="btn" href="/#staff" target="_blank" rel="noopener">アプリの職員画面を開く（新しいタブ）</a></div><p class="mut">名簿の登録・変更には管理者用の合言葉が必要です。</p></div>`}
+
+/* ---------- 共通 ---------- */
+function draw(){document.querySelectorAll('#tabs button').forEach(b=>b.dataset.t===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ ({tk:drawTk,rank:drawRank,board:drawBoard,roster:drawRoster})[S.tab]()}
+function tick(){clearInterval(S.timer);const f=S.tab==='tk'?loadTk:(S.tab==='rank'||!$('#proj').hidden)?loadRank:null;if(f){f();S.timer=setInterval(f,S.tab==='tk'||S.rm==='tk'?10000:30000)}}
+async function setCfg(o,msg){const j=await api({op:'set',...o});if(j.ok){toast(msg);loadTk()}else toast('変えられませんでした')}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-a],[data-t]');if(!t)return;const a=t.dataset.a;
+ if(t.dataset.t&&!a){S.tab=t.dataset.t;draw();tick();return}
+ if(a==='board'){if(key)localStorage.setItem('eitan-board-key',key);return}
+ if(a==='end'){if(confirm('特訓会を終えます。生徒の画面の特訓会が終わります。よろしいですか？'))setCfg({ended:true},'特訓会を終えました')}
+ else if(a==='reopen')setCfg({ended:false},'特訓会を再開しました');
+ else if(a==='date'){const d=$('#date').value;if(d)setCfg({date:d},`開催日を${dayJa(d)}にしました`)}
+ else if(a==='today'){if(confirm('開催日を今日にします。生徒の端末にも今日の特訓会が出ます。試したあとは「12/24に戻す」を押してください。'))setCfg({date:todayISO(),ended:false},'開催日を今日にしました')}
+ else if(a==='back24')setCfg({date:'2026-12-24',ended:false},'開催日を12/24に戻しました');
+ else if(a==='g'){S.g=t.dataset.v;drawTk()}
+ else if(a==='csv'){const rows=[['名前','ニックネーム','学年','教室','今日の修得','達成率','いまのステージ','合格','回答数','正答率','最後の回答']].concat((S.tk?.rows||[]).map(r=>[r.name,r.nick,r.grade,r.room,r.wm,r.gn?Math.round(r.gm/r.gn*100)+'%':'',r.stage,r.pass,r.ans,r.ans?Math.round(r.ok/r.ans*100)+'%':'',r.la?hm(r.la):'']));copy(rows)}
+ else if(a==='rcsv'){const [lab]=RM[S.rm];copy([['順位','名前','ニックネーム','学年','教室',lab]].concat(rkRows(S.rm,S.rg).map(r=>[r.no,r.name,r.nick,r.grade,r.room,r.v])))}
+ else if(a==='rm'){S.rm=t.dataset.v;drawRank();tick()}else if(a==='rg'){S.rg=t.dataset.v;drawRank()}else if(a==='real'){S.real=t.dataset.v==='1';drawRank()}
+ else if(a==='proj'){$('#proj').hidden=false;drawProj();try{await document.documentElement.requestFullscreen?.()}catch(e){}}
+ else if(a==='unproj'){$('#proj').hidden=true;if(document.fullscreenElement)document.exitFullscreen?.()}});
+document.addEventListener('change',e=>{if(e.target.id==='room'){S.room=e.target.value;drawTk()}else if(e.target.id==='sort'){S.sort=e.target.value;drawTk()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value.trim();const p=e.target.selectionStart;drawTk();const q=$('#q');q.focus();q.setSelectionRange(p,p)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#proj').hidden){$('#proj').hidden=true}});
+function copy(rows){const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};const t=rows.map(r=>r.map(q).join(',')).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('コピーしました。表計算ソフトに貼り付けられます'),()=>prompt('コピーしてください',t))}
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();key=$('#key').value.trim();if(!key)return;const r=await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'staff',key})});if(r.status===403){$('#lerr').textContent='合言葉がちがいます';key='';return}
+ sessionStorage.setItem(KEYS,key);if($('#remember').checked)localStorage.setItem(KEYS,key);$('#login').hidden=true;$('#key').value='';draw();tick()});
+$('#out').addEventListener('click',()=>logout());
+if(location.hash==='#rank')S.tab='rank';
+if(key){$('#login').hidden=true;draw();tick()}
+</script>
+</body>
+</html>
