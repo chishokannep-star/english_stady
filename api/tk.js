@@ -134,12 +134,15 @@ export default async function handler(req, res) {
           let d = null; try { d = ds[j] ? JSON.parse(ds[j]) : null; } catch {}
           const log = Array.isArray(d?.log) ? d.log : [], sess = Array.isArray(d?.sess) ? d.sess : [];
           const dir = d?.dir === 'je' ? 'je' : 'ej', P = d?.prog?.[dir] || {};
+          // 問題数・正答率・学習した日は、1回ごとの学習（途中でやめた回＝kind 'stop' は数えない）から出す
           const days = [0, 0, 0, 0, 0, 0, 0]; let a7 = 0, ok7 = 0, la = 0;
-          for (const x of log) { const t = Number(x?.t) || 0; if (t > la) la = t; const k = dk(t); if (k >= from && k <= today) { days[k - from]++; a7++; if (x.ok) ok7++; } }
+          for (const x of log) { const t = Number(x?.t) || 0; if (t > la) la = t; }
           let nm7 = 0, pass7 = 0, s7 = 0;
           for (const x of sess) {
             const t = Number(x?.t) || 0; if (t > la) la = t;
-            if (dk(t) >= from) {
+            const k = dk(t);
+            if (k >= from && k <= today && x.kind !== 'stop') { const n = Number(x.n) || 0; days[k - from] += n; a7 += n; ok7 += Number(x.ok) || 0; }
+            if (k >= from) {
               s7++; nm7 += Number(x.nm) || 0; if (x.pass === true) pass7++;
               recent.push({ t, id: r.id, name: r.name, grade: r.grade, room: r.room || '', label: String(x.label || '').slice(0, 60), kind: String(x.kind || ''), n: Number(x.n) || 0, ok: Number(x.ok) || 0, nm: Number(x.nm) || 0, pass: x.pass === true ? 1 : x.pass === false ? 0 : null });
             }

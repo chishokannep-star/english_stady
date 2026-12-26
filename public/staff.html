@@ -302,7 +302,7 @@ function mtCopy(){const c=mtCalc();if(!c)return;const cell=v=>String(v??'').repl
 /* ---------- 学習記録 ----------
    データは /api/tk の op:'study'（生徒の記録の「1回ごとの学習」と「1問ごとの回答」から、7日間のまとめと最近の学習を出す）。
    スプレッドシート「学習ログ」の学習記録・回答ログと同じ中身を、生徒ごとにまとめて見る */
-const KIND={train:'練習',check:'確認テスト',all:'まとめテスト',sum:'まとめテスト',review:'復習',tk:'特訓会'};
+const KIND={stop:'途中でやめた',train:'練習',check:'確認テスト',all:'まとめテスト',sum:'まとめテスト',review:'復習',tk:'特訓会'};
 async function loadStudy(){try{const j=await api({op:'study'});if(j.ok){S.sd=j;S.serr=''}else S.serr='読み込めませんでした'}catch(e){if(e.message!=='auth')S.serr='通信できません（前の結果を表示中）'}if(S.tab==='study')drawStudy()}
 const dateTxt=(now,t)=>{if(!t)return'まだ';const d=new Date(t),n=new Date(now),day=Math.floor((now+9*3600e3)/864e5)-Math.floor((t+9*3600e3)/864e5);return day===0?`今日 ${hm(t)}`:day===1?`昨日 ${hm(t)}`:`${d.getMonth()+1}/${d.getDate()}（${day}日前）`};
 function studyRows(){const j=S.sd;if(!j)return[];let rows=j.rows.filter(r=>(!S.sg||r.grade===S.sg)&&(!S.sroom||r.room===S.sroom));
@@ -320,7 +320,7 @@ function drawStudy(){const el=$('#main'),j=S.sd;if(!j){el.innerHTML=S.serr?`<div
  <button class="btn g" data-a="scsv">CSVをコピー</button><span class="mut">30秒ごとに更新（${hm(now)}）</span></div></div>
  <div class="st-grid"><div class="card"><h2>生徒ごとの学習（直近7日間）</h2><div style="overflow:auto"><table class="st"><thead><tr><th>名前</th><th>学年</th><th>最後の学習</th><th>7日間の問題数（${dlab(0)}〜${dlab(6)}）</th><th>正答率</th><th>学習した日</th><th>新しく修得</th><th>確認テスト合格</th><th>修得の合計</th></tr></thead><tbody>
  ${rows.map(r=>{const stale=!r.la||now-r.la>3*864e5;return `<tr><td><b>${esc(r.name)}</b>${r.room?`<span class="mut"> ${esc(r.room)}</span>`:''}</td><td>${esc(r.grade)}</td><td class="${stale?'old':''}">${dateTxt(now,r.la)}</td><td class="n" style="text-align:left">${bars(r)}<b>${r.a7}</b>問${r.today?`<span class="mut">（今日${r.today}）</span>`:''}</td><td class="n">${r.a7?Math.round(r.ok7/r.a7*100)+'%':'－'}</td><td class="n">${r.days.filter(Boolean).length}日</td><td class="n">${r.nm7}語</td><td class="n">${r.pass7}</td><td class="n">${r.tm}語</td></tr>`}).join('')||'<tr><td colspan="9" class="mut">生徒がいません</td></tr>'}
- </tbody></table></div><p class="mut" style="margin-top:8px">最後の学習が3日より前の生徒は赤で出します。棒グラフは1日ごとの問題数です（マウスを重ねると日付と問題数）。</p></div>
+ </tbody></table></div><p class="mut" style="margin-top:8px">最後の学習が3日より前の生徒は赤で出します。棒グラフは1日ごとの問題数です（マウスを重ねると日付と問題数）。問題数・正答率・学習した日には、途中でやめた回を入れていません。</p></div>
  <div class="card"><h2>最近の学習</h2><ul class="feed2">${recent.map(x=>{const k=KIND[x.kind]||x.kind||'学習';const ck=x.kind!=='train';return `<li><span class="tm">${dateTxt(now,x.t)}</span><b>${esc(x.name)}</b><span class="tag${ck?' ck':''}">${esc(k)}</span>${x.pass===1?'<span class="tag ok">合格</span>':x.pass===0?'<span class="tag ng">不合格</span>':''}<br>${esc(x.label)}　${x.ok}/${x.n}問正解${x.nm?`・新しく修得 ${x.nm}語`:''}</li>`}).join('')||'<li class="mut">この7日間の学習はありません</li>'}</ul></div></div>`}
 function copy(rows){const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};const t=rows.map(r=>r.map(q).join(',')).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('コピーしました。表計算ソフトに貼り付けられます'),()=>prompt('コピーしてください',t))}
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();key=$('#key').value.trim();if(!key)return;const r=await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'staff',key})});if(r.status===403){$('#lerr').textContent='合言葉がちがいます';key='';return}
