@@ -309,13 +309,11 @@ function studyRows(){const j=S.sd;if(!j)return[];let rows=j.rows.filter(r=>(!S.s
  const f={la:(a,b)=>b.la-a.la,a7:(a,b)=>b.a7-a.a7||b.la-a.la,nm7:(a,b)=>b.nm7-a.nm7||b.a7-a.a7,old:(a,b)=>(a.la||0)-(b.la||0),name:(a,b)=>a.name.localeCompare(b.name,'ja')}[S.ssort];return rows.sort(f)}
 function drawStudy(){const el=$('#main'),j=S.sd;if(!j){el.innerHTML=S.serr?`<div class="card"><p>${esc(S.serr)}</p></div>`:'<p class="mut">読み込み中…</p>';return}
  const all=j.rows,now=j.now,rows=studyRows(),gs=[...new Set(all.map(r=>r.grade))].sort(),rooms=[...new Set(all.map(r=>r.room).filter(Boolean))].sort();
- const tdN=all.filter(r=>r.today>0).length,sum=(a,k)=>a.reduce((x,r)=>x+r[k],0),a7=sum(all,'a7'),ok7=sum(all,'ok7');
  const dlab=i=>{const d=new Date((j.from+i)*864e5);return `${d.getUTCMonth()+1}/${d.getUTCDate()}`};
  const mx=Math.max(1,...rows.map(r=>Math.max(...r.days)));
  const bars=r=>`<span class="bars" title="${r.days.map((v,i)=>dlab(i)+'：'+v+'問').join('\n')}">${r.days.map(v=>`<i class="${v?'':'z'}" style="height:${v?Math.max(3,Math.round(v/mx*26)):2}px"></i>`).join('')}</span>`;
  const recent=j.recent.filter(x=>(!S.sg||x.grade===S.sg)&&(!S.sroom||x.room===S.sroom)).slice(0,50);
  el.innerHTML=`${S.serr?`<p class="old">⚠ ${esc(S.serr)}</p>`:''}
- <div class="kpi"><div><b>${tdN}<small style="font-size:15px"> / ${all.length}人</small></b><span>今日学習した生徒</span></div><div><b>${sum(all,'today')}</b><span>今日の問題数</span></div><div><b>${a7}</b><span>7日間の問題数</span></div><div><b>${a7?Math.round(ok7/a7*100):0}%</b><span>7日間の正答率</span></div><div><b>${sum(all,'nm7')}</b><span>7日間で新しく修得した語</span></div></div>
  <div class="card"><div class="row"><div class="seg"><button data-a="sg" data-v="" aria-pressed="${!S.sg}">全員</button>${gs.map(g=>`<button data-a="sg" data-v="${g}" aria-pressed="${S.sg===g}">${g}</button>`).join('')}</div>
  ${rooms.length>1?`<select id="sroom"><option value="">すべての教室</option>${rooms.map(r=>`<option${r===S.sroom?' selected':''}>${esc(r)}</option>`).join('')}</select>`:''}
  <select id="ssort">${[['la','最後の学習が新しい順'],['old','しばらく学習していない順'],['a7','7日間の問題数が多い順'],['nm7','7日間の新しく修得が多い順'],['name','名前順']].map(([v,t])=>`<option value="${v}"${S.ssort===v?' selected':''}>${t}</option>`).join('')}</select>
