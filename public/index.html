@@ -111,7 +111,7 @@ body.official #h-study .wrap{display:flex;flex-direction:column}body.official #h
 .seg button{border:0;background:none;border-radius:11px;padding:8px 14px;min-height:40px;font-weight:800;color:var(--mut)}.rk{display:grid;gap:14px}.rkme{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--cd);border:2px solid var(--ln);border-radius:18px;padding:12px 16px}.rkme .mon{width:64px}.rkme b{font-size:18px}
 .rklist{display:grid;gap:6px;margin:0;padding:0;list-style:none}.rklist li{display:grid;grid-template-columns:48px 48px 1fr auto;gap:10px;align-items:center;background:var(--bg);border:2px solid var(--ln);border-radius:14px;padding:6px 12px}.rklist li.me{border-color:var(--co);background:var(--sky)}.rklist .no{font-weight:900;font-size:20px;text-align:center}.rklist li:nth-child(-n+3) .no{color:#c98a00}.rklist .mon{width:44px}.rklist small{display:block;color:var(--mut)}.rklist .v{font-weight:900;font-size:18px;white-space:nowrap}.rkgap{text-align:center;color:var(--mut)}
 .news{display:grid;gap:10px}.news .tag{display:inline-block;background:var(--yel);border-radius:99px;padding:2px 10px;font-weight:800;font-size:13px;width:max-content}
-.qnpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.qnpick .btn{min-height:72px;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center}.qnpick small{font-size:12px;font-weight:600;opacity:.8}
+.qnpick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.qnpick .btn{min-height:72px;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center}.qnpick small{font-size:12px;font-weight:600;opacity:.8}
 .seg button[aria-pressed=true]{background:var(--co);color:#fff}
 .chk{display:inline-flex;gap:8px;align-items:center;font-weight:700;min-height:44px}.warnbox{background:#fff1ee;border:2px solid #e0715a;border-radius:14px;padding:10px 14px;font-size:14px;margin:8px 0}.vhelp{flex-basis:100%;font-size:14px;color:var(--mut)}.vhelp summary{cursor:pointer;font-weight:700;min-height:32px;display:inline-flex;align-items:center}.vhelp ul{margin:4px 0 0;padding-left:1.3em;display:grid;gap:2px}.chk input{width:22px;height:22px;accent-color:var(--co)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
@@ -676,7 +676,7 @@ const qnOf=s=>s.qn===undefined?10:s.qn;/* 練習の問題数：10・30・0=全�
 const dd=(it,d)=>it.g==='変化'?'vf':d;
 function startQuiz(o){if(o.mode==='T'){const s0=cur();if(s0)s0.tkStg=o.label}
  const s=cur(),P=it=>s.prog[dd(it,o.d)]?.[it.key];let pick;
- if(o.kind==='train'){const un=o.items.filter(it=>!P(it)?.m);pick=[...shuffle(un.filter(it=>P(it)?.n&&!P(it).c)),...shuffle(un.filter(it=>P(it)?.c>=1)),...un.filter(it=>!P(it)?.n)];const N=o.qn||o.items.length;pick=pick.slice(0,N);if(pick.length<N)pick=pick.concat(sample(o.items.filter(it=>P(it)?.m),N-pick.length))}
+ if(o.kind==='train'){const un=o.items.filter(it=>!P(it)?.m);pick=[...shuffle(un.filter(it=>P(it)?.n&&!P(it).c)),...shuffle(un.filter(it=>P(it)?.c>=1)),...un.filter(it=>!P(it)?.n)];const N=o.qn===-1?(un.length||o.items.length):(o.qn||o.items.length);pick=pick.slice(0,N);if(pick.length<N)pick=pick.concat(sample(o.items.filter(it=>P(it)?.m),N-pick.length))}
  else pick=sample(o.items,o.n);
  Q={...o,list:shuffle(pick).map(it=>makeQ(it,o.d)),idx:0,res:[],newM:0,pts:0,halfN:0,lost:0,gan:{}};qShow();
 }
@@ -986,7 +986,7 @@ function logMerge(base,lg){const o=JSON.parse(JSON.stringify(base));o.prog=o.pro
    APP_VER は公開のたびに変わる（scripts/bump-version.sh が public/version.json と一緒に書きかえる）。
    10分おき・アプリにもどったときに version.json を見て、新しい版があれば「更新」ボタンを目立たせてお知らせを出す。
    押すと、記録を保存・サーバーへ送ってから、キャッシュを使わずに読み直す（とちゅうのテストは「続きから」でもどる） */
-const APP_VER='20261226-171315';
+const APP_VER='20261226-171853';
 const UPD={has:false,at:0,told:false};
 async function updCheck(){if(Date.now()-UPD.at<60000)return;UPD.at=Date.now();try{const j=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();UPD.has=!!j.v&&j.v!==APP_VER}catch(e){return}
  const b=$('#upd');if(b){b.classList.toggle('new',UPD.has);b.textContent=UPD.has?'↻ 更新あり':'↻ 更新'}
@@ -1212,7 +1212,7 @@ document.addEventListener('click',e=>{
  else if(a==='course'){s.course=t.dataset.c;save();render()}
  else if(a==='mode'){MV=t.dataset.m;show('mode');if(MV==='T')tkPing(true)}
  else if(a==='range')openRange();
- else if(a==='train'){const st=modeStages(s)[+t.dataset.k],un=st.items.filter(it=>!s.prog[dd(it,modeDir(s))]?.[it.key]?.m).length;$('#d-in').innerHTML=`<h2>何問練習する？</h2><p class="mut">${esc(st.label)}・全部で${st.items.length}語（まだ修得していない語 ${un}）</p><div class="qnpick">${[[10,'10問'],[30,'30問'],[0,'全て']].map(([n,l])=>`<button class="btn${qnOf(s)===n?'':' g'}" data-a="qn" data-n="${n}" data-k="${t.dataset.k}">${l}${n===0?`<small>${st.items.length}問</small>`:''}</button>`).join('')}</div><div class="row"><button class="btn g" data-a="dclose">やめる</button></div>`;$('#dlg').hidden=false}
+ else if(a==='train'){const st=modeStages(s)[+t.dataset.k],un=st.items.filter(it=>!s.prog[dd(it,modeDir(s))]?.[it.key]?.m).length;$('#d-in').innerHTML=`<h2>何問練習する？</h2><p class="mut">${esc(st.label)}・全部で${st.items.length}語（まだ修得していない語 ${un}）</p><div class="qnpick">${[[10,'10問'],[30,'30問'],[-1,'未修得だけ'],[0,'全て']].map(([n,l])=>`<button class="btn${qnOf(s)===n?'':' g'}" data-a="qn" data-n="${n}" data-k="${t.dataset.k}"${n===-1&&!un?' disabled':''}>${l}${n===0?`<small>${st.items.length}問</small>`:n===-1?`<small>${un}問</small>`:''}</button>`).join('')}</div><div class="row"><button class="btn g" data-a="dclose">やめる</button></div>`;$('#dlg').hidden=false}
  else if(a==='check'){const st=modeStages(s)[+t.dataset.k];if(st&&chkOk(cnt(s,[st],modeDir(s))))stStart(s,'check',t.dataset.k)}
  else if(a==='rall'){const T=MV==='T',st=T?tkStages(s):rangeStages(s);startQuiz({kind:'all',items:uniq(st.flatMap(x=>x.items)),d:s.dir,n:30,label:T?`${TK.cfg.title}のまとめ`:'テスト範囲のまとめ',mode:T?'T':'R',stageKey:T?'TA:'+TK.cfg.id:'RA:'+st.map(x=>x.key).join('+'),sd:s.dir})}
  else if(a==='final'){const d=modeDir(s);startQuiz({kind:'final',items:courseItems(s.course),d,n:50,label:CN[s.course]+'の修了判定',mode:'F',fk:`${s.course}:${d}`})}
