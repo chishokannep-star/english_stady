@@ -7,6 +7,7 @@
 //   staff … 職員（STAFF_KEY / ADMIN_KEY）。本名つきの一覧
 //   board … 職員。電子黒板用（ニックネームだけ）
 //   set   … 職員。日付・終了・再開
+//   mtab  … 職員。修得表（生徒ごとの修得した単語・合格したステージ）
 import { createHash } from 'node:crypto';
 import { rankRows } from './_rank.js';
 
@@ -119,6 +120,24 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, gift: g });
     }
     if (b.op === 'gifts') return res.status(200).json({ ok: true, gifts: await giftsOf() });
+    if (b.op === 'mtab') {
+      // 修得表（職員画面・掲示用）：名簿の生徒ごとに、いまの向き（英→日／日→英）で修得した単語のキーと合格したステージのキー。
+      // 単語とunitの対応は職員画面が words.json から計算する。テスト用の生徒は出さない
+      const roster = rowsOf(await redis(['HGETALL', 'roster'])).filter((r) => !r.tester && ['中1', '中2', '中3'].includes(r.grade));
+      const rows = [];
+      for (let i = 0; i < roster.length; i += 8) {
+        const ch = roster.slice(i, i + 8);
+        const ds = (await redis(['MGET', ...ch.map((r) => `stu:${r.id}`)])) || [];
+        ch.forEach((r, j) => {
+          let d = null; try { d = ds[j] ? JSON.parse(ds[j]) : null; } catch {}
+          const dir = d?.dir === 'je' ? 'je' : 'ej', P = d?.prog?.[dir] || {}, St = d?.stages?.[dir] || {};
+          rows.push({ id: r.id, name: r.name, grade: r.grade, room: r.room || '', dir, login: Boolean(d),
+            m: Object.keys(P).filter((k) => P[k] && P[k].m),
+            cl: Object.keys(St).filter((k) => /^(R:sec\||F:)/.test(k) && !k.endsWith(':star')) });
+        });
+      }
+      return res.status(200).json({ ok: true, rows, now: Date.now() });
+    }
     if (b.op === 'rank') {
       // 職員画面（staff.html）のランキング：本名・教室つき。テスト用の生徒は出さない
       const all = await redis(['HGETALL', 'rk']);

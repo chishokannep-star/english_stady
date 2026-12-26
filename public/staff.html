@@ -84,6 +84,27 @@ tr.stop td{background:#fff7f7}
 .ppop{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:#0008;animation:pf 3.5s forwards}.ppop>div{display:grid;justify-items:center;gap:1vw;background:linear-gradient(135deg,#ffd23f,#ff8a3d);color:#2b1600;border-radius:2vw;padding:2.5vw 5vw;box-shadow:0 2vw 6vw #0008;animation:pp .6s ease-out}.ppop.all>div{background:linear-gradient(135deg,#ff5f6d,#ffc371)}.ppop img{width:10vw;height:10vw;object-fit:contain}.ppop b{font-size:4vw}.ppop span{font-size:2.4vw;font-weight:900}
 @keyframes pp{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}@keyframes pf{0%,88%{opacity:1}100%{opacity:0}}
 @media(max-width:1000px){.kpi{grid-template-columns:repeat(2,1fr)}.grades{grid-template-columns:1fr}.lay{grid-template-columns:1fr}}
+
+/* 修得表（掲示用）：縦に生徒・横にunit。合格したunitは○ */
+.mt-wrap{overflow:auto;border:1px solid var(--ln);border-radius:12px;background:#fff}
+.mt{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+.mt th,.mt td{border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:6px 6px;text-align:center;vertical-align:middle;white-space:nowrap}
+.mt thead th{position:sticky;top:0;background:var(--sky);z-index:2;font-size:12px;line-height:1.25;white-space:normal;min-width:62px}
+.mt th.nm,.mt td.nm{position:sticky;left:0;background:#fff;z-index:1;text-align:left;font-weight:800;min-width:120px}
+.mt thead th.nm{z-index:3;background:var(--sky)}
+.mt td.ok{background:#e2f7ea}.mt td.ok .o{color:var(--ok);font-size:22px;font-weight:900;line-height:1}
+.mt .f{font-weight:800}.mt .w{display:block;color:var(--mut);font-size:11px}
+.mt td.sum{font-weight:900;background:#fafbff}
+.mt.post td{height:34px}.mt.post .o{font-size:26px}
+.ptitle{display:none}
+@media print{
+ @page{size:A3 landscape;margin:9mm}
+ body{background:#fff}.top,.noprint,#toast,#login{display:none!important}main{max-width:none;padding:0}
+ .card{border:0;padding:0;margin:0}.ptitle{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4mm}.ptitle b{font-size:20pt}.ptitle span{font-size:11pt;color:#444}
+ .mt-wrap{overflow:visible;border:0}.mt{font-size:12pt}.mt thead th{position:static;font-size:10.5pt;min-width:0}.mt th.nm,.mt td.nm{position:static;font-size:13pt}
+ .mt th,.mt td{border-color:#999}.mt td.ok{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .mt tr{break-inside:avoid}.mt td{height:11mm}.mt .o{font-size:20pt}.mt td.sum{font-size:13pt}
+}
 </style>
 </head>
 <body>
@@ -91,7 +112,7 @@ tr.stop td{background:#fff7f7}
 <input type="password" id="key" placeholder="合言葉" autocomplete="current-password" required><label class="mut"><input type="checkbox" id="remember"> この端末に覚える（職員の端末だけ）</label><button class="btn" type="submit">開く</button><p class="err" id="lerr"></p></form></div>
 
 <div class="top"><h1>英単語トレーニング<small>職員画面</small></h1>
-<nav class="tabs" id="tabs"><button data-t="tk">特訓会の進行</button><button data-t="rank">ランキング</button><button data-t="board">電子黒板</button><button data-t="roster">名簿・QR</button></nav>
+<nav class="tabs" id="tabs"><button data-t="tk">特訓会の進行</button><button data-t="rank">ランキング</button><button data-t="board">電子黒板</button><button data-t="mt">修得表</button><button data-t="roster">名簿・QR</button></nav>
 <div class="sp"><span id="at"></span><button class="btn g" id="out">ログアウト</button></div></div>
 <main id="main"></main>
 <div class="proj" id="proj" hidden></div>
@@ -102,7 +123,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEYS='eitan-staff-key';
 let key=sessionStorage.getItem(KEYS)||localStorage.getItem(KEYS)||'';
-const S={tab:'tk',tk:null,rank:null,g:'',room:'',q:'',sort:'wm',rm:'tk',rg:'',real:true,timer:0,err:'',sel:new Set(),gifts:[],gto:'live',gn:1,gmsg:'特訓会、よくがんばったね！',seen:null,popq:[]};
+const S={tab:'tk',tk:null,rank:null,g:'',room:'',q:'',sort:'wm',rm:'tk',rg:'',real:true,timer:0,err:'',sel:new Set(),gifts:[],gto:'live',gn:1,gmsg:'特訓会、よくがんばったね！',seen:null,popq:[],mt:null,mtg:'',mtroom:'',mtmode:'staff',mterr:''};
 const DAYS='日月火水木金土';
 const todayISO=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const dayJa=d=>{if(!d)return'';const t=new Date(d+'T00:00:00+09:00');return `${t.getMonth()+1}月${t.getDate()}日（${DAYS[t.getDay()]}）`};
@@ -193,7 +214,7 @@ function drawRoster(){$('#main').innerHTML=`<div class="card"><h2>名簿・ロ�
 
 /* ---------- 共通 ---------- */
 function draw(){document.querySelectorAll('#tabs button').forEach(b=>b.dataset.t===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- ({tk:drawTk,rank:drawRank,board:drawBoard,roster:drawRoster})[S.tab]()}
+ ({tk:drawTk,rank:drawRank,board:drawBoard,roster:drawRoster,mt:drawMt})[S.tab]()}
 function tick(){clearInterval(S.timer);if(S.tab==='tk')loadGifts();const f=S.tab==='tk'?loadTk:(S.tab==='rank'||!$('#proj').hidden)?loadRank:null;if(f){f();S.timer=setInterval(f,S.tab==='tk'||S.rm==='tk'?10000:30000)}}
 async function setCfg(o,msg){try{const j=await api({op:'set',...o});if(j.ok){toast(msg);loadTk()}else toast('変えられませんでした。もう一度押してください')}catch(e){toast('通信できませんでした。インターネットを確かめて、もう一度押してください')}}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-a],[data-t]');if(!t)return;const a=t.dataset.a;
@@ -211,8 +232,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a],[
  else if(a==='rcsv'){const [lab]=RM[S.rm];copy([['順位','名前','ニックネーム','学年','教室',lab]].concat(rkRows(S.rm,S.rg).map(r=>[r.no,r.name,r.nick,r.grade,r.room,r.v])))}
  else if(a==='rm'){S.rm=t.dataset.v;drawRank();tick()}else if(a==='rg'){S.rg=t.dataset.v;drawRank()}else if(a==='real'){S.real=t.dataset.v==='1';drawRank()}
  else if(a==='proj'){S.popq=[];$('#proj').hidden=false;drawProj();try{await document.documentElement.requestFullscreen?.()}catch(e){}}
+ else if(a==='mtg'){S.mtg=t.dataset.v;drawMt()}else if(a==='mtmode'){S.mtmode=t.dataset.v;drawMt()}else if(a==='mtprint')window.print();else if(a==='mtcopy')mtCopy();else if(a==='mtload')loadMt();
  else if(a==='unproj'){$('#proj').hidden=true;if(document.fullscreenElement)document.exitFullscreen?.()}});
-document.addEventListener('change',e=>{const id=e.target.id;if(id==='room'){S.room=e.target.value;drawTk()}else if(id==='sort'){S.sort=e.target.value;drawTk()}
+document.addEventListener('change',e=>{const id=e.target.id;if(id==='mtroom'){S.mtroom=e.target.value;drawMt();return}if(id==='room'){S.room=e.target.value;drawTk()}else if(id==='sort'){S.sort=e.target.value;drawTk()}
  else if(id==='gto'){S.gto=e.target.value}else if(id==='gn'){S.gn=+e.target.value}
  else if(e.target.classList.contains('sel')){e.target.checked?S.sel.add(e.target.dataset.id):S.sel.delete(e.target.dataset.id);const o=document.querySelector('#gto option[value=sel]');if(o)o.textContent=`表で選んだ生徒（${S.sel.size}人）`}
  else if(id==='selall'){document.querySelectorAll('.sel').forEach(c=>{c.checked=e.target.checked;e.target.checked?S.sel.add(c.dataset.id):S.sel.delete(c.dataset.id)});drawTk()}});
@@ -220,11 +242,42 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty&&S.tab==='tk
 document.addEventListener('compositionend',e=>{if(e.target.id==='q')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
 document.addEventListener('input',e=>{if(e.target.id==='gmsg'){S.gmsg=e.target.value;return}if(e.target.id==='q'){if(e.isComposing)return;S.q=e.target.value.trim();const p=e.target.selectionStart;drawTk();const q=$('#q');q.focus();q.setSelectionRange(p,p)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#proj').hidden){$('#proj').hidden=true;S.popq=[]}});document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!$('#proj').hidden){$('#proj').hidden=true;S.popq=[]}});
+
+/* ---------- 修得表（掲示用） ----------
+   データは /api/tk の op:'mtab'（生徒ごとの修得した単語のキーと合格したステージのキー）。unit とステージの対応は words.json から作る。
+   unit の○：そのunitの確認テストに全部合格（ステージごとの確認テストを全部、または全範囲モードのunitのテストに合格） */
+const nk=s=>String(s).normalize('NFKC').replace(/\s+/g,' ').trim().toLowerCase();
+const ulab=u=>/^\d+$/.test(u)?'Unit'+u:u;
+let WD=null;
+async function wordsByUnit(){if(WD)return WD;const a=await (await fetch('words.json')).json(),G={};
+ for(const x of a){if(!['中1','中2','中3'].includes(x.g))continue;const us=G[x.g]||(G[x.g]=[]);let u=us.find(v=>v.u===x.u);if(!u){u={u:x.u,st:[],keys:new Set()};us.push(u)}
+  const sk=`R:sec|${x.g}|${x.u}|${x.s}`;if(!u.st.includes(sk))u.st.push(sk);u.keys.add(nk(x.en)+'|'+nk(x.ja))}
+ return WD=G}
+async function loadMt(){S.mterr='';$('#main').innerHTML='<p class="mut">読み込み中…</p>';try{const [j]=await Promise.all([api({op:'mtab'}),wordsByUnit()]);if(j.ok){S.mt=j;const gs=[...new Set(j.rows.map(r=>r.grade))].sort();if(!gs.includes(S.mtg))S.mtg=gs[0]||'中1'}else S.mterr='読み込めませんでした'}catch(e){if(e.message!=='auth')S.mterr='通信できませんでした。インターネットを確かめて「最新にする」を押してください'}if(S.tab==='mt')drawMt()}
+function mtCalc(){const j=S.mt;if(!j||!WD)return null;const g=S.mtg,units=WD[g]||[];
+ const rows=j.rows.filter(r=>r.grade===g&&(!S.mtroom||r.room===S.mtroom)).sort((a,b)=>a.name.localeCompare(b.name,'ja'))
+  .map(r=>{const m=new Set(r.m),cl=new Set(r.cl);const cells=units.map(u=>{const ns=u.st.filter(k=>cl.has(k)).length;let nw=0;for(const k of u.keys)if(m.has(k))nw++;return {ns,ts:u.st.length,nw,tw:u.keys.size,ok:cl.has(`F:${g}:${u.u}`)||ns===u.st.length}});return {...r,cells,np:cells.filter(c=>c.ok).length}});
+ return {g,units,rows}}
+function drawMt(){const el=$('#main');if(S.mterr){el.innerHTML=`<div class="card"><p>${esc(S.mterr)}</p><button class="btn" data-a="mtload">最新にする</button></div>`;return}if(!S.mt||!WD){loadMt();return}
+ const c=mtCalc(),post=S.mtmode==='post',gs=[...new Set(S.mt.rows.map(r=>r.grade))].sort(),rooms=[...new Set(S.mt.rows.map(r=>r.room).filter(Boolean))].sort();
+ const d=new Date(S.mt.now),when=`${d.getMonth()+1}月${d.getDate()}日 ${hm(S.mt.now)} 現在`;
+ const head=`<tr><th class="nm">名前</th>${c.units.map(u=>`<th>${esc(ulab(u.u))}</th>`).join('')}<th>合格<br>unit</th></tr>`;
+ const body=c.rows.map(r=>`<tr><td class="nm">${esc(r.name)}${!r.login&&!post?'<span class="w">まだ使っていません</span>':''}</td>${r.cells.map(x=>x.ok?`<td class="ok"><span class="o">○</span>${post?'':`<span class="w">修得 ${x.nw}/${x.tw}</span>`}</td>`:post?'<td></td>':`<td><span class="f">${x.ns}/${x.ts}</span><span class="w">修得 ${x.nw}/${x.tw}</span></td>`).join('')}<td class="sum">${r.np}/${c.units.length}</td></tr>`).join('');
+ el.innerHTML=`<div class="card noprint"><h2>修得表（掲示用）</h2><p class="mut">縦に生徒、横にunitを並べた表です。unitの確認テストに全部合格すると○になります（ステージごとの確認テストを全部、または全範囲モードのunitのテスト）。職員用は、合格したステージ数／ステージ数と、修得した単語数／単語数も出します。テスト用の生徒は出しません。</p>
+ <div class="row" style="margin-top:8px"><div class="seg">${gs.map(g=>`<button data-a="mtg" data-v="${g}" aria-pressed="${g===c.g}">${g}</button>`).join('')}</div>
+ ${rooms.length>1?`<select id="mtroom"><option value="">すべての教室</option>${rooms.map(r=>`<option${r===S.mtroom?' selected':''}>${esc(r)}</option>`).join('')}</select>`:''}
+ <div class="seg"><button data-a="mtmode" data-v="staff" aria-pressed="${!post}">職員用（数字つき）</button><button data-a="mtmode" data-v="post" aria-pressed="${post}">掲示用（○だけ）</button></div>
+ <button class="btn" data-a="mtprint">印刷（A3横）</button><button class="btn g" data-a="mtcopy">スプレッドシート用にコピー</button><button class="btn g" data-a="mtload">最新にする</button><span class="mut">${when}</span></div></div>
+ <div class="card"><div class="ptitle"><b>英単語トレーニング 修得表 ${c.g}${S.mtroom?'・'+esc(S.mtroom):''}</b><span>unitの確認テストに全部合格すると ○ ／ ${when}</span></div>
+ ${c.rows.length?`<div class="mt-wrap"><table class="mt${post?' post':''}"><thead>${head}</thead><tbody>${body}</tbody></table></div>`:'<p class="mut">この学年の生徒はいません。</p>'}</div>`}
+function mtCopy(){const c=mtCalc();if(!c)return;const cell=v=>String(v??'').replace(/[\t\n]/g,' ').replace(/^[=+\-@]/,"'$&");
+ const t=[['名前',...c.units.map(u=>ulab(u.u)),'合格unit数'],...c.rows.map(r=>[r.name,...r.cells.map(x=>x.ok?'○':''),r.np])].map(r=>r.map(cell).join('\t')).join('\n');
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('コピーしました。スプレッドシートのA1を選んで貼り付けてください'),()=>prompt('コピーしてください',t))}
 function copy(rows){const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};const t=rows.map(r=>r.map(q).join(',')).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('コピーしました。表計算ソフトに貼り付けられます'),()=>prompt('コピーしてください',t))}
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();key=$('#key').value.trim();if(!key)return;const r=await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'staff',key})});if(r.status===403){$('#lerr').textContent='合言葉がちがいます';key='';return}
  sessionStorage.setItem(KEYS,key);if($('#remember').checked)localStorage.setItem(KEYS,key);$('#login').hidden=true;$('#key').value='';draw();tick()});
 $('#out').addEventListener('click',()=>logout());
-if(location.hash==='#rank')S.tab='rank';
+if(location.hash==='#rank')S.tab='rank';if(location.hash==='#mt')S.tab='mt';
 if(key){$('#login').hidden=true;draw();tick()}
 </script>
 </body>
