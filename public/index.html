@@ -986,7 +986,7 @@ function logMerge(base,lg){const o=JSON.parse(JSON.stringify(base));o.prog=o.pro
    APP_VER は公開のたびに変わる（scripts/bump-version.sh が public/version.json と一緒に書きかえる）。
    10分おき・アプリにもどったときに version.json を見て、新しい版があれば「更新」ボタンを目立たせてお知らせを出す。
    押すと、記録を保存・サーバーへ送ってから、キャッシュを使わずに読み直す（とちゅうのテストは「続きから」でもどる） */
-const APP_VER='20261226-170206';
+const APP_VER='20261226-170517';
 const UPD={has:false,at:0,told:false};
 async function updCheck(){if(Date.now()-UPD.at<60000)return;UPD.at=Date.now();try{const j=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();UPD.has=!!j.v&&j.v!==APP_VER}catch(e){return}
  const b=$('#upd');if(b){b.classList.toggle('new',UPD.has);b.textContent=UPD.has?'↻ 更新あり':'↻ 更新'}
