@@ -112,7 +112,7 @@ tr.stop td{background:#fff7f7}
 <input type="password" id="key" placeholder="合言葉" autocomplete="current-password" required><label class="mut"><input type="checkbox" id="remember"> この端末に覚える（職員の端末だけ）</label><button class="btn" type="submit">開く</button><p class="err" id="lerr"></p></form></div>
 
 <div class="top"><h1>英単語トレーニング<small>職員画面</small></h1>
-<nav class="tabs" id="tabs"><button data-t="tk">特訓会の進行</button><button data-t="rank">ランキング</button><button data-t="board">電子黒板</button><button data-t="mt">修得表</button><button data-t="roster">名簿・QR</button></nav>
+<nav class="tabs" id="tabs"><button data-t="mt">修得表</button><button data-t="tk">特訓会の進行</button><button data-t="rank">ランキング</button><button data-t="board">電子黒板</button><button data-t="roster">名簿・QR</button></nav>
 <div class="sp"><span id="at"></span><button class="btn g" id="out">ログアウト</button></div></div>
 <main id="main"></main>
 <div class="proj" id="proj" hidden></div>
@@ -123,7 +123,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEYS='eitan-staff-key';
 let key=sessionStorage.getItem(KEYS)||localStorage.getItem(KEYS)||'';
-const S={tab:'tk',tk:null,rank:null,g:'',room:'',q:'',sort:'wm',rm:'tk',rg:'',real:true,timer:0,err:'',sel:new Set(),gifts:[],gto:'live',gn:1,gmsg:'特訓会、よくがんばったね！',seen:null,popq:[],mt:null,mtg:'',mtroom:'',mtmode:'staff',mterr:''};
+const S={tab:'mt',tk:null,rank:null,g:'',room:'',q:'',sort:'wm',rm:'tk',rg:'',real:true,timer:0,err:'',sel:new Set(),gifts:[],gto:'live',gn:1,gmsg:'特訓会、よくがんばったね！',seen:null,popq:[],mt:null,mtg:'',mtroom:'',mtmode:'staff',mterr:''};
 const DAYS='日月火水木金土';
 const todayISO=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const dayJa=d=>{if(!d)return'';const t=new Date(d+'T00:00:00+09:00');return `${t.getMonth()+1}月${t.getDate()}日（${DAYS[t.getDay()]}）`};
@@ -262,8 +262,8 @@ function drawMt(){const el=$('#main');if(S.mterr){el.innerHTML=`<div class="card
  const c=mtCalc(),post=S.mtmode==='post',gs=[...new Set(S.mt.rows.map(r=>r.grade))].sort(),rooms=[...new Set(S.mt.rows.map(r=>r.room).filter(Boolean))].sort();
  const d=new Date(S.mt.now),when=`${d.getMonth()+1}月${d.getDate()}日 ${hm(S.mt.now)} 現在`;
  const head=`<tr><th class="nm">名前</th>${c.units.map(u=>`<th>${esc(ulab(u.u))}</th>`).join('')}<th>合格<br>unit</th></tr>`;
- const body=c.rows.map(r=>`<tr><td class="nm">${esc(r.name)}${!r.login&&!post?'<span class="w">まだ使っていません</span>':''}</td>${r.cells.map(x=>x.ok?`<td class="ok"><span class="o">○</span>${post?'':`<span class="w">修得 ${x.nw}/${x.tw}</span>`}</td>`:post?'<td></td>':`<td><span class="f">${x.ns}/${x.ts}</span><span class="w">修得 ${x.nw}/${x.tw}</span></td>`).join('')}<td class="sum">${r.np}/${c.units.length}</td></tr>`).join('');
- el.innerHTML=`<div class="card noprint"><h2>修得表（掲示用）</h2><p class="mut">縦に生徒、横にunitを並べた表です。unitの確認テストに全部合格すると○になります（ステージごとの確認テストを全部、または全範囲モードのunitのテスト）。職員用は、合格したステージ数／ステージ数と、修得した単語数／単語数も出します。テスト用の生徒は出しません。</p>
+ const body=c.rows.map(r=>`<tr><td class="nm">${esc(r.name)}${!r.login&&!post?'<span class="w">まだ使っていません</span>':''}</td>${r.cells.map(x=>x.ok?`<td class="ok"><span class="o">○</span>${post?'':`<span class="w">${x.nw}/${x.tw}</span>`}</td>`:post?'<td></td>':`<td><span class="f">${x.nw}/${x.tw}</span></td>`).join('')}<td class="sum">${r.np}/${c.units.length}</td></tr>`).join('');
+ el.innerHTML=`<div class="card noprint"><h2>修得表（掲示用）</h2><p class="mut">縦に生徒、横にunitを並べた表です。unitの確認テストに全部合格すると○になります（ステージごとの確認テストを全部、または全範囲モードのunitのテスト）。職員用は、修得した単語数／unitの単語数も出します。テスト用の生徒は出しません。</p>
  <div class="row" style="margin-top:8px"><div class="seg">${gs.map(g=>`<button data-a="mtg" data-v="${g}" aria-pressed="${g===c.g}">${g}</button>`).join('')}</div>
  ${rooms.length>1?`<select id="mtroom"><option value="">すべての教室</option>${rooms.map(r=>`<option${r===S.mtroom?' selected':''}>${esc(r)}</option>`).join('')}</select>`:''}
  <div class="seg"><button data-a="mtmode" data-v="staff" aria-pressed="${!post}">職員用（数字つき）</button><button data-a="mtmode" data-v="post" aria-pressed="${post}">掲示用（○だけ）</button></div>
@@ -277,7 +277,7 @@ function copy(rows){const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();key=$('#key').value.trim();if(!key)return;const r=await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'staff',key})});if(r.status===403){$('#lerr').textContent='合言葉がちがいます';key='';return}
  sessionStorage.setItem(KEYS,key);if($('#remember').checked)localStorage.setItem(KEYS,key);$('#login').hidden=true;$('#key').value='';draw();tick()});
 $('#out').addEventListener('click',()=>logout());
-if(location.hash==='#rank')S.tab='rank';if(location.hash==='#mt')S.tab='mt';
+if(location.hash==='#rank')S.tab='rank';if(location.hash==='#mt')S.tab='mt';if(location.hash==='#tk')S.tab='tk';
 if(key){$('#login').hidden=true;draw();tick()}
 </script>
 </body>
