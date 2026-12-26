@@ -7,6 +7,7 @@
 //   staff … 職員（STAFF_KEY / ADMIN_KEY）。本名つきの一覧
 //   board … 職員。電子黒板用（ニックネームだけ）
 //   set   … 職員。日付・終了・再開
+//   study … 職員。学習記録（生徒ごとの7日間のまとめと、最近の学習）
 //   mtab  … 職員。修得表（生徒ごとの修得した単語・合格したステージ）
 import { createHash } from 'node:crypto';
 import { rankRows } from './_rank.js';
@@ -120,6 +121,35 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, gift: g });
     }
     if (b.op === 'gifts') return res.status(200).json({ ok: true, gifts: await giftsOf() });
+    if (b.op === 'study') {
+      // 学習記録（職員画面）：名簿の生徒ごとの最後の学習・7日間の問題数・正答率・新しく修得など、と全員の最近の学習（新しい順）。
+      // 生徒の記録（stu:<id> の sess＝1回ごとの学習、log＝1問ごとの回答）から計算する。テスト用の生徒は出さない
+      const roster = rowsOf(await redis(['HGETALL', 'roster'])).filter((r) => !r.tester);
+      const now = Date.now(), dk = (t) => Math.floor((t + 9 * 3600e3) / 864e5), today = dk(now), from = today - 6;
+      const rows = [], recent = [];
+      for (let i = 0; i < roster.length; i += 8) {
+        const ch = roster.slice(i, i + 8);
+        const ds = (await redis(['MGET', ...ch.map((r) => `stu:${r.id}`)])) || [];
+        ch.forEach((r, j) => {
+          let d = null; try { d = ds[j] ? JSON.parse(ds[j]) : null; } catch {}
+          const log = Array.isArray(d?.log) ? d.log : [], sess = Array.isArray(d?.sess) ? d.sess : [];
+          const dir = d?.dir === 'je' ? 'je' : 'ej', P = d?.prog?.[dir] || {};
+          const days = [0, 0, 0, 0, 0, 0, 0]; let a7 = 0, ok7 = 0, la = 0;
+          for (const x of log) { const t = Number(x?.t) || 0; if (t > la) la = t; const k = dk(t); if (k >= from && k <= today) { days[k - from]++; a7++; if (x.ok) ok7++; } }
+          let nm7 = 0, pass7 = 0, s7 = 0;
+          for (const x of sess) {
+            const t = Number(x?.t) || 0; if (t > la) la = t;
+            if (dk(t) >= from) {
+              s7++; nm7 += Number(x.nm) || 0; if (x.pass === true) pass7++;
+              recent.push({ t, id: r.id, name: r.name, grade: r.grade, room: r.room || '', label: String(x.label || '').slice(0, 60), kind: String(x.kind || ''), n: Number(x.n) || 0, ok: Number(x.ok) || 0, nm: Number(x.nm) || 0, pass: x.pass === true ? 1 : x.pass === false ? 0 : null });
+            }
+          }
+          rows.push({ id: r.id, name: r.name, grade: r.grade, room: r.room || '', login: Boolean(d), la, days, a7, ok7, today: days[6], s7, nm7, pass7, tm: Object.keys(P).filter((k) => P[k] && P[k].m).length });
+        });
+      }
+      recent.sort((a, b) => b.t - a.t);
+      return res.status(200).json({ ok: true, rows, recent: recent.slice(0, 80), now, from });
+    }
     if (b.op === 'mtab') {
       // 修得表（職員画面・掲示用）：名簿の生徒ごとに、いまの向き（英→日／日→英）で修得した単語のキーと合格したステージのキー。
       // 単語とunitの対応は職員画面が words.json から計算する。テスト用の生徒は出さない

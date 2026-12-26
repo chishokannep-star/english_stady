@@ -105,6 +105,26 @@ tr.stop td{background:#fff7f7}
  .mt th,.mt td{border-color:#999}.mt td.ok{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .mt tr{break-inside:avoid}.mt td{height:11mm}.mt .o{font-size:20pt}.mt td.sum{font-size:13pt}
 }
+
+/* 特訓会の中のタブ（進行・ランキング・電子黒板） */
+.subnav{max-width:1320px;margin:0 auto;padding:14px 20px 0}
+.subnav .seg button[aria-current=page]{background:var(--co);color:#fff}
+/* 学習記録 */
+.st-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+@media(max-width:1100px){.st-grid{grid-template-columns:1fr}}
+.st{width:100%;border-collapse:collapse;font-size:14px}
+.st th,.st td{border-bottom:1px solid var(--ln);padding:8px 6px;text-align:left;vertical-align:middle}
+.st th{font-size:12px;color:var(--mut);white-space:nowrap}
+.st td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{display:inline-flex;gap:2px;align-items:flex-end;height:26px;vertical-align:middle;margin-right:6px}
+.bars i{display:block;width:7px;background:var(--co);border-radius:2px 2px 0 0;min-height:1px}
+.bars i.z{background:#e3e7f3}
+.feed2{list-style:none;margin:0;padding:0;max-height:70vh;overflow:auto}
+.feed2 li{border-bottom:1px solid var(--ln);padding:8px 2px;font-size:13px}
+.feed2 b{font-size:14px}.feed2 .tm{color:var(--mut);font-size:12px;margin-right:6px}
+.tag{display:inline-block;border-radius:6px;padding:0 6px;font-size:11px;font-weight:800;background:#eceff7;color:var(--mut);margin-left:4px}
+.tag.ok{background:#e2f7ea;color:var(--ok)}.tag.ng{background:#fde8e8;color:var(--ng)}.tag.ck{background:#fff4d6;color:#8a5a00}
+.old{color:var(--ng);font-weight:700}
 </style>
 </head>
 <body>
@@ -112,8 +132,9 @@ tr.stop td{background:#fff7f7}
 <input type="password" id="key" placeholder="合言葉" autocomplete="current-password" required><label class="mut"><input type="checkbox" id="remember"> この端末に覚える（職員の端末だけ）</label><button class="btn" type="submit">開く</button><p class="err" id="lerr"></p></form></div>
 
 <div class="top"><h1>英単語トレーニング<small>職員画面</small></h1>
-<nav class="tabs" id="tabs"><button data-t="mt">修得表</button><button data-t="tk">特訓会の進行</button><button data-t="rank">ランキング</button><button data-t="board">電子黒板</button><button data-t="roster">名簿・QR</button></nav>
+<nav class="tabs" id="tabs"><button data-t="mt">修得表</button><button data-t="tk">特訓会</button><button data-t="study">学習記録</button><button data-t="roster">名簿・QR</button></nav>
 <div class="sp"><span id="at"></span><button class="btn g" id="out">ログアウト</button></div></div>
+<div class="subnav" id="sub" hidden><div class="seg"><button data-t="tk">進行</button><button data-t="rank">ランキング</button><button data-t="board">電子黒板</button></div></div>
 <main id="main"></main>
 <div class="proj" id="proj" hidden></div>
 <div class="toast" id="toast" hidden></div>
@@ -123,7 +144,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEYS='eitan-staff-key';
 let key=sessionStorage.getItem(KEYS)||localStorage.getItem(KEYS)||'';
-const S={tab:'mt',tk:null,rank:null,g:'',room:'',q:'',sort:'wm',rm:'tk',rg:'',real:true,timer:0,err:'',sel:new Set(),gifts:[],gto:'live',gn:1,gmsg:'特訓会、よくがんばったね！',seen:null,popq:[],mt:null,mtg:'',mtroom:'',mtmode:'staff',mterr:''};
+const S={tab:'mt',tk:null,rank:null,g:'',room:'',q:'',sort:'wm',rm:'tk',rg:'',real:true,timer:0,err:'',sel:new Set(),gifts:[],gto:'live',gn:1,gmsg:'特訓会、よくがんばったね！',seen:null,popq:[],mt:null,mtg:'',mtroom:'',mtmode:'staff',mterr:'',sd:null,sg:'',sroom:'',ssort:'la',serr:''};
 const DAYS='日月火水木金土';
 const todayISO=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const dayJa=d=>{if(!d)return'';const t=new Date(d+'T00:00:00+09:00');return `${t.getMonth()+1}月${t.getDate()}日（${DAYS[t.getDay()]}）`};
@@ -213,9 +234,11 @@ function drawBoard(){$('#main').innerHTML=`<div class="card"><h2>電子黒板（
 function drawRoster(){$('#main').innerHTML=`<div class="card"><h2>名簿・ログイン用QR</h2><p>生徒の名簿の登録、ログイン用QRカードの印刷、学習状況の一覧・CSVは、いまはアプリの中の職員画面で行います。</p><div class="row"><a class="btn" href="/#staff" target="_blank" rel="noopener">アプリの職員画面を開く（新しいタブ）</a></div><p class="mut">名簿の登録・変更には管理者用の合言葉が必要です。</p></div>`}
 
 /* ---------- 共通 ---------- */
-function draw(){document.querySelectorAll('#tabs button').forEach(b=>b.dataset.t===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- ({tk:drawTk,rank:drawRank,board:drawBoard,roster:drawRoster,mt:drawMt})[S.tab]()}
-function tick(){clearInterval(S.timer);if(S.tab==='tk')loadGifts();const f=S.tab==='tk'?loadTk:(S.tab==='rank'||!$('#proj').hidden)?loadRank:null;if(f){f();S.timer=setInterval(f,S.tab==='tk'||S.rm==='tk'?10000:30000)}}
+const TKG=['tk','rank','board'];
+function draw(){const top=TKG.includes(S.tab)?'tk':S.tab;document.querySelectorAll('#tabs button').forEach(b=>b.dataset.t===top?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ $('#sub').hidden=top!=='tk';document.querySelectorAll('#sub button').forEach(b=>b.dataset.t===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ ({tk:drawTk,rank:drawRank,board:drawBoard,roster:drawRoster,mt:drawMt,study:drawStudy})[S.tab]()}
+function tick(){clearInterval(S.timer);if(S.tab==='tk')loadGifts();if(S.tab==='study'){loadStudy();S.timer=setInterval(loadStudy,30000);return}const f=S.tab==='tk'?loadTk:(S.tab==='rank'||!$('#proj').hidden)?loadRank:null;if(f){f();S.timer=setInterval(f,S.tab==='tk'||S.rm==='tk'?10000:30000)}}
 async function setCfg(o,msg){try{const j=await api({op:'set',...o});if(j.ok){toast(msg);loadTk()}else toast('変えられませんでした。もう一度押してください')}catch(e){toast('通信できませんでした。インターネットを確かめて、もう一度押してください')}}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-a],[data-t]');if(!t)return;const a=t.dataset.a;
  if(t.dataset.t&&!a){S.tab=t.dataset.t;draw();tick();return}
@@ -232,9 +255,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a],[
  else if(a==='rcsv'){const [lab]=RM[S.rm];copy([['順位','名前','ニックネーム','学年','教室',lab]].concat(rkRows(S.rm,S.rg).map(r=>[r.no,r.name,r.nick,r.grade,r.room,r.v])))}
  else if(a==='rm'){S.rm=t.dataset.v;drawRank();tick()}else if(a==='rg'){S.rg=t.dataset.v;drawRank()}else if(a==='real'){S.real=t.dataset.v==='1';drawRank()}
  else if(a==='proj'){S.popq=[];$('#proj').hidden=false;drawProj();try{await document.documentElement.requestFullscreen?.()}catch(e){}}
+ else if(a==='sg'){S.sg=t.dataset.v;drawStudy()}
+ else if(a==='scsv'){const j=S.sd;if(!j)return;const dl=i=>{const d=new Date((j.from+i)*864e5);return `${d.getUTCMonth()+1}/${d.getUTCDate()}`};copy([['名前','学年','教室','最後の学習','7日間の問題数','正答率','学習した日数','新しく修得','確認テスト合格','修得の合計',...[0,1,2,3,4,5,6].map(dl)]].concat(studyRows().map(r=>[r.name,r.grade,r.room,r.la?new Date(r.la).toLocaleString('ja-JP'):'',r.a7,r.a7?Math.round(r.ok7/r.a7*100)+'%':'',r.days.filter(Boolean).length,r.nm7,r.pass7,r.tm,...r.days])))}
  else if(a==='mtg'){S.mtg=t.dataset.v;drawMt()}else if(a==='mtmode'){S.mtmode=t.dataset.v;drawMt()}else if(a==='mtprint')window.print();else if(a==='mtcopy')mtCopy();else if(a==='mtload')loadMt();
  else if(a==='unproj'){$('#proj').hidden=true;if(document.fullscreenElement)document.exitFullscreen?.()}});
-document.addEventListener('change',e=>{const id=e.target.id;if(id==='mtroom'){S.mtroom=e.target.value;drawMt();return}if(id==='room'){S.room=e.target.value;drawTk()}else if(id==='sort'){S.sort=e.target.value;drawTk()}
+document.addEventListener('change',e=>{const id=e.target.id;if(id==='sroom'){S.sroom=e.target.value;drawStudy();return}if(id==='ssort'){S.ssort=e.target.value;drawStudy();return}if(id==='mtroom'){S.mtroom=e.target.value;drawMt();return}if(id==='room'){S.room=e.target.value;drawTk()}else if(id==='sort'){S.sort=e.target.value;drawTk()}
  else if(id==='gto'){S.gto=e.target.value}else if(id==='gn'){S.gn=+e.target.value}
  else if(e.target.classList.contains('sel')){e.target.checked?S.sel.add(e.target.dataset.id):S.sel.delete(e.target.dataset.id);const o=document.querySelector('#gto option[value=sel]');if(o)o.textContent=`表で選んだ生徒（${S.sel.size}人）`}
  else if(id==='selall'){document.querySelectorAll('.sel').forEach(c=>{c.checked=e.target.checked;e.target.checked?S.sel.add(c.dataset.id):S.sel.delete(c.dataset.id)});drawTk()}});
@@ -273,11 +298,37 @@ function drawMt(){const el=$('#main');if(S.mterr){el.innerHTML=`<div class="card
 function mtCopy(){const c=mtCalc();if(!c)return;const cell=v=>String(v??'').replace(/[\t\n]/g,' ').replace(/^[=+\-@]/,"'$&");
  const t=[['名前',...c.units.map(u=>ulab(u.u)),'合格unit数'],...c.rows.map(r=>[r.name,...r.cells.map(x=>x.ok?'○':''),r.np])].map(r=>r.map(cell).join('\t')).join('\n');
  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('コピーしました。スプレッドシートのA1を選んで貼り付けてください'),()=>prompt('コピーしてください',t))}
+
+/* ---------- 学習記録 ----------
+   データは /api/tk の op:'study'（生徒の記録の「1回ごとの学習」と「1問ごとの回答」から、7日間のまとめと最近の学習を出す）。
+   スプレッドシート「学習ログ」の学習記録・回答ログと同じ中身を、生徒ごとにまとめて見る */
+const KIND={train:'練習',check:'確認テスト',all:'まとめテスト',sum:'まとめテスト',review:'復習',tk:'特訓会'};
+async function loadStudy(){try{const j=await api({op:'study'});if(j.ok){S.sd=j;S.serr=''}else S.serr='読み込めませんでした'}catch(e){if(e.message!=='auth')S.serr='通信できません（前の結果を表示中）'}if(S.tab==='study')drawStudy()}
+const dateTxt=(now,t)=>{if(!t)return'まだ';const d=new Date(t),n=new Date(now),day=Math.floor((now+9*3600e3)/864e5)-Math.floor((t+9*3600e3)/864e5);return day===0?`今日 ${hm(t)}`:day===1?`昨日 ${hm(t)}`:`${d.getMonth()+1}/${d.getDate()}（${day}日前）`};
+function studyRows(){const j=S.sd;if(!j)return[];let rows=j.rows.filter(r=>(!S.sg||r.grade===S.sg)&&(!S.sroom||r.room===S.sroom));
+ const f={la:(a,b)=>b.la-a.la,a7:(a,b)=>b.a7-a.a7||b.la-a.la,nm7:(a,b)=>b.nm7-a.nm7||b.a7-a.a7,old:(a,b)=>(a.la||0)-(b.la||0),name:(a,b)=>a.name.localeCompare(b.name,'ja')}[S.ssort];return rows.sort(f)}
+function drawStudy(){const el=$('#main'),j=S.sd;if(!j){el.innerHTML=S.serr?`<div class="card"><p>${esc(S.serr)}</p></div>`:'<p class="mut">読み込み中…</p>';return}
+ const all=j.rows,now=j.now,rows=studyRows(),gs=[...new Set(all.map(r=>r.grade))].sort(),rooms=[...new Set(all.map(r=>r.room).filter(Boolean))].sort();
+ const tdN=all.filter(r=>r.today>0).length,sum=(a,k)=>a.reduce((x,r)=>x+r[k],0),a7=sum(all,'a7'),ok7=sum(all,'ok7');
+ const dlab=i=>{const d=new Date((j.from+i)*864e5);return `${d.getUTCMonth()+1}/${d.getUTCDate()}`};
+ const mx=Math.max(1,...rows.map(r=>Math.max(...r.days)));
+ const bars=r=>`<span class="bars" title="${r.days.map((v,i)=>dlab(i)+'：'+v+'問').join('\n')}">${r.days.map(v=>`<i class="${v?'':'z'}" style="height:${v?Math.max(3,Math.round(v/mx*26)):2}px"></i>`).join('')}</span>`;
+ const recent=j.recent.filter(x=>(!S.sg||x.grade===S.sg)&&(!S.sroom||x.room===S.sroom)).slice(0,50);
+ el.innerHTML=`${S.serr?`<p class="old">⚠ ${esc(S.serr)}</p>`:''}
+ <div class="kpi"><div><b>${tdN}<small style="font-size:15px"> / ${all.length}人</small></b><span>今日学習した生徒</span></div><div><b>${sum(all,'today')}</b><span>今日の問題数</span></div><div><b>${a7}</b><span>7日間の問題数</span></div><div><b>${a7?Math.round(ok7/a7*100):0}%</b><span>7日間の正答率</span></div><div><b>${sum(all,'nm7')}</b><span>7日間で新しく修得した語</span></div></div>
+ <div class="card"><div class="row"><div class="seg"><button data-a="sg" data-v="" aria-pressed="${!S.sg}">全員</button>${gs.map(g=>`<button data-a="sg" data-v="${g}" aria-pressed="${S.sg===g}">${g}</button>`).join('')}</div>
+ ${rooms.length>1?`<select id="sroom"><option value="">すべての教室</option>${rooms.map(r=>`<option${r===S.sroom?' selected':''}>${esc(r)}</option>`).join('')}</select>`:''}
+ <select id="ssort">${[['la','最後の学習が新しい順'],['old','しばらく学習していない順'],['a7','7日間の問題数が多い順'],['nm7','7日間の新しく修得が多い順'],['name','名前順']].map(([v,t])=>`<option value="${v}"${S.ssort===v?' selected':''}>${t}</option>`).join('')}</select>
+ <button class="btn g" data-a="scsv">CSVをコピー</button><span class="mut">30秒ごとに更新（${hm(now)}）</span></div></div>
+ <div class="st-grid"><div class="card"><h2>生徒ごとの学習（直近7日間）</h2><div style="overflow:auto"><table class="st"><thead><tr><th>名前</th><th>学年</th><th>最後の学習</th><th>7日間の問題数（${dlab(0)}〜${dlab(6)}）</th><th>正答率</th><th>学習した日</th><th>新しく修得</th><th>確認テスト合格</th><th>修得の合計</th></tr></thead><tbody>
+ ${rows.map(r=>{const stale=!r.la||now-r.la>3*864e5;return `<tr><td><b>${esc(r.name)}</b>${r.room?`<span class="mut"> ${esc(r.room)}</span>`:''}</td><td>${esc(r.grade)}</td><td class="${stale?'old':''}">${dateTxt(now,r.la)}</td><td class="n" style="text-align:left">${bars(r)}<b>${r.a7}</b>問${r.today?`<span class="mut">（今日${r.today}）</span>`:''}</td><td class="n">${r.a7?Math.round(r.ok7/r.a7*100)+'%':'－'}</td><td class="n">${r.days.filter(Boolean).length}日</td><td class="n">${r.nm7}語</td><td class="n">${r.pass7}</td><td class="n">${r.tm}語</td></tr>`}).join('')||'<tr><td colspan="9" class="mut">生徒がいません</td></tr>'}
+ </tbody></table></div><p class="mut" style="margin-top:8px">最後の学習が3日より前の生徒は赤で出します。棒グラフは1日ごとの問題数です（マウスを重ねると日付と問題数）。</p></div>
+ <div class="card"><h2>最近の学習</h2><ul class="feed2">${recent.map(x=>{const k=KIND[x.kind]||x.kind||'学習';const ck=x.kind!=='train';return `<li><span class="tm">${dateTxt(now,x.t)}</span><b>${esc(x.name)}</b><span class="tag${ck?' ck':''}">${esc(k)}</span>${x.pass===1?'<span class="tag ok">合格</span>':x.pass===0?'<span class="tag ng">不合格</span>':''}<br>${esc(x.label)}　${x.ok}/${x.n}問正解${x.nm?`・新しく修得 ${x.nm}語`:''}</li>`}).join('')||'<li class="mut">この7日間の学習はありません</li>'}</ul></div></div>`}
 function copy(rows){const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};const t=rows.map(r=>r.map(q).join(',')).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('コピーしました。表計算ソフトに貼り付けられます'),()=>prompt('コピーしてください',t))}
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();key=$('#key').value.trim();if(!key)return;const r=await fetch('/api/tk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'staff',key})});if(r.status===403){$('#lerr').textContent='合言葉がちがいます';key='';return}
  sessionStorage.setItem(KEYS,key);if($('#remember').checked)localStorage.setItem(KEYS,key);$('#login').hidden=true;$('#key').value='';draw();tick()});
 $('#out').addEventListener('click',()=>logout());
-if(location.hash==='#rank')S.tab='rank';if(location.hash==='#mt')S.tab='mt';if(location.hash==='#tk')S.tab='tk';
+if(location.hash==='#rank')S.tab='rank';if(location.hash==='#mt')S.tab='mt';if(location.hash==='#tk')S.tab='tk';if(location.hash==='#study')S.tab='study';if(location.hash==='#board')S.tab='board';
 if(key){$('#login').hidden=true;draw();tick()}
 </script>
 </body>
