@@ -391,6 +391,11 @@ function build(rows){
 const lvOk=(x,lv)=>!lv||!lv.length||lv.includes(x.lv);
 const pid=p=>p.t==='sec'?`sec|${p.g}|${p.u}|${p.s}`:`${p.t}|${p.n||''}|${(p.lv||[]).join(',')}`;
 const tid=p=>p.t==='sec'?`sec|${p.g}|${p.u}|${p.s}`:`${p.t}|${p.n||''}`;
+// 確認テストは unit ごと（unit の中の Part ごとには置かない）。テスト範囲モード・特訓会のステージは unit 単位にまとめる。
+// key：unit 全部は U:学年|unit、unit の一部だけ選んだときは U:学年|unit|選んだ部分。以前の Part ごとの合格（R:sec|…）は、その unit の Part が全部合格していれば合格として扱う（lk）
+function unitStage(g,u,secs,star){const all=[...new Set((BYG[g]||[]).filter(x=>x.u===u).map(x=>x.s))],sel=secs&&secs.length?all.filter(x=>secs.includes(x)):all,full=sel.length===all.length;
+ const items=uniq((BYG[g]||[]).filter(x=>x.u===u&&sel.includes(x.s)&&(!star||x.st)));const sf=star?':star':'';
+ return {key:`U:${g}|${u}${full?'':'|'+sel.join(',')}${sf}`,label:`${g} ${ul(u)}${full?'':' '+sel.join('・')}`,sub:(BYG[g]||[]).find(x=>x.u===u)?.ut||'',items,lk:sel.map(x=>`R:sec|${g}|${u}|${x}${sf}`)}}
 function partStage(p,star){
  let items,label,sub='';
  if(p.t==='sec'){items=BYG[p.g].filter(x=>x.u===p.u&&x.s===p.s&&(!star||x.st));label=`${p.g} ${ul(p.u)} ${p.s}`;sub=BYG[p.g].find(x=>x.u===p.u)?.ut||''}
@@ -400,7 +405,8 @@ function partStage(p,star){
  if(p.t!=='sec'&&p.lv?.length)sub=p.lv.join('・')+'の目安';
  return {key:'R:'+pid(p)+(star&&p.t==='sec'?':star':''),label,sub,items:uniq(items),vf:p.t==='vf'};
 }
-const rangeStages=s=>(s.range?.parts||[]).map(p=>partStage(p,s.range.star)).filter(x=>x.items.length);
+const rangeStages=s=>{const out=[],grp=new Map();for(const p of s.range?.parts||[]){if(p.t==='sec'){const k=p.g+'|'+p.u;if(!grp.has(k)){const o={g:p.g,u:p.u,secs:[]};grp.set(k,o);out.push(o)}grp.get(k).secs.push(p.s)}else out.push(p)}
+ return out.map(o=>o.secs?unitStage(o.g,o.u,o.secs,s.range.star):partStage(o,s.range.star)).filter(x=>x.items.length)};
 const CS={};
 function courseStages(c){
  if(CS[c])return CS[c];
@@ -412,7 +418,7 @@ function courseStages(c){
 }
 const courseItems=c=>uniq(courseStages(c).flatMap(x=>x.items));
 function cnt(s,stages,d){const seen=new Set();let n=0,t=0,m=0;for(const st of stages){const dd=st.vf?'vf':d;for(const it of st.items){const k=dd+it.key;if(seen.has(k))continue;seen.add(k);n++;const p=s.prog[dd]?.[it.key];if(p?.n)t++;if(p?.m)m++}}return {n,t,m}}
-const cleared=(s,st,d)=>s.stages[st.vf?'vf':d]?.[st.key];
+const cleared=(s,st,d)=>{const S=s.stages[st.vf?'vf':d];return S?.[st.key]||(st.lk&&st.lk.length&&st.lk.every(k=>S?.[k])?S[st.lk[0]]:undefined)};
 
 /* ---------- 保存 ---------- */
 const cur=()=>state.students.find(x=>x.id===state.cur)||state.students[0]||null;
@@ -598,7 +604,7 @@ async function v2Apply(h){const s=cur();if(!s||s.v2)return;$('#d-in').innerHTML=
  $('#d-in').innerHTML=`<h2>正式版スタート！</h2><p>${h==='all'?'新しいたまごを1つもらいました。育成画面で育てよう。':h==='prog'?'修得した単語はそのまま。モンスターはたまごからスタートです。':'ゼロからスタート！'}</p>${add?`<p>正式版はじめてのログインで <b>ガチャ券${add}枚</b> もらいました。</p>`:''}<div class="row"><button class="btn y" data-a="gcopen">ガチャをひく</button><button class="btn g" data-a="dclose">とじる</button></div>`;render()}
 
 /* ---------- 特訓会（12/24〜。サーバーの tk:cfg で日付と終了を決める）----------
-   範囲は生徒の学年の unit 全部。ステージは テスト範囲モード と同じ（R:sec|…）なので、修得もクリアもそのまま残る。
+   範囲は生徒の学年の unit 全部。ステージは unit ごと（U:学年|unit）。確認テストも unit ごと。
    当日だけテスト範囲モードの先頭とホームに出る。終わりは先生が職員画面で押す。進捗は /api/tk に送る（職員画面・電子黒板） */
 const TK_DEF={id:'tk20261224',title:'12/24 特訓会',date:'2026-12-24',started:false,ended:false,official:'2026-12-24'};
 const TK={cfg:{...TK_DEF},at:0,last:0,feed:[]};
@@ -609,7 +615,7 @@ const tkToday=()=>TK.cfg.date===todayISO();
 const tkActive=()=>tkToday()&&!!TK.cfg.started&&!TK.cfg.ended;
 const tkWait=()=>tkToday()&&!TK.cfg.started&&!TK.cfg.ended;
 async function tkCfg(){try{const s=cur(),r=await fetch('/api/tk'+(s&&!s.sample?'?id='+encodeURIComponent(s.id):''),{cache:'no-store'});const j=await r.json();if(j.ok){giftClaim(j.gifts);const was=tkActive(),wt=tkWait();TK.cfg={...TK_DEF,...j.cfg};TK.at=Date.now();if(!was&&tkActive()){if(view!=='quiz')toast(`${TK.cfg.title}が始まりました！「学習」から始めよう`,4000);else TK.note=1}if((was!==tkActive()||wt!==tkWait())&&view!=='quiz')render()}}catch(e){}}
-function tkStages(s){const g=['中1','中2','中3'].includes(s?.grade)?s.grade:null;if(!g)return [];const seen=new Set(),out=[];for(const x of BYG[g]||[]){const k=x.u+'|'+x.s;if(seen.has(k))continue;seen.add(k);const st=partStage({t:'sec',g,u:x.u,s:x.s});if(st.items.length)out.push(st)}return out}
+function tkStages(s){const g=['中1','中2','中3'].includes(s?.grade)?s.grade:null;if(!g)return [];const seen=new Set(),out=[];for(const x of BYG[g]||[]){if(seen.has(x.u))continue;seen.add(x.u);const st=unitStage(g,x.u);if(st.items.length)out.push(st)}return out}
 /* ---------- 先生からのガチャ券プレゼント（職員画面で配る。/api/tk の cfg と一緒に届く）---------- */
 function passPop(label,bonus,tk){const p=document.createElement('div');p.className='passpop';p.innerHTML=`<div><b>🎉 合格！</b><span>${esc(label)}の確認テスト</span>${bonus||tk?`<small>${bonus?`育成ポイント＋${bonus}`:''}${bonus&&tk?'・':''}${tk?`ガチャ券＋${tk}`:''}</small>`:''}</div>`;p.addEventListener('click',()=>p.remove());document.body.appendChild(p);setTimeout(()=>p.remove(),3200)}
 function giftClaim(list){const s=cur();if(!s||s.sample||!gcOn(s)||!Array.isArray(list))return;const g=gcOf(s);g.gifts=g.gifts||{};let n=0,msg=[];
@@ -986,7 +992,7 @@ function logMerge(base,lg){const o=JSON.parse(JSON.stringify(base));o.prog=o.pro
    APP_VER は公開のたびに変わる（scripts/bump-version.sh が public/version.json と一緒に書きかえる）。
    10分おき・アプリにもどったときに version.json を見て、新しい版があれば「更新」ボタンを目立たせてお知らせを出す。
    押すと、記録を保存・サーバーへ送ってから、キャッシュを使わずに読み直す（とちゅうのテストは「続きから」でもどる） */
-const APP_VER='20261226-171853';
+const APP_VER='20261226-172441';
 const UPD={has:false,at:0,told:false};
 async function updCheck(){if(Date.now()-UPD.at<60000)return;UPD.at=Date.now();try{const j=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();UPD.has=!!j.v&&j.v!==APP_VER}catch(e){return}
  const b=$('#upd');if(b){b.classList.toggle('new',UPD.has);b.textContent=UPD.has?'↻ 更新あり':'↻ 更新'}

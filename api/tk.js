@@ -166,7 +166,7 @@ export default async function handler(req, res) {
           const dir = d?.dir === 'je' ? 'je' : 'ej', P = d?.prog?.[dir] || {}, St = d?.stages?.[dir] || {};
           rows.push({ id: r.id, name: r.name, grade: r.grade, room: r.room || '', dir, login: Boolean(d),
             m: Object.keys(P).filter((k) => P[k] && P[k].m),
-            cl: Object.keys(St).filter((k) => /^(R:sec\||F:)/.test(k) && !k.endsWith(':star')) });
+            cl: Object.keys(St).filter((k) => /^(R:sec\||F:|U:)/.test(k) && !k.endsWith(':star')) });
         });
       }
       return res.status(200).json({ ok: true, rows, now: Date.now() });
